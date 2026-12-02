@@ -137,17 +137,43 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             <span className={styles.brandMark}>W</span>
             <strong>WorkoutPlan</strong>
           </Link>
-          <div className={styles.topbarContext}>{user ? "ESPAÇO PESSOAL" : "ACESSO PÚBLICO"}</div>
-          {ownerMatches ? (
-            <>
-              <Link href="/settings" className={styles.settingsLink} aria-label="Configurações" title="Configurações">
-                <Icon name="settings" size={19} />
+          <div className={styles.topbarActions}>
+            <div className={styles.topbarContext}>
+              {user ? "ESPAÇO PESSOAL" : "ACESSO PÚBLICO"}
+            </div>
+
+            {ownerMatches ? (
+              <>
+                <Link
+                  href="/settings"
+                  className={styles.settingsLink}
+                  aria-label="Configurações"
+                  title="Configurações"
+                >
+                  <Icon name="settings" size={19} />
+                </Link>
+                <button
+                  type="button"
+                  className={styles.signOutButton}
+                  onClick={() => void signOut()}
+                >
+                  Sair
+                </button>
+              </>
+            ) : user ? (
+              <button
+                type="button"
+                className={styles.signOutButton}
+                onClick={() => void signOut()}
+              >
+                Sair
+              </button>
+            ) : (
+              <Link href="/login" className={styles.signInLink}>
+                Entrar
               </Link>
-              <button type="button" className={styles.signOutButton} onClick={() => void signOut()}>Sair</button>
-            </>
-          ) : user ? (
-            <button type="button" className={styles.signOutButton} onClick={() => void signOut()}>Sair</button>
-          ) : null}
+            )}
+          </div>
         </header>
 
         <main className={styles.main}>{children}</main>
