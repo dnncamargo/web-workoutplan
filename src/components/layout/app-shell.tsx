@@ -68,15 +68,21 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             <span className={styles.brandMark}>W</span>
             <strong>WorkoutPlan</strong>
           </Link>
-          <div className={styles.topbarContext}>ESPAÇO PESSOAL</div>
-          <Link
-            href="/settings"
-            className={styles.settingsLink}
-            aria-label="Configurações"
-            title="Configurações"
-          >
-            <Icon name="settings" size={19} />
-          </Link>
+
+          <div className={styles.topbarActions}>
+            <div className={styles.topbarContext}>ESPAÇO PESSOAL</div>
+            <Link
+              href="/settings"
+              className={styles.settingsLink}
+              aria-label="Configurações"
+              title="Configurações"
+            >
+              <Icon name="settings" size={19} />
+            </Link>
+            <Link href="/login" className={styles.loginLink}>
+              Entrar
+            </Link>
+          </div>
         </header>
 
         <main className={styles.main}>{children}</main>
