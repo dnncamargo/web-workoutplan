@@ -1,0 +1,29 @@
+.page { display: flex; min-height: 100svh; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; }
+.brand { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
+.brand > span:last-child { display: grid; gap: 1px; }
+.brand strong { font-size: 16px; letter-spacing: -0.35px; }
+.brand small { color: var(--color-text-muted); font-size: 11px; }
+.brandMark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 9px; background: var(--color-primary); color: white; font-size: 20px; font-weight: 750; }
+.card { width: min(100%, 470px); padding: 34px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-soft); }
+.eyebrow { color: var(--color-primary); font-size: 10px; font-weight: 750; letter-spacing: 1px; }
+.card h1 { margin: 10px 0 7px; font-size: clamp(24px, 5vw, 29px); letter-spacing: -0.8px; }
+.description { margin: 0 0 24px; color: var(--color-text-muted); line-height: 1.6; }
+.googleButton, .primaryButton { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: center; gap: 11px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); font-weight: 650; cursor: pointer; }
+.googleButton:hover { background: var(--color-surface-muted); }
+.primaryButton { border-color: var(--color-primary); background: var(--color-primary); color: white; }
+.primaryButton:hover { background: var(--color-primary-hover); }
+.status { padding: 15px 0; color: var(--color-text-muted); }
+.accountState { display: grid; gap: 16px; }
+.signedIn { margin: 0; color: var(--color-text-muted); }
+.signedIn strong { color: var(--color-text); }
+.textButton { justify-self: center; padding: 5px 12px; border: 0; background: transparent; color: var(--color-text-muted); text-decoration: underline; cursor: pointer; }
+.error { margin: 14px 0 0; padding: 11px 12px; border-radius: var(--radius-sm); background: var(--color-warning-soft); color: var(--color-warning); font-size: 13px; }
+.publicLinks { margin: 23px 0 0; padding-top: 17px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 12px; line-height: 1.7; }
+.publicLinks a { color: var(--color-primary); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.footer { margin: 20px 0 0; color: var(--color-text-soft); font-size: 11px; text-align: center; }
+
+@media (max-width: 520px) {
+  .page { justify-content: flex-start; padding: 35px 16px; }
+  .brand { margin: 12px 0 22px; }
+  .card { padding: 25px 20px; }
+}
