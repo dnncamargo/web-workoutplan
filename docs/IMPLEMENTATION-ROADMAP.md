@@ -2,7 +2,7 @@
 
 O roteiro organiza o desenvolvimento em incrementos pequenos e verificáveis. A ordem pode ser ajustada por evidências encontradas no repositório, mas mudanças de prioridade devem ser justificadas.
 
-## Estado de partida — 31/10/2026
+## Estado da infraestrutura — atualizado em 04/12/2026
 
 ### Infraestrutura já existente
 - Repositório GitHub: `dnncamargo/web-workoutplan`.
@@ -12,27 +12,29 @@ O roteiro organiza o desenvolvimento em incrementos pequenos e verificáveis. A 
 - Layout responsivo com navegação Hoje, Calendário, Fichas, Exercícios e Evolução.
 - Rotas estruturais para calendário, fichas, nova ficha, biblioteca, evolução e configurações.
 - Vercel conectado ao GitHub, com Next.js detectado, Node.js 24.x e instalação npm.
-- O último deploy conhecido de `main` concluiu build, verificação TypeScript e geração estática das páginas.
+- Firebase criado; autenticação Google integrada e concluída.
+- Firestore criado. Security Rules e testes no Emulator estão versionados; produção deve continuar default-deny até revisão e implantação manual.
+- Firebase Storage está fora do escopo atual e não foi provisionado nesta etapa.
+- Analytics e OpenRouter ainda não estão integrados.
 
 ### Ainda não implementado
-- Firebase Authentication;
-- Firestore e regras de segurança;
-- Firebase Storage;
 - biblioteca persistida de exercícios;
+- CRUD de exercícios e fichas;
 - fichas e editor funcional;
 - calendário funcional;
 - sessões de execução e cronômetro;
 - relatórios e histórico;
 - API OpenRouter.
 
-### Verificações pendentes
-- A instalação/build na Vercel foi concluída, mas o lint não foi confirmado separadamente.
-- Na última inspeção de `main`, não havia `package-lock.json`. Confirmar no ambiente local; gerar e versionar o lockfile npm para builds reproduzíveis.
-- Executar lint, typecheck e build na máquina local antes do primeiro incremento funcional.
+### Pendências de infraestrutura
+- Revisar as regras e executar `npm run test:firestore` antes de qualquer implantação.
+- Criar `appConfig/owner` manualmente no Console Firebase com o campo `uid` da conta autenticada proprietária.
+- Implantar regras somente após revisão e configuração do proprietário; não publicar regras a partir de scripts de teste.
+- Storage permanece fora do escopo atual.
 
 ## Incremento 0 — Auditoria e estabilização do scaffold
 
-**Próxima tarefa recomendada.**
+**Concluído na base sincronizada.**
 
 Objetivo: confirmar que o projeto remoto pode ser desenvolvido de forma reproduzível no ambiente local existente.
 
@@ -51,23 +53,23 @@ Critérios de aceitação:
 - lint, typecheck e build aprovados, ou bloqueios documentados com evidência;
 - nenhuma integração Firebase/IA adicionada neste incremento, salvo se for necessária para corrigir um problema preexistente (e nesse caso justificar).
 
-## Incremento 1 — Projeto Firebase e configuração segura
+## Incremento 1 — Projeto Firebase, autenticação e segurança inicial
 
 Objetivo: preparar o projeto Firebase sem misturar credenciais com código.
 
 Atividades:
-1. Criar o projeto Firebase e registrar uma aplicação Web.
-2. Habilitar Google Authentication.
-3. Criar Firestore e Storage.
-4. Definir regiões e domínios autorizados de forma consciente.
-5. Configurar variáveis de ambiente locais e na Vercel.
-6. Criar regras iniciais de segurança e plano de testes com Firebase Emulator Suite.
+1. Criar o projeto Firebase e registrar uma aplicação Web. **Concluído.**
+2. Habilitar Google Authentication e integrar login, logout e restauração de sessão. **Concluído.**
+3. Criar Firestore. **Concluído.** Storage não faz parte do escopo atual.
+4. Definir regiões e domínios autorizados de forma consciente. **Concluído.**
+5. Configurar variáveis de ambiente locais e na Vercel sem versionar credenciais. **Concluído.**
+6. Versionar regras de segurança iniciais e testes automatizados com Firestore Emulator. **Implementado localmente; a implantação em produção exige revisão manual.**
 
 Critérios:
-- login Google e logout funcionais;
-- estado de autenticação restaurado corretamente;
-- usuário só consegue ler/escrever seus próprios dados;
-- regras negam acesso não autenticado e acesso cruzado entre UIDs;
+- login Google, logout e restauração de sessão concluídos;
+- Security Rules e testes Emulator garantem leitura pública apenas nas coleções previstas, escritas públicas pelo proprietário e isolamento por UID;
+- a aplicação não pode ler ou alterar a configuração do proprietário;
+- produção mantém default-deny até implantação manual após revisão;
 - nenhuma chave secreta no cliente ou no Git.
 
 ## Incremento 2 — Fundação do domínio e contratos de dados

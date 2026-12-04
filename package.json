@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:firestore": "firebase emulators:exec --only firestore --project demo-workoutplan-rules \"node --test test/firestore-rules.test.mjs\""
   },
   "dependencies": {
     "firebase": "^13.4.0",
@@ -20,11 +21,13 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "@types/node": "^22.19.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
+    "firebase-tools": "15.38.1",
     "typescript": "^5.9.3"
   },
   "overrides": {

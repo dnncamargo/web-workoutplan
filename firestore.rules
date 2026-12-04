@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isConfiguredOwner() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/appConfig/owner)
+        && get(/databases/$(database)/documents/appConfig/owner).data.uid is string
+        && get(/databases/$(database)/documents/appConfig/owner).data.uid == request.auth.uid;
+    }
+
+    match /exerciseLibrary/{exerciseId} {
+      allow read: if true;
+      allow create, update, delete: if isConfiguredOwner();
+    }
+
+    match /workoutPlans/{planId} {
+      allow read: if true;
+      allow create, update, delete: if isConfiguredOwner();
+    }
+
+    match /users/{uid} {
+      allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+
+      match /{document=**} {
+        allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+      }
+    }
+
+    match /appConfig/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
