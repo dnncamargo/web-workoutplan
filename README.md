@@ -4,7 +4,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 
 ## Stack
 
-- Next.js 16.4.3 (App Router)
+- Next.js 16.4.6 (App Router)
 - React 19.3.1
 - TypeScript
 - CSS Modules
@@ -17,7 +17,10 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - [Fluxo operacional de desenvolvimento](docs/DEVELOPMENT-WORKFLOW.md)
 - [Especificação funcional do produto](docs/PRODUCT-SPECIFICATION.md)
 - [Roteiro de implementação](docs/IMPLEMENTATION-ROADMAP.md)
-- [Handoff para a próxima conversa](docs/HANDOFF-NEXT-CHAT.md)
+- [Arquitetura de domínio proposta](docs/DOMAIN-MODEL.md)
+- [Decisões de domínio pendentes](docs/DOMAIN-DECISIONS.md)
+- [Handoff geral — contexto histórico](docs/HANDOFF-NEXT-CHAT.md)
+- [Handoff específico do Incremento 2](docs/HANDOFF-INCREMENT-2.md)
 - [Configuração do Firebase e primeiro acesso](docs/FIREBASE-SETUP.md)
 
 ## Requisitos e desenvolvimento local
@@ -63,4 +66,4 @@ Consulte [o fluxo operacional](docs/DEVELOPMENT-WORKFLOW.md) antes de publicar a
 
 O scaffold Next.js e a estrutura visual responsiva estão no repositório. As telas de calendário, fichas, biblioteca e evolução são pontos de entrada ainda sem persistência.
 
-O Firebase Authentication usa Google. Consulte [o guia de configuração](docs/FIREBASE-SETUP.md) para preparar o ambiente, obter o UID do proprietário e habilitar o acesso privado. O arquivo `.env.local` contém a configuração local e não deve ser versionado. A autorização de dados do Firestore depende das Security Rules, que serão implementadas na Fase 2.
+O Firebase Authentication usa Google. Consulte [o guia de configuração](docs/FIREBASE-SETUP.md) para preparar o ambiente, obter o UID do proprietário e habilitar o acesso privado. O arquivo `.env.local` contém a configuração local e não deve ser versionado. As Security Rules e os testes do Firestore Emulator estão versionados; a produção deve permanecer default-deny até revisão e implantação manual.

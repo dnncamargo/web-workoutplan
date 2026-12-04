@@ -63,7 +63,7 @@ Atividades:
 3. Criar Firestore. **Concluído.** Storage não faz parte do escopo atual.
 4. Definir regiões e domínios autorizados de forma consciente. **Concluído.**
 5. Configurar variáveis de ambiente locais e na Vercel sem versionar credenciais. **Concluído.**
-6. Versionar regras de segurança iniciais e testes automatizados com Firestore Emulator. **Implementado localmente; a implantação em produção exige revisão manual.**
+6. Versionar regras de segurança iniciais e testes automatizados com Firestore Emulator. **Concluído e versionado; a implantação em produção exige revisão manual.**
 
 Critérios:
 - login Google, logout e restauração de sessão concluídos;
@@ -73,6 +73,8 @@ Critérios:
 - nenhuma chave secreta no cliente ou no Git.
 
 ## Incremento 2 — Fundação do domínio e contratos de dados
+
+**Auditoria concluída; decisões de domínio e contratos ainda pendentes.** A auditoria confirmou que o código atual não possui modelos, schemas ou validadores de domínio para exercícios e treinos. A arquitetura proposta e as onze decisões abertas estão em [DOMAIN-MODEL.md](DOMAIN-MODEL.md) e [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md). O handoff para planejar a implementação está em [HANDOFF-INCREMENT-2.md](HANDOFF-INCREMENT-2.md). Nenhum contrato foi implementado neste incremento.
 
 Objetivo: transformar a especificação de produto em tipos e validações consistentes.
 
