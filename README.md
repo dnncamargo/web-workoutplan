@@ -9,7 +9,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - TypeScript
 - CSS Modules
 - npm 10.9.2
-- Node.js 22.x
+- Node.js 24.x
 
 ## Documentação do projeto
 
@@ -18,10 +18,11 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - [Especificação funcional do produto](docs/PRODUCT-SPECIFICATION.md)
 - [Roteiro de implementação](docs/IMPLEMENTATION-ROADMAP.md)
 - [Handoff para a próxima conversa](docs/HANDOFF-NEXT-CHAT.md)
+- [Configuração do Firebase e primeiro acesso](docs/FIREBASE-SETUP.md)
 
 ## Requisitos e desenvolvimento local
 
-Requisitos: Node.js 22.x e npm 10.9.2.
+Requisitos: Node.js 24.x e npm 10.9.2.
 
 ```bash
 npm ci
@@ -44,7 +45,7 @@ O projeto é conectado ao Vercel pelo GitHub. A branch `main` é a branch de pro
 
 - Framework: Next.js
 - Root Directory: raiz do repositório
-- Node.js: 22.x
+- Node.js: 24.x
 - Install Command: `npm install --no-audit --no-fund`
 - Build Command: `next build` (detecção automática do Next.js)
 
@@ -62,4 +63,4 @@ Consulte [o fluxo operacional](docs/DEVELOPMENT-WORKFLOW.md) antes de publicar a
 
 O scaffold Next.js e a estrutura visual responsiva estão no repositório. As telas de calendário, fichas, biblioteca e evolução são pontos de entrada ainda sem persistência.
 
-A configuração do Firebase será feita em uma etapa posterior. Nenhuma chave de API ou credencial deve ser adicionada ao repositório.
+O Firebase Authentication usa Google. Consulte [o guia de configuração](docs/FIREBASE-SETUP.md) para preparar o ambiente, obter o UID do proprietário e habilitar o acesso privado. O arquivo `.env.local` contém a configuração local e não deve ser versionado. A autorização de dados do Firestore depende das Security Rules, que serão implementadas na Fase 2.

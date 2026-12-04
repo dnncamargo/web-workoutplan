@@ -137,14 +137,16 @@ Não aplicar equivalências fracionárias ou pesos arbitrários no MVP. Uma aná
 
 ## 10. Inteligência artificial e infraestrutura
 
-- Firebase: Authentication (Google), Firestore e Storage.
+- Firebase foi criado e a autenticação Google está integrada.
+- Firestore foi criado; CRUD ainda não foi implementado e as regras atuais permanecem default-deny.
+- Firebase Storage, Analytics e OpenRouter ainda não estão integrados.
 - OpenRouter para IA, com preferência inicial por um modelo DeepSeek Flash.
 - O identificador do modelo deve ser configurável, não espalhado pelo código.
 - A chave OpenRouter permanece somente no servidor.
 - A IA auxilia na criação e explicação de exercícios, técnicas e sugestões de organização; conteúdo científico deve ser rastreável e revisável.
 - Demonstrações visuais serão fornecidas por uma biblioteca de mídia associada aos exercícios; não presumir que o modelo de texto gere vídeos ou imagens corretas.
 
-O projeto Firebase ainda não está criado/configurado no repositório de referência. Não há integração real de autenticação, banco, Storage ou OpenRouter no scaffold atual.
+O estado desta infraestrutura é registrado acima. Os requisitos funcionais definidos nesta especificação permanecem como destino do produto.
 
 ## 11. Princípios científicos e de segurança
 
