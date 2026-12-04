@@ -1,0 +1,12 @@
+{
+  "name": "workoutplan-firestore-emulator-tooling",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@10.9.2",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "firebase-tools": "15.38.1"
+  }
+}

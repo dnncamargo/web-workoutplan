@@ -9,7 +9,7 @@ Copie os nomes de variáveis de `.env.example` para `.env.local` e preencha os v
 - `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 
-`NEXT_PUBLIC_FIREBASE_OWNER_UID` é opcional durante a identificação inicial. Storage e Analytics não são inicializados nesta fase. Não versione `.env.local`.
+`NEXT_PUBLIC_FIREBASE_OWNER_UID` é opcional durante a identificação inicial. Storage e Analytics não são inicializados. Não versione `.env.local`.
 
 O `package.json` fixa `@grpc/grpc-js` em `1.13.6` por override porque a dependência transitiva do Firestore limita essa biblioteca à linha `1.9.x`, que contém avisos de segurança corrigidos em `1.13.6`. O override permanece na mesma versão major e evita rebaixar o SDK Firebase.
 
@@ -23,11 +23,44 @@ O `package.json` fixa `@grpc/grpc-js` em `1.13.6` por override porque a dependê
 
 O aplicativo não escolhe automaticamente um proprietário. O UID deve ser obtido exclusivamente após autenticação Google.
 
+## Regras e configuração do proprietário
+
+As regras versionadas em `firestore.rules` permitem leitura pública de `exerciseLibrary` e `workoutPlans`, mas somente ao proprietário autenticado permitem escritas nessas coleções. Os documentos sob `users/{uid}/...` exigem que a conta seja o proprietário configurado e que `uid` corresponda ao UID autenticado. Clientes não podem ler nem alterar `appConfig/owner`; caminhos sem regra correspondente permanecem negados.
+
+Os segmentos de caminho do Firestore alternam coleção e documento. Por exemplo, uma sessão é um documento em `users/{uid}/workoutSessions/{sessionId}`; `users/{uid}/profile` sozinho é um caminho de coleção e ainda precisa de um ID de documento abaixo de `profile`.
+
+Para criar a configuração do proprietário manualmente no Firebase Console:
+
+1. Faça login na aplicação com a conta Google proprietária e copie o UID mostrado pela sessão autenticada (`user.uid`). Não escolha ou deduza esse valor por e-mail.
+2. No Firebase Console, abra o projeto correto e acesse **Firestore Database > Data**.
+3. Crie a coleção `appConfig` e o documento `owner`.
+4. Adicione o campo `uid` do tipo **string**, usando exatamente o UID copiado da conta Google.
+5. Revise o projeto e o UID antes de salvar. Não crie esse documento pelo cliente da aplicação.
+
+O Console usa privilégios administrativos; as regras impedem clientes de ler ou modificar esse documento. Sem `appConfig/owner.uid`, as escritas públicas administrativas e todo acesso privado são negados.
+
+As regras não são implantadas automaticamente. Após revisão e criação do documento do proprietário no Console, um operador autorizado pode publicar somente as regras com `firebase deploy --only firestore:rules --project web-workoutplan`. A produção permanece com as regras default-deny até essa etapa manual.
+
+## Emulator e testes das regras
+
+O Emulator Suite está configurado exclusivamente para Firestore em `127.0.0.1:8080`; não há alias Firebase de produção para testes. `npm run test:firestore` usa o projeto isolado `demo-workoutplan-rules`, inicia somente o Firestore Emulator e roda o Node test runner. O teste também recusa qualquer `FIRESTORE_EMULATOR_HOST` que não seja loopback, impedindo conexão com Firestore remoto.
+
+O Firebase CLI fica isolado em `tooling/firestore-emulator/`, com manifesto e lockfile próprios, fora das dependências da aplicação. O comando de teste instala esse pacote de tooling de forma reproduzível quando a versão local estiver ausente ou desatualizada. `npm audit` verifica as dependências da aplicação; `npm run audit:firestore-tooling` verifica separadamente os avisos transitivos do CLI e não deve ser omitido ao revisar a cadeia de ferramentas.
+
+Na primeira execução, o Firebase CLI pode baixar o binário local do emulador. Requisitos e passos:
+
+```bash
+npm ci
+npm run test:firestore
+```
+
+Para iniciar o emulador manualmente, use `firebase emulators:start --only firestore --project demo-workoutplan-rules`. O CLI carrega `firestore.rules` conforme `firebase.json`.
+
 ## Rotas nesta fase
 
 Públicas: `/`, `/login`, `/exercises` e `/workouts`.
 
-Privadas na interface: `/calendar`, `/history`, `/settings` e `/workouts/new`. O bloqueio por UID no cliente controla a experiência e a navegação; ele não autoriza operações de banco. As regras Firestore permanecem default-deny até a Fase 2, quando deverão validar o UID no servidor do Firebase para cada operação.
+Privadas na interface: `/calendar`, `/history`, `/settings` e `/workouts/new`. O bloqueio por UID no cliente controla a experiência e a navegação; as Security Rules são a autorização efetiva das operações Firestore. As regras locais estão prontas para revisão, mas não foram implantadas: a produção permanece default-deny.
 
 Se o login falhar, confira se Google está habilitado no Firebase Authentication e se o domínio de acesso consta na lista de domínios autorizados do projeto.
 
