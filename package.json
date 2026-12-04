@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:firestore": "firebase emulators:exec --only firestore --project demo-workoutplan-rules \"node --test test/firestore-rules.test.mjs\""
+    "test:firestore": "node test/run-firestore-rules.mjs",
+    "audit:firestore-tooling": "npm audit --prefix tooling/firestore-emulator"
   },
   "dependencies": {
     "firebase": "^13.4.0",
@@ -27,7 +28,6 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.4.6",
-    "firebase-tools": "15.38.1",
     "typescript": "^5.9.3"
   },
   "overrides": {

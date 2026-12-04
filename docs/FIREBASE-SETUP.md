@@ -45,6 +45,8 @@ As regras não são implantadas automaticamente. Após revisão e criação do d
 
 O Emulator Suite está configurado exclusivamente para Firestore em `127.0.0.1:8080`; não há alias Firebase de produção para testes. `npm run test:firestore` usa o projeto isolado `demo-workoutplan-rules`, inicia somente o Firestore Emulator e roda o Node test runner. O teste também recusa qualquer `FIRESTORE_EMULATOR_HOST` que não seja loopback, impedindo conexão com Firestore remoto.
 
+O Firebase CLI fica isolado em `tooling/firestore-emulator/`, com manifesto e lockfile próprios, fora das dependências da aplicação. O comando de teste instala esse pacote de tooling de forma reproduzível quando a versão local estiver ausente ou desatualizada. `npm audit` verifica as dependências da aplicação; `npm run audit:firestore-tooling` verifica separadamente os avisos transitivos do CLI e não deve ser omitido ao revisar a cadeia de ferramentas.
+
 Na primeira execução, o Firebase CLI pode baixar o binário local do emulador. Requisitos e passos:
 
 ```bash
