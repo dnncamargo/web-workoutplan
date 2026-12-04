@@ -9,7 +9,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - TypeScript
 - CSS Modules
 - npm 10.9.2
-- Node.js 22.x
+- Node.js 24.x
 
 ## Documentação do projeto
 
@@ -22,7 +22,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 
 ## Requisitos e desenvolvimento local
 
-Requisitos: Node.js 22.x e npm 10.9.2.
+Requisitos: Node.js 24.x e npm 10.9.2.
 
 ```bash
 npm ci
@@ -45,7 +45,7 @@ O projeto é conectado ao Vercel pelo GitHub. A branch `main` é a branch de pro
 
 - Framework: Next.js
 - Root Directory: raiz do repositório
-- Node.js: 22.x
+- Node.js: 24.x
 - Install Command: `npm install --no-audit --no-fund`
 - Build Command: `next build` (detecção automática do Next.js)
 

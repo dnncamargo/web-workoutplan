@@ -112,7 +112,7 @@ Atualize documentação quando uma mudança alterar contratos, configuração, c
 ## 8. Dependências, ambiente e credenciais
 
 - Não adicione uma dependência sem explicar por que as existentes são insuficientes.
-- O runtime configurado é Node.js 22.x; o gerenciador atual é npm.
+- O runtime configurado é Node.js 24.x; o gerenciador atual é npm.
 - Preserve o comando de instalação da Vercel, salvo necessidade justificada.
 - Nunca faça commit de `.env.local`, tokens, chaves ou credenciais.
 - Use `.env.example` apenas com nomes e valores vazios/de exemplo.

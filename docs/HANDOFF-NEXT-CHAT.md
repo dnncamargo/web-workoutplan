@@ -51,7 +51,7 @@ Consulte a especificação funcional para todos os detalhes.
 - TypeScript;
 - CSS Modules;
 - npm 10.9.2;
-- Node.js 22.x.
+- Node.js 24.x.
 
 ### Estrutura visual já existente
 - Dashboard Hoje em `src/app/page.tsx`;
@@ -70,7 +70,7 @@ As páginas funcionais ainda são placeholders. Não refaça o scaffold com `npx
 - Projeto Vercel `web-workoutplan` conectado ao GitHub.
 - Domínio padrão conhecido: https://web-workoutplan.vercel.app
 - Root Directory: raiz do repositório.
-- Node.js: 22.x.
+- Node.js: 24.x.
 - Install Command da Vercel: `npm install --no-audit --no-fund`.
 - O último deploy conhecido de `main` estava `READY`; build Next.js, TypeScript e geração estática concluídos.
 - Houve falhas iniciais usando pnpm (`ERR_INVALID_THIS` ao acessar o registry). npm resolveu a instalação. **Não troque de volta para pnpm sem evidência e teste local.**
@@ -133,7 +133,7 @@ Identify reusable code and any baseline issues before changing files.
 
 BOUNDED SCOPE:
 - Confirm whether package-lock.json exists.
-- Use the currently selected npm toolchain and Node.js 22.x.
+- Use the currently selected npm toolchain and Node.js 24.x.
 - Generate/update package-lock.json if missing, then verify npm ci works.
 - Run npm run lint, npm run typecheck and npm run build.
 - Fix only confirmed baseline issues with the smallest maintainable changes.

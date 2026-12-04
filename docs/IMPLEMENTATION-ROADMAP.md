@@ -11,7 +11,7 @@ O roteiro organiza o desenvolvimento em incrementos pequenos e verificáveis. A 
 - CSS Modules e tokens globais em `src/app/globals.css`.
 - Layout responsivo com navegação Hoje, Calendário, Fichas, Exercícios e Evolução.
 - Rotas estruturais para calendário, fichas, nova ficha, biblioteca, evolução e configurações.
-- Vercel conectado ao GitHub, com Next.js detectado, Node.js 22.x e instalação npm.
+- Vercel conectado ao GitHub, com Next.js detectado, Node.js 24.x e instalação npm.
 - O último deploy conhecido de `main` concluiu build, verificação TypeScript e geração estática das páginas.
 
 ### Ainda não implementado
