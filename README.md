@@ -20,6 +20,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - [Modelo de domínio aprovado](docs/DOMAIN-MODEL.md)
 - [Decisões de domínio aprovadas](docs/DOMAIN-DECISIONS.md)
 - [Contratos do Incremento 2](docs/INCREMENT-2-CONTRACTS.md)
+- [Sistema visual e layout canônico](docs/DESIGN-SYSTEM.md)
 - [Handoff geral — contexto histórico](docs/HANDOFF-NEXT-CHAT.md)
 - [Handoff específico do Incremento 2](docs/HANDOFF-INCREMENT-2.md)
 - [Configuração do Firebase e primeiro acesso](docs/FIREBASE-SETUP.md)
