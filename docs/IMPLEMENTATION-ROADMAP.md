@@ -21,27 +21,29 @@ Concluído e versionado. Regras de produção permanecem default-deny até revis
 
 ## Incremento 2 — Fundação do domínio e contratos de dados
 
-As decisões de produto foram consolidadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md), [DOMAIN-MODEL.md](DOMAIN-MODEL.md) e [PRODUCT-SPECIFICATION.md](PRODUCT-SPECIFICATION.md). A auditoria anterior encontrou ausência de modelos, schemas e validadores de domínio; isso deve ser confirmado novamente antes de implementar. Nenhum contrato de domínio é declarado implementado por esta documentação.
+As decisões de produto foram consolidadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md), [DOMAIN-MODEL.md](DOMAIN-MODEL.md) e [PRODUCT-SPECIFICATION.md](PRODUCT-SPECIFICATION.md). A auditoria do código encontrou somente placeholders de interface e nenhum modelo/schema/validador de domínio de treino. Os contratos conceituais e TypeScript mínimos estão em [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md); são referência documental, não código implementado.
 
-Objetivo: traduzir para contratos mínimos o modelo aprovado de biblioteca de exercícios, ficha, ocorrência e histórico, mantendo-os independentes de UI e Firebase quando isso corresponder à implementação existente.
+Objetivo: traduzir para contratos mínimos o modelo aprovado de biblioteca de exercícios, ficha, ocorrência e histórico, conforme [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md), mantendo-os independentes de UI e Firebase quando isso corresponder à implementação existente.
 
 Escopo de domínio aprovado:
 - exercício-base e variações, com identidade reutilizável;
-- informações anatômicas e biomecânicas opcionais, extensíveis e revisáveis;
+- anatomia híbrida (catálogo controlado do sistema e elementos customizados), grupos e músculos distintos, com papéis musculares aprovados;
+- informações técnicas e biomecânicas opcionais e extensíveis;
 - fichas compostas de circuitos com exercícios ordenados;
-- prescrição simples: séries quando aplicáveis, carga, repetições, duração, falha genérica e drop set;
-- ocorrência criada na seleção, snapshot da ficha e um único treino ativo;
+- prescrição por posição no circuito: séries quando aplicáveis, kg, repetições, duração, falha genérica e drop set sem reduções individuais;
+- ocorrência criada na seleção, snapshot da ficha e uma ocorrência ativa por proprietário;
 - marcação por exercício independente da conclusão;
-- conclusão manual ou reconciliação automática idempotente na virada da data civil;
+- conclusão manual ou reconciliação automática idempotente por data civil local `YYYY-MM-DD`;
+- várias ocorrências concluídas na mesma data civil;
 - histórico preservado após alterações da ficha;
-- leitura pública de fichas publicadas/circuitos e operações pessoais privadas, compatíveis com Security Rules.
+- leitura pública de fichas disponíveis/circuitos sem estado de rascunho/publicação e operações pessoais privadas, compatíveis com Security Rules.
 
 Fora do escopo: UI, CRUD, implementação de persistência, implantação de regras, IA, cronômetro obrigatório, registros individuais de séries realizadas, métricas dependentes desses registros e agendamento futuro. Não adicionar dependências nem abstrações sem necessidade demonstrada.
 
 Critérios documentais e de contrato:
 - distinguir exercício, ficha, ocorrência e histórico;
 - representar snapshot de seleção sem depender de leituras futuras da ficha;
-- respeitar acesso público limitado a fichas publicadas e circuito, com dados pessoais privados;
+- respeitar leitura pública de fichas disponíveis e circuitos, com dados pessoais privados e sem fluxo separado de publicação;
 - cobrir idempotência conceitual da reconciliação sem introduzir serviço pago ou de servidor;
 - não reabrir decisões aprovadas nem inventar campos, catálogos, escalas, unidades ou limites.
 

@@ -1,6 +1,6 @@
 # WorkoutPlan — especificação funcional de referência
 
-Este documento consolida decisões aprovadas de produto. Descreve comportamentos esperados, não funcionalidades já implementadas. As decisões de domínio estão detalhadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md) e [DOMAIN-MODEL.md](DOMAIN-MODEL.md).
+Este documento consolida decisões aprovadas de produto. Descreve comportamentos esperados, não funcionalidades já implementadas. As decisões de domínio estão detalhadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md) e [DOMAIN-MODEL.md](DOMAIN-MODEL.md); os contratos mínimos estão em [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md).
 
 ## 1. Produto e público
 
@@ -18,7 +18,9 @@ A experiência prioriza celular. A interface desktop adapta a mesma hierarquia, 
 
 ## 3. Biblioteca de exercícios
 
-A biblioteca contém exercícios-base e suas variações. A identidade de um exercício é reutilizável em diferentes fichas. Informações anatômicas e biomecânicas são opcionais, extensíveis e revisáveis. O produto não impõe taxonomia fechada.
+A biblioteca contém exercícios-base e variações com identidades próprias. Um exercício existe independentemente de seu uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. A prescrição pertence à posição do exercício no circuito.
+
+A anatomia combina catálogos controlados pelo sistema e elementos customizados pelo usuário, com identidades distintas. Grupos musculares e músculos específicos não se confundem; músculos específicos podem ser principal, secundário ou estabilizador. Dados biomecânicos são extensíveis e revisáveis, sem catálogo fechado aprovado.
 
 O cadastro pode conter informações de execução e referência que sejam pertinentes, mas não exige detalhes científicos, mídia ou campos anatômicos em todos os exercícios. Nenhuma integração com IA é requisito do Incremento 2.
 
@@ -26,25 +28,25 @@ O cadastro pode conter informações de execução e referência que sejam perti
 
 Ficha é uma prescrição editável e reutilizável, composta por circuitos. Cada circuito contém exercícios ordenados. A ordem pertence ao circuito; a mesma identidade de exercício pode aparecer em fichas diferentes.
 
-Prescrição simples pode registrar séries quando aplicáveis, carga, repetições, duração, falha genérica e drop set. Exercícios podem ser marcados como realizados ou parcialmente realizados, mas tais marcações não determinam a conclusão do treino.
+Prescrição simples pode registrar séries quando aplicáveis, carga em kg, repetições, duração, falha genérica e drop set. Para execução bilateral, a carga é simétrica nos dois lados (exemplo: 10/10 kg), sem acompanhamento lateral independente. Drop set registra a carga de referência/máxima e um marcador da técnica, sem armazenar reduções individuais. Exercícios podem ser marcados como realizados ou parcialmente realizados, mas tais marcações não determinam a conclusão do treino.
 
 ## 5. Seleção, execução e conclusão
 
-Quando o proprietário seleciona uma ficha, é criada uma ocorrência com snapshot da ficha naquele momento. Há no máximo uma ocorrência ativa por vez. Se outra ficha for selecionada com uma ocorrência ativa, a substituição exige confirmação e não conta como conclusão.
+Quando o proprietário seleciona uma ficha, é criada uma ocorrência com identidade estável e snapshot da ficha naquele momento. Há no máximo uma ocorrência ativa por proprietário. Selecionar novamente a ficha já ativa reabre a mesma ocorrência. Selecionar uma ficha diferente exige confirmação, substitui a anterior sem contar como conclusão e cria uma nova ocorrência.
 
 Não é obrigatório registrar cada série efetivamente executada nem cada mudança de carga. A conclusão do treino é independente das marcações por exercício e pode ser manual ou automática na virada da data civil.
 
 ## 6. Histórico e calendário
 
-O histórico preserva ocorrências e seus snapshots mesmo após mudanças nas fichas. Calendário serve para consulta do histórico, não para planejar ou agendar datas futuras no modelo inicial.
+O histórico preserva ocorrências concluídas e seus snapshots mesmo após mudanças nas fichas; várias ocorrências concluídas podem existir na mesma data civil. Calendário serve para consulta do histórico, não para planejar ou agendar datas futuras no modelo inicial.
 
 ## 7. Transição da data civil
 
-A solução permanece no plano Firebase Spark e não usa Cloud Functions nem Cloud Scheduler. O cliente reconcilia a conclusão automaticamente, de forma idempotente, usando o padrão de data civil do `web-hubsocial`. Com o navegador fechado ou suspenso, a conclusão é persistida quando a aplicação for retomada.
+A solução permanece no plano Firebase Spark e não usa Cloud Functions nem Cloud Scheduler. Datas de treino usam a data civil local do dispositivo com semântica `YYYY-MM-DD`, sem deslocamento causado por conversão UTC. O cliente reconcilia a conclusão automaticamente, de forma idempotente, usando o padrão de data civil do `web-hubsocial`. Com o navegador fechado ou suspenso, a conclusão é persistida quando a aplicação for retomada.
 
 ## 8. Acesso e privacidade
 
-Fichas publicadas e circuitos podem ser visualizados publicamente. Seleção de treino, marcações, conclusão e edição são privadas ao proprietário autenticado. Histórico e informações pessoais são privados. As regras de acesso devem ser compatíveis com Firebase Security Rules; interface e configuração pública do Firebase não são mecanismos de autorização.
+Não há fluxo separado de rascunho/publicação no modelo inicial. Fichas disponíveis e circuitos podem ser visualizados publicamente. Edição, seleção de treino, marcações e conclusão são privadas ao proprietário autenticado. Histórico e informações pessoais não são expostos por leitura pública. As regras de acesso devem ser compatíveis com Firebase Security Rules; interface e configuração pública do Firebase não são mecanismos de autorização.
 
 ## 9. Limites aprovados
 

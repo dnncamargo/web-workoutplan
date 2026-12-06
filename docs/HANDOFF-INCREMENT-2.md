@@ -1,6 +1,6 @@
 # Handoff — Incremento 2: domínio e contratos de dados
 
-Este handoff registra decisões de produto já aprovadas para orientar a implementação do Incremento 2. Não solicitar novamente decisões listadas aqui. A implementação ainda deve auditar o código presente antes de escolher contratos ou arquivos.
+Este handoff registra decisões de produto já aprovadas para orientar a implementação do Incremento 2. Não solicitar novamente decisões listadas aqui. [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md) define os contratos conceituais/TypeScript mínimos. A implementação ainda deve auditar o código presente antes de escolher contratos ou arquivos.
 
 ## Produto
 
@@ -9,16 +9,18 @@ WorkoutPlan é uma aplicação pessoal, web e mobile-first, para apresentar fich
 ## Decisões aprovadas
 
 - Biblioteca de exercícios com exercício-base e variações; a identidade do exercício é reutilizável em fichas.
-- Dados anatômicos e biomecânicos opcionais, extensíveis e revisáveis.
+- Anatomia híbrida: catálogo controlado do sistema e elementos customizados com identidades distintas; grupos musculares e músculos específicos são distintos; músculos têm papéis principal, secundário ou estabilizador.
+- Exercício exige apenas nome como conteúdo; dados técnicos são opcionais. Identidade independe do uso na ficha e a prescrição pertence à posição no circuito.
+- Dados biomecânicos opcionais, extensíveis e revisáveis.
 - Fichas são compostas por circuitos, cada um com exercícios ordenados.
-- Prescrição simples: séries quando aplicáveis, carga, repetições, duração, falha genérica e drop set.
+- Prescrição simples: séries quando aplicáveis, carga em kg, repetições, duração, falha genérica e drop set. Carga bilateral é simétrica (ex.: 10/10 kg), sem execução por lado. Drop set guarda carga de referência/máxima e marcador da técnica, sem reduções individuais.
 - Não há registro obrigatório de cada série efetivamente executada.
 - Exercícios podem ser marcados como realizados ou parcialmente realizados; a conclusão do treino é independente dessas marcações.
-- A seleção de uma ficha cria uma ocorrência com snapshot da ficha naquele momento. Há um único treino ativo.
-- Substituir o treino ativo requer confirmação e não conta como conclusão.
-- Conclusão manual ou automática na virada da data civil. Calendário consulta histórico, sem agendamento futuro no modelo inicial.
+- A seleção cria ocorrência com identidade estável e snapshot. Há uma ativa por proprietário; selecionar a ficha já ativa reabre a mesma ocorrência.
+- Selecionar outra ficha ativa exige confirmação e substitui a ocorrência anterior, sem contar conclusão. Várias ocorrências concluídas podem compartilhar a data civil.
+- Conclusão manual ou automática na virada da data local do dispositivo (`YYYY-MM-DD`), por reconciliação idempotente. Calendário consulta histórico, sem agendamento futuro. Navegador fechado/suspenso posterga a persistência até a retomada.
 - Histórico permanece inalterado após mudanças na ficha.
-- Fichas publicadas e circuitos são visíveis publicamente. Seleção, marcação, conclusão, edição, histórico e informações pessoais são privados conforme o proprietário autenticado. Regras devem ser compatíveis com Firebase Security Rules.
+- Não há fluxo separado de rascunho/publicação; fichas disponíveis e circuitos são públicos. Edição, seleção, marcação e conclusão são privadas ao proprietário; histórico e informações pessoais nunca integram a leitura pública. Regras devem ser compatíveis com Firebase Security Rules.
 - Manter Firebase Spark: sem Cloud Functions nem Cloud Scheduler. Reconciliação idempotente no cliente, seguindo o padrão de data civil do `web-hubsocial`. Com navegador fechado/suspenso, a persistência ocorre na retomada.
 - Hoje apresenta treinos disponíveis sem ocorrência ativa e os circuitos da ocorrência enquanto ativa. Desktop adapta a mesma hierarquia mobile-first.
 
@@ -43,5 +45,6 @@ Implementar somente os contratos mínimos aprovados para exercício, ficha, ocor
 
 - [Decisões de domínio aprovadas](DOMAIN-DECISIONS.md)
 - [Modelo de domínio aprovado](DOMAIN-MODEL.md)
+- [Contratos técnicos do Incremento 2](INCREMENT-2-CONTRACTS.md)
 - [Especificação funcional](PRODUCT-SPECIFICATION.md)
 - [Roteiro de implementação](IMPLEMENTATION-ROADMAP.md)
