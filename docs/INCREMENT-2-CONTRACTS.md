@@ -119,7 +119,7 @@ A prescrição pertence à posição ExercisePlacement, nunca ao registro reutil
 
 Séries e repetições são inteiros positivos quando informadas. Duração é um inteiro positivo em segundos. Carga fixa e carga de referência do drop set são números finitos positivos em quilogramas. Não há limites máximos, regra de arredondamento ou passos de carga definidos. O contrato não permite combinar dois modos de execução no mesmo alvo. A variante de prescrição (single/conjugated) deve corresponder à estrutura de execução definida no exercício.
 
-A carga é escalar em quilogramas. Para exercícios bilaterais, representa uma carga simétrica nos dois lados e pode ser apresentada como 10/10 kg; não há valores independentes por lado. No drop set, referenceKg é a carga de referência/máxima e techniqueMarker identifica a técnica; reduções individuais não fazem parte do contrato. Não há prescrição de etapas, descanso ou execução de séries.
+A carga é escalar em quilogramas. Para exercícios bilaterais, representa uma carga simétrica nos dois lados e pode ser apresentada como 10/10 kg; não há valores independentes por lado. No drop set, referenceKg é a carga de referência/máxima e techniqueMarker identifica a técnica; reduções individuais não fazem parte do contrato. As etapas internas de um exercício conjugado recebem apenas a prescrição resumida por etapa descrita acima; não há registro da execução de cada série nem descanso controlado.
 
 ## Representação pública segura
 
@@ -253,7 +253,7 @@ Várias ocorrências concluídas podem compartilhar selectedOn. A regra de no m�
 
 ## Invariantes de validação
 
-- IDs de exercício, ficha, circuito, posição, ocorrência e elementos anatômicos são estáveis no respectivo domínio; identidades de posição não se confundem com as de exercício.
+- IDs de exercício, etapa interna, ficha, circuito, posição, ocorrência e elementos anatômicos são estáveis no respectivo domínio; identidades de posição e de etapa não se confundem com a identidade do exercício.
 - Elemento anatômico customizado tem origem custom, proprietário e ID próprios; catálogo do sistema tem origem catalog. Grupo muscular e músculo específico são tipos separados mesmo em nível de tipo, e IDs únicos dentro de sua origem/tipo.
 - Variação referencia um exercício-base existente, não a si própria nem a outra variação como base. Não há herança implícita de conteúdo.
 - A execução do exercício é single ou conjugated. A forma conjugated contém pelo menos duas etapas internas ordenadas, com IDs distintos e nomes; instruções podem ser omitidas. Etapas são componentes da identidade do exercício, não registros Exercise independentes.
