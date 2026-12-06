@@ -6,7 +6,7 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 
 - WorkoutPlan é uma aplicação pessoal, web e mobile-first, para apresentar fichas digitais, orientar sua execução e manter histórico simples de atividades realizadas.
 - Cada pessoa usa a própria conta. Dados pessoais, seleção, marcações, conclusão e edição são privados ao proprietário autenticado.
-- Fichas disponíveis e seus circuitos podem ser visualizados publicamente, sem estado ou fluxo separado de rascunho/publicação no modelo inicial. A autorização deve poder ser expressa por Firebase Security Rules; configuração pública de cliente não substitui regras de acesso.
+- Fichas disponíveis e seus circuitos podem ser visualizados publicamente, sem estado ou fluxo separado de rascunho/publicação no modelo inicial. A representação pública contém somente os dados necessários para exibição, sem **ownerId**, histórico ou informações pessoais. A autorização deve poder ser expressa por Firebase Security Rules; configuração pública de cliente não substitui regras de acesso.
 - A experiência prioriza celular. A interface desktop adapta a mesma hierarquia de produto.
 
 ## Exercícios e fichas
@@ -19,16 +19,20 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 - Uma ficha é uma prescrição editável, composta por circuitos; cada circuito contém exercícios ordenados.
 - Prescrição simples comporta séries quando aplicáveis, carga em quilogramas, repetições, duração, indicação genérica de falha e drop set. Para exercícios bilaterais, carga é simétrica (por exemplo, 10/10 kg); não há acompanhamento independente por lado.
 - Drop set registra a carga de referência/máxima e um marcador de técnica drop set. Não armazena reduções individuais.
+- O modo de execução prescrito é uma alternativa: quantidade definida de repetições, execução até a falha genérica ou duração em segundos. Séries e carga são configurações complementares opcionais.
+- Séries e repetições, quando informadas, são inteiros positivos; duração em segundos é um inteiro positivo; carga em kg é um número finito positivo. Não há limites máximos ou arredondamento definidos.
 - Não se exige registro das séries efetivamente executadas.
 - Exercícios da ficha podem ser marcados como realizados ou parcialmente realizados. A conclusão do treino é uma decisão independente dessas marcações.
+- O proprietário pode corrigir marcações de exercícios enquanto a ocorrência estiver ativa ou depois de concluída. A correção não reabre a ocorrência, não muda sua conclusão e não altera o snapshot da ficha. Ocorrências substituídas não recebem novas correções.
 
 ## Ocorrência e histórico
 
 - Uma ocorrência é criada quando o proprietário seleciona uma ficha para treinar. Ela preserva snapshot da estrutura da ficha e circuitos ordenados, identidade/nome do exercício e variação, e valores de prescrição como estavam no momento da seleção. Histórico nunca depende somente dos documentos atuais de ficha ou exercício para renderizar esses dados.
+- Cada ocorrência registra **selectedOn** como data civil local e **selectedAt** como instante ISO 8601 UTC da seleção. **selectedOn** identifica o dia da atividade; **selectedAt** preserva a ordem temporal de seleções no mesmo dia, sem determinar a apresentação visual do histórico.
 - Cada ocorrência tem identidade estável. Há somente uma ocorrência ativa por proprietário. Selecionar novamente a ficha que já está ativa reabre a mesma ocorrência, sem criar outra.
 - Selecionar uma ficha diferente enquanto há ocorrência ativa exige confirmação e substitui a ocorrência ativa; a substituída não conta como conclusão.
 - Podem existir várias ocorrências concluídas na mesma data civil.
-- A ocorrência pode ser concluída manualmente ou automaticamente na virada da data civil.
+- A ocorrência pode ser concluída manualmente ou automaticamente na virada da data civil. Na conclusão manual, **completedOn** é a data civil local da confirmação. Na conclusão automática, **completedOn** é o dia civil imediatamente seguinte a **selectedOn**, mesmo que o navegador só persista a transição ao ser retomado dias depois. A ocorrência continua pertencendo, para fins de histórico, à data **selectedOn**.
 - Histórico é o registro preservado das ocorrências e conclusões. Mudanças posteriores na ficha não reescrevem snapshots nem histórico.
 - O calendário serve para consultar o histórico. O modelo inicial não agenda treinos em datas futuras.
 

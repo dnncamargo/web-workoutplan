@@ -30,10 +30,11 @@ Escopo de domínio aprovado:
 - anatomia híbrida (catálogo controlado do sistema e elementos customizados), grupos e músculos distintos, com papéis musculares aprovados;
 - informações técnicas e biomecânicas opcionais e extensíveis;
 - fichas compostas de circuitos com exercícios ordenados;
-- prescrição por posição no circuito: séries quando aplicáveis, kg, repetições, duração, falha genérica e drop set sem reduções individuais;
+- prescrição por posição no circuito: séries opcionais, carga positiva em kg e modo de execução discriminado (repetições positivas, falha genérica ou duração positiva em segundos), além de drop set sem reduções individuais;
+- snapshot preserva data local da atividade, instante de seleção, nomes/variações e prescrições históricas;
 - ocorrência criada na seleção, snapshot da ficha e uma ocorrência ativa por proprietário;
 - marcação por exercício independente da conclusão;
-- conclusão manual ou reconciliação automática idempotente por data civil local `YYYY-MM-DD`;
+- conclusão manual ou reconciliação automática idempotente por data civil local `YYYY-MM-DD`, com data lógica de fechamento independente do momento tardio da persistência;
 - várias ocorrências concluídas na mesma data civil;
 - histórico preservado após alterações da ficha;
 - leitura pública de fichas disponíveis/circuitos sem estado de rascunho/publicação e operações pessoais privadas, compatíveis com Security Rules.
@@ -43,7 +44,9 @@ Fora do escopo: UI, CRUD, implementação de persistência, implantação de reg
 Critérios documentais e de contrato:
 - distinguir exercício, ficha, ocorrência e histórico;
 - representar snapshot de seleção sem depender de leituras futuras da ficha;
-- respeitar leitura pública de fichas disponíveis e circuitos, com dados pessoais privados e sem fluxo separado de publicação;
+- respeitar leitura pública de fichas disponíveis e circuitos por uma representação segura sem `ownerId`/dados pessoais, mantendo operações e histórico privados;
+- permitir correção de marcações em ocorrências concluídas sem reabrir nem alterar snapshot, data ou origem da conclusão;
+- validar tipos numéricos positivos conforme o contrato, sem máximos arbitrários;
 - cobrir idempotência conceitual da reconciliação sem introduzir serviço pago ou de servidor;
 - não reabrir decisões aprovadas nem inventar campos, catálogos, escalas, unidades ou limites.
 

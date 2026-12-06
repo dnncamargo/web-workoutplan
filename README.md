@@ -17,7 +17,7 @@ Aplicação web responsiva para planejamento e acompanhamento de treinamento pes
 - [Fluxo operacional de desenvolvimento](docs/DEVELOPMENT-WORKFLOW.md)
 - [Especificação funcional do produto](docs/PRODUCT-SPECIFICATION.md)
 - [Roteiro de implementação](docs/IMPLEMENTATION-ROADMAP.md)
-- [Arquitetura de domínio proposta](docs/DOMAIN-MODEL.md)
+- [Modelo de domínio aprovado](docs/DOMAIN-MODEL.md)
 - [Decisões de domínio aprovadas](docs/DOMAIN-DECISIONS.md)
 - [Contratos do Incremento 2](docs/INCREMENT-2-CONTRACTS.md)
 - [Handoff geral — contexto histórico](docs/HANDOFF-NEXT-CHAT.md)
