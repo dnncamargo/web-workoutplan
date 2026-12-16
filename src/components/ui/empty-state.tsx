@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui/icon";
-import styles from "@/components/layout/placeholder-page.module.css";
+import styles from "./empty-state.module.css";
 
 type EmptyStateProps = {
   icon: IconName;

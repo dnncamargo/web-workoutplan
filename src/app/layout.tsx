@@ -10,14 +10,14 @@ export const metadata: Metadata = {
     template: "%s | WorkoutPlan",
   },
   description:
-    "Planeje seus treinos, acompanhe sua execução e visualize sua evolução muscular.",
+    "Organize suas fichas de treino, acompanhe a execução e consulte seu histórico pessoal.",
   applicationName: "WorkoutPlan",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5f7f8",
+  themeColor: "#F7F8FC",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
