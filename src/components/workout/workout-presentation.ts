@@ -27,7 +27,7 @@ export type ExercisePresentation = ExercisePresentationBase & (
   | {
       execution: {
         kind: "conjugated";
-        steps: readonly ExerciseStepPresentation[];
+        steps: readonly [ExerciseStepPresentation, ExerciseStepPresentation, ...ExerciseStepPresentation[]];
       };
     }
 );

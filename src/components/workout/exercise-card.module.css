@@ -15,7 +15,8 @@
 .stepContent { display: grid; gap: var(--space-1); min-width: 0; }
 .stepContent strong { overflow-wrap: anywhere; font-size: var(--font-body-strong); font-weight: 600; line-height: 20px; }
 .markerStatus { display: flex; min-height: 20px; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
-.markerStatusSet { color: var(--color-success); font-weight: 500; }
+.markerStatusCompleted { color: var(--color-success); font-weight: 500; }
+.markerStatusPartial { color: var(--color-warning); font-weight: 500; }
 .markerActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .markerButton, .markerButtonSelected, .clearButton { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-primary); font-size: var(--font-secondary); font-weight: 500; cursor: pointer; }
 .markerButton:hover { background: var(--color-surface-muted); }

@@ -1,14 +1,17 @@
+import { useId } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ExerciseCard } from "./exercise-card";
 import type { HistoricalWorkoutSnapshotPresentation } from "./workout-presentation";
 import styles from "./history-snapshot.module.css";
 
 export function HistorySnapshot({ snapshot }: Readonly<{ snapshot: HistoricalWorkoutSnapshotPresentation }>) {
+  const titleId = useId();
+
   return (
-    <article className={styles.snapshot} aria-labelledby="snapshot-title">
+    <article className={styles.snapshot} aria-labelledby={titleId}>
       <header className={styles.header}>
         <span className={styles.label}>Snapshot histórico</span>
-        <h2 id="snapshot-title">{snapshot.workoutName}</h2>
+        <h2 id={titleId}>{snapshot.workoutName}</h2>
         <p className={styles.date}>
           <Icon name="calendar" size={18} />
           <time dateTime={snapshot.selectedOn}>{formatCivilDate(snapshot.selectedOn)}</time>

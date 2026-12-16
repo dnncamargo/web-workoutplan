@@ -57,7 +57,13 @@ export function ExerciseCard({ exercise, compact = false, onMarkerChange }: Exer
           </ol>
         )}
 
-        <p className={`${styles.markerStatus} ${exercise.marker ? styles.markerStatusSet : ""}`}>
+        <p className={`${styles.markerStatus} ${
+          exercise.marker === "completed"
+            ? styles.markerStatusCompleted
+            : exercise.marker === "partial"
+              ? styles.markerStatusPartial
+              : ""
+        }`}>
           {exercise.marker === "completed" ? <Icon name="circleCheck" size={16} /> : null}
           {exercise.marker === "partial" ? <Icon name="circleDashed" size={16} /> : null}
           {markerLabel}

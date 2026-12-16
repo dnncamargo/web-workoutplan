@@ -64,7 +64,7 @@ export function ActiveWorkoutView({
         </div>
       </header>
 
-      <main className={styles.content}>
+      <div className={styles.content}>
         <section className={styles.circuits} aria-label="Circuitos do treino">
           <div className={styles.circuitTabs} role="group" aria-label="Selecionar circuito">
             {circuits.map((circuit, index) => {
@@ -122,7 +122,7 @@ export function ActiveWorkoutView({
         ) : (
           <p className={styles.noCircuit} role="status">Nenhum circuito selecionado.</p>
         )}
-      </main>
+      </div>
 
       <footer className={styles.finishBar}>
         <div className={styles.finishInner}>
