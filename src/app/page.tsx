@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeading } from "@/components/layout/page-heading";
 import styles from "./home.module.css";
+
+export const metadata: Metadata = { title: "Hoje" };
 
 export default function HomePage() {
   return (

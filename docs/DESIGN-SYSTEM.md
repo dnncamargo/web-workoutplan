@@ -48,7 +48,7 @@ O tema canônico inicial é claro. Novos temas, incluindo dark mode, exigem deci
 | `--color-primary-pressed` | `#293780` | Estado pressionado |
 | `--color-primary-soft` | `#EEF1FA` | Fundo suave de seleção e destaque |
 | `--color-accent` | `#2563EB` | Azul-cobalto de apoio, links e destaques pontuais |
-| `--color-focus` | `#93C5FD` | Anel de foco visível |
+| `--color-focus` | `#35449B` | Anel de foco visível |
 
 Índigo é a cor de identidade e ação primária. Azul-cobalto é complementar; não deve competir com o índigo em todos os componentes. Um elemento interativo primário deve ter um sinal visual dominante, não dois destaques simultâneos.
 

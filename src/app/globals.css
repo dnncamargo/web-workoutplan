@@ -15,7 +15,7 @@
   --color-primary-pressed: #293780;
   --color-primary-soft: #eef1fa;
   --color-accent: #2563eb;
-  --color-focus: #93c5fd;
+  --color-focus: #35449b;
   --color-success: #177245;
   --color-success-soft: #eaf5ef;
   --color-warning: #a15c00;
@@ -62,7 +62,7 @@ body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-text-primary);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: var(--font-body);
   line-height: 20px;
   -webkit-font-smoothing: antialiased;
