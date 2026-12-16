@@ -1,0 +1,17 @@
+.snapshot { display: grid; width: min(100%, 760px); gap: var(--space-6); }
+.header { display: grid; gap: var(--space-2); padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.label { color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 500; }
+.header h2 { margin: 0; overflow-wrap: anywhere; font-size: var(--font-section-title); font-weight: 600; line-height: 24px; }
+.date { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-primary); font-size: var(--font-secondary); font-variant-numeric: tabular-nums; }
+.date svg { color: var(--color-text-secondary); }
+.date span { color: var(--color-text-secondary); font-size: var(--font-caption); }
+.circuits { display: grid; gap: var(--space-6); }
+.circuit { display: grid; min-width: 0; gap: var(--space-3); }
+.circuitHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.circuitHeading h3 { margin: var(--space-1) 0 0; overflow-wrap: anywhere; font-size: var(--font-section-title); font-weight: 600; line-height: 24px; }
+.order { color: var(--color-text-secondary); font-size: var(--font-caption); }
+.count { flex: 0 0 auto; color: var(--color-text-secondary); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
+.exerciseList { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: item; }
+.exerciseList li { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+.exerciseOrder { display: grid; width: 28px; height: 28px; place-items: center; margin-top: 8px; border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
+.empty { margin: 0; padding: 12px; border: 1px dashed var(--color-border); border-radius: var(--radius-card); color: var(--color-text-secondary); font-size: var(--font-secondary); }

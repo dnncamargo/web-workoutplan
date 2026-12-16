@@ -1,0 +1,48 @@
+.activeWorkout { position: fixed; inset: 0; z-index: var(--layer-modal); display: flex; flex-direction: column; overflow-y: auto; padding-top: env(safe-area-inset-top); background: var(--color-background); }
+.header { position: sticky; top: 0; z-index: var(--layer-sticky); flex: 0 0 auto; border-bottom: 1px solid var(--color-border-subtle); background: var(--color-surface); }
+.headerInner { display: grid; width: min(100%, 1200px); gap: var(--space-2); margin: 0 auto; padding: 12px 16px; }
+.workoutHeading { display: grid; gap: var(--space-1); }
+.workoutHeading h1 { margin: 0; overflow-wrap: anywhere; font-size: var(--font-section-title); font-weight: 600; line-height: 24px; }
+.status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-success); font-size: var(--font-caption); font-weight: 500; }
+.status span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); }
+.progressText { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); font-variant-numeric: tabular-nums; }
+.progressText strong { color: var(--color-text-primary); font-weight: 600; }
+.progressTrack { height: 6px; overflow: hidden; border-radius: var(--radius-badge); background: var(--color-surface-muted); }
+.progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); transition: width 160ms ease; }
+.content { display: grid; width: min(100%, 1200px); flex: 1 0 auto; align-content: start; gap: var(--space-4); margin: 0 auto; padding: 20px 16px 24px; }
+.circuits { min-width: 0; }
+.circuitTabs { display: flex; gap: var(--space-2); overflow-x: auto; padding: 0 2px 6px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.circuitTab, .circuitTabSelected { min-height: 44px; flex: 0 0 auto; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-secondary); font-size: var(--font-secondary); font-weight: 500; cursor: pointer; scroll-snap-align: start; }
+.circuitTab:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.circuitTabSelected { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-pressed); font-weight: 600; }
+.modeRow { display: flex; justify-content: flex-end; }
+.modeSwitch { display: inline-flex; padding: 3px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
+.modeButton, .modeSelected { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--color-text-secondary); font-size: var(--font-secondary); font-weight: 500; cursor: pointer; }
+.modeSelected { border-color: var(--color-border); background: var(--color-surface-selected); color: var(--color-primary-pressed); font-weight: 600; }
+.exerciseArea { min-width: 0; }
+.noCircuit { margin: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text-secondary); }
+.finishBar { position: sticky; bottom: 0; z-index: var(--layer-sticky); flex: 0 0 auto; border-top: 1px solid var(--color-border); background: rgb(255 255 255 / 98%); padding-bottom: env(safe-area-inset-bottom); }
+.finishInner { display: flex; width: min(100%, 1200px); min-height: 72px; align-items: center; justify-content: space-between; gap: var(--space-4); margin: 0 auto; padding: 12px 16px; }
+.finishInner p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
+.finishButton { display: inline-flex; min-height: 48px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0 20px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-text-inverse); font-weight: 600; cursor: pointer; }
+.finishButton:hover { border-color: var(--color-primary-hover); background: var(--color-primary-hover); }
+
+@media (min-width: 768px) {
+  .headerInner { padding: 12px 24px; }
+  .content { gap: var(--space-6); padding: 24px; }
+  .finishInner { padding: 12px 24px; }
+}
+
+@media (min-width: 1024px) {
+  .headerInner { padding-right: 32px; padding-left: 32px; }
+  .content { padding-right: 32px; padding-left: 32px; }
+  .finishInner { padding-right: 32px; padding-left: 32px; }
+}
+
+@media (max-width: 479px) {
+  .finishInner { align-items: stretch; flex-direction: column; gap: var(--space-2); }
+  .finishInner p { order: 2; text-align: center; }
+  .finishButton { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) { .progressTrack span { transition: none; } }

@@ -12,10 +12,9 @@ import styles from "./app-shell.module.css";
 
 const privateNavigation: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/", label: "Hoje", icon: "home" },
-  { href: "/calendar", label: "Calendário", icon: "calendar" },
   { href: "/workouts", label: "Fichas", icon: "layers" },
   { href: "/exercises", label: "Exercícios", icon: "dumbbell" },
-  { href: "/history", label: "Evolução", icon: "chart" },
+  { href: "/history", label: "Histórico", icon: "history" },
 ];
 
 const publicNavigation: Array<{ href: string; label: string; icon: IconName }> = [
@@ -93,55 +92,29 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar} aria-label="Navegação principal">
-        <Link className={styles.brand} href="/" aria-label="WorkoutPlan">
-          <span className={styles.brandMark}>W</span>
-          <span className={styles.brandText}>
-            <strong>WorkoutPlan</strong>
-            <small>Treinamento pessoal</small>
-          </span>
-        </Link>
-
-        <div className={styles.navSectionLabel}>MEU TREINO</div>
-        <nav className={styles.navList}>
-          {navigation.map((item) => {
-            const active = isActivePath(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={active ? styles.navLinkActive : styles.navLink}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon name={item.icon} size={19} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className={styles.sidebarFooter}>
-          <div className={styles.sidebarFooterIcon}>
-            <Icon name="activity" size={17} />
-          </div>
-          <div>
-            <strong>Seu ritmo, sua evolução.</strong>
-            <span>Um treino de cada vez.</span>
-          </div>
-        </div>
-      </aside>
-
       <div className={styles.contentColumn}>
         <header className={styles.topbar}>
-          <Link className={styles.mobileBrand} href="/">
+          <Link className={styles.brand} href="/" aria-label="WorkoutPlan — Hoje">
             <span className={styles.brandMark}>W</span>
             <strong>WorkoutPlan</strong>
           </Link>
+          <nav className={styles.desktopNavigation} aria-label="Navegação principal">
+            {navigation.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={active ? styles.desktopNavLinkActive : styles.desktopNavLink}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
           <div className={styles.topbarActions}>
-            <div className={styles.topbarContext}>
-              {user ? "ESPAÇO PESSOAL" : "ACESSO PÚBLICO"}
-            </div>
-
             {ownerMatches ? (
               <>
                 <Link

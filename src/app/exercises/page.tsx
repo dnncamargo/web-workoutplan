@@ -1,14 +1,8 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import type { Metadata } from "next";
+import { ExerciseLibrary } from "./exercise-library";
 
-export const metadata = { title: "Exercícios" };
+export const metadata: Metadata = { title: "Exercícios" };
 
 export default function ExercisesPage() {
-  return (
-    <PlaceholderPage
-      eyebrow="BIBLIOTECA"
-      title="Exercícios"
-      description="Consulte exercícios por grupos musculares, funções, características biomecânicas e equipamentos."
-      icon="dumbbell"
-    />
-  );
+  return <ExerciseLibrary />;
 }

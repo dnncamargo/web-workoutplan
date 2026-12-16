@@ -1,0 +1,29 @@
+.card { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); scroll-snap-align: start; }
+.previewImage, .previewPlaceholder { display: block; width: 100%; height: 132px; object-fit: cover; background: var(--color-surface-muted); }
+.previewPlaceholder { display: grid; align-content: center; justify-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-caption); }
+.content { display: grid; gap: var(--space-3); padding: 16px; }
+.titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.titleRow h3 { min-width: 0; margin: 0; overflow-wrap: anywhere; color: var(--color-text-primary); font-size: var(--font-card-title); font-weight: 600; line-height: 22px; }
+.kind { flex: 0 0 auto; padding: 2px 6px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); line-height: 16px; }
+.relationship { margin: calc(var(--space-2) * -1) 0 0; color: var(--color-text-secondary); font-size: var(--font-caption); line-height: 16px; }
+.details { display: grid; gap: var(--space-2); }
+.prescription { margin: 0; color: var(--color-text-primary); font-variant-numeric: tabular-nums; font-size: var(--font-body-strong); font-weight: 600; line-height: 20px; }
+.instruction { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); line-height: 18px; }
+.steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
+.stepNumber { display: grid; width: 24px; height: 24px; place-items: center; border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); font-variant-numeric: tabular-nums; }
+.stepContent { display: grid; gap: var(--space-1); min-width: 0; }
+.stepContent strong { overflow-wrap: anywhere; font-size: var(--font-body-strong); font-weight: 600; line-height: 20px; }
+.markerStatus { display: flex; min-height: 20px; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
+.markerStatusCompleted { color: var(--color-success); font-weight: 500; }
+.markerStatusPartial { color: var(--color-warning); font-weight: 500; }
+.markerActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.markerButton, .markerButtonSelected, .clearButton { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-primary); font-size: var(--font-secondary); font-weight: 500; cursor: pointer; }
+.markerButton:hover { background: var(--color-surface-muted); }
+.markerButtonSelected { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-pressed); font-weight: 600; }
+.clearButton { border-color: transparent; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 2px; }
+.compact .previewImage, .compact .previewPlaceholder { height: 104px; }
+.compact .content { gap: var(--space-2); padding: 12px; }
+.compact .markerActions { gap: var(--space-1); }
+.compact .clearButton { flex-basis: 100%; justify-content: flex-start; }
+@media (max-width: 359px) { .content { padding: 12px; } .markerButton, .markerButtonSelected { padding: 0 9px; } }

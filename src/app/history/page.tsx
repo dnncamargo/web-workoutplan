@@ -1,14 +1,8 @@
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import type { Metadata } from "next";
+import { HistoryList } from "./history-list";
 
-export const metadata = { title: "Evolução" };
+export const metadata: Metadata = { title: "Histórico" };
 
 export default function HistoryPage() {
-  return (
-    <PlaceholderPage
-      eyebrow="ACOMPANHAMENTO"
-      title="Evolução"
-      description="Acompanhe suas sessões, cargas, frequência e volume muscular direto e indireto."
-      icon="chart"
-    />
-  );
+  return <HistoryList />;
 }
