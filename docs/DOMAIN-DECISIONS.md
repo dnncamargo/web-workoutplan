@@ -1,84 +1,51 @@
-# WorkoutPlan — decisões de domínio pendentes
+# WorkoutPlan — decisões de domínio aprovadas
 
-Este documento lista questões que precisam de decisão antes de fechar os contratos do Incremento 2. Nenhuma alternativa abaixo está aprovada por estar listada aqui.
+Este documento consolida decisões de produto aprovadas para orientar o Incremento 2. São contratos de produto; não afirmam que modelos ou funcionalidades já estejam implementados. Os contratos conceituais e TypeScript propostos estão em [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md). Não reabrir decisões aprovadas no handoff de implementação.
 
-## 1. Taxonomia anatômica e extensibilidade
+## Produto e acesso
 
-- **Confirmado:** grupos musculares e músculos específicos devem ser associados aos exercícios; músculos têm papéis principal, secundário e estabilizador. As classificações devem ser consistentes e revisáveis.
-- **Em aberto:** catálogo fechado/curado, entradas criadas pelo usuário ou combinação; granularidade anatômica; identificadores estáveis e nomes apresentados.
-- **Impacto:** determina tipos, validação, filtros, compatibilidade de dados e se valores livres podem gerar classificações inconsistentes.
-- **Alternativas apoiadas:** taxonomia controlada ou extensível. A especificação não escolhe entre elas.
+- WorkoutPlan é uma aplicação pessoal, web e mobile-first, para apresentar fichas digitais, orientar sua execução e manter histórico simples de atividades realizadas.
+- Cada pessoa usa a própria conta. Dados pessoais, seleção, marcações, conclusão e edição são privados ao proprietário autenticado.
+- Fichas disponíveis e seus circuitos podem ser visualizados publicamente, sem estado ou fluxo separado de rascunho/publicação no modelo inicial. A representação pública contém somente os dados necessários para exibição, sem **ownerId**, histórico ou informações pessoais. A autorização deve poder ser expressa por Firebase Security Rules; configuração pública de cliente não substitui regras de acesso.
+- A experiência prioriza celular. A interface desktop adapta a mesma hierarquia de produto.
 
-## 2. Dimensões biomecânicas e cardinalidades
+## Exercícios e fichas
 
-- **Confirmado:** o exercício pode registrar articulações, funções/movimentos, ROM, perfil de resistência, contração e características relacionadas ao comprimento muscular.
-- **Em aberto:** vocabulário de cada dimensão, quantidade de valores por exercício, relações entre articulação e movimento e quais campos podem ficar ausentes.
-- **Impacto:** define formato dos contratos, consistência anatômica e filtros futuros.
-- **Alternativas apoiadas:** uma ou várias associações por exercício são estruturalmente possíveis; a especificação não determina cardinalidades nem catálogos.
+- Há uma biblioteca de exercícios com identidade de exercício-base e variações. A identidade do exercício pode ser reutilizada em fichas diferentes.
+- Um exercício pode ter execução simples ou conjugada. Um conjugado é uma única identidade de exercício formada por duas ou mais etapas internas, nomeadas e ordenadas; cada etapa pode ter instrução opcional. As etapas não são cadastradas como exercícios independentes.
+- A anatomia combina catálogos controlados do sistema com elementos customizados pelo usuário. Identidades oficiais e customizadas são distintas. Grupos musculares e músculos específicos são entidades distintas; músculos específicos podem ter papel principal, secundário ou estabilizador.
+- O nome é o único campo de conteúdo obrigatório no cadastro do exercício. Informações técnicas, anatômicas e biomecânicas são opcionais. A identidade do exercício não depende de seu uso em uma ficha.
+- A prescrição pertence à posição do exercício dentro de um circuito, não à identidade reutilizável do exercício.
+- Informações biomecânicas são opcionais, extensíveis e revisáveis; nenhum catálogo científico adicional está aprovado.
+- Uma ficha é uma prescrição editável, composta por circuitos; cada circuito contém exercícios ordenados.
+- A prescrição pertence à posição do exercício na ficha. Para exercício simples, comporta séries, carga em quilogramas e um modo de execução: repetições, duração ou falha genérica. Para exercício conjugado, cada etapa interna pode receber suas próprias séries, carga e alvo de execução. Para exercícios bilaterais, carga é simétrica (por exemplo, 10/10 kg); não há acompanhamento independente por lado.
+- Drop set registra a carga de referência/máxima e um marcador de técnica drop set. Não armazena reduções individuais.
+- O modo de execução prescrito é uma alternativa: quantidade definida de repetições, execução até a falha genérica ou duração em segundos. Séries e carga são configurações complementares opcionais.
+- Séries e repetições, quando informadas, são inteiros positivos; duração em segundos é um inteiro positivo; carga em kg é um número finito positivo. Não há limites máximos ou arredondamento definidos.
+- Não se exige registro das séries efetivamente executadas.
+- Cada posição de exercício na ficha recebe uma única marcação: não marcada, realizada ou parcialmente realizada. Em exercício conjugado, a marcação abrange todas as etapas internas; não há check individual por etapa. A conclusão do treino é uma decisão independente dessas marcações.
+- O proprietário pode corrigir marcações de exercícios enquanto a ocorrência estiver ativa ou depois de concluída. A correção não reabre a ocorrência, não muda sua conclusão e não altera o snapshot da ficha. Ocorrências substituídas não recebem novas correções.
 
-## 3. Variações e herança do exercício
+## Ocorrência e histórico
 
-- **Confirmado:** exercício pode possuir variações.
-- **Em aberto:** variação incorporada ao exercício ou exercício independente; campos herdados, substituíveis ou sempre explícitos.
-- **Impacto:** afeta identidade, consultas, edição, prescrição e snapshot histórico.
-- **Alternativas apoiadas:** variações incorporadas ou registros independentes. Não há decisão documentada entre elas.
+- Uma ocorrência é criada quando o proprietário seleciona uma ficha para treinar. Ela preserva snapshot da estrutura da ficha e circuitos ordenados, identidade/nome do exercício e variação, estrutura e ordem das etapas internas de exercícios conjugados, instruções opcionais e valores de prescrição por etapa como estavam no momento da seleção. Histórico nunca depende somente dos documentos atuais de ficha ou exercício para renderizar esses dados.
+- Cada ocorrência registra **selectedOn** como data civil local e **selectedAt** como instante ISO 8601 UTC da seleção. **selectedOn** identifica o dia da atividade; **selectedAt** preserva a ordem temporal de seleções no mesmo dia, sem determinar a apresentação visual do histórico.
+- Cada ocorrência tem identidade estável. Há somente uma ocorrência ativa por proprietário. Selecionar novamente a ficha que já está ativa reabre a mesma ocorrência, sem criar outra.
+- Selecionar uma ficha diferente enquanto há ocorrência ativa exige confirmação e substitui a ocorrência ativa; a substituída não conta como conclusão.
+- Podem existir várias ocorrências concluídas na mesma data civil.
+- A ocorrência pode ser concluída manualmente ou automaticamente na virada da data civil. Na conclusão manual, **completedOn** é a data civil local da confirmação. Na conclusão automática, **completedOn** é o dia civil imediatamente seguinte a **selectedOn**, mesmo que o navegador só persista a transição ao ser retomado dias depois. A ocorrência continua pertencendo, para fins de histórico, à data **selectedOn**.
+- Histórico é o registro preservado das ocorrências e conclusões. Mudanças posteriores na ficha não reescrevem snapshots nem histórico.
+- O calendário serve para consultar o histórico. O modelo inicial não agenda treinos em datas futuras.
 
-## 4. Repetições e critérios de falha
+## Transição de data civil
 
-- **Confirmado:** execução por quantidade definida de repetições, repetições até a falha ou duração em segundos; a falha pode ser técnica ou concêntrica momentânea.
-- **Em aberto:** quantidade única ou intervalo; se uma prescrição até a falha deve indicar critério; se critério pode ser combinado com meta de repetições.
-- **Impacto:** determina a união de prescrição e quais combinações o validador aceitará.
-- **Alternativas apoiadas:** quantidade única ou intervalo são possibilidades ainda não escolhidas; a falha pode ser registrada com um dos critérios nomeados, mas a obrigatoriedade não foi definida.
+- A aplicação permanece no Firebase Spark: não usar Cloud Functions nem Cloud Scheduler para concluir treinos.
+- A data civil é a data local do dispositivo, preservada semanticamente como `YYYY-MM-DD`, sem conversão de dia por UTC.
+- A reconciliação é idempotente e executada no cliente ao retomar/usar a aplicação, seguindo o padrão de data civil de `web-hubsocial`.
+- Se o navegador estiver fechado ou suspenso na virada da data, a persistência da conclusão automática ocorrerá quando a aplicação for retomada.
 
-## 5. Escala de avaliação da qualidade
+## Decisões explicitamente substituídas
 
-- **Confirmado:** qualidade pode ser acompanhada por série ou exercício; deve aceitar observação e classificação, sem confundir avaliação subjetiva com diagnóstico. O acompanhamento é opcional.
-- **Em aberto:** escala/categorias, parametrização, obrigatoriedade da observação e se a configuração pertence ao plano, à sessão ou a ambos.
-- **Impacto:** afeta tipos, valores válidos, comparação histórica e experiência de registro.
-- **Alternativas apoiadas:** escala parametrizável na interface ou conjunto de classificações explícitas; a especificação não define a escala final.
+Não fazem parte do modelo aprovado: cronômetro integrado obrigatório; botão “Change Side”; registro individual de cada série ou alteração de carga; escala de qualidade das repetições; tipos específicos de falha; etapas detalhadas de drop set; marcação individual das etapas de um exercício conjugado; automação da execução das etapas conjugadas; bi-sets/tri-sets como agrupamentos automatizados; rodadas, circuitos automatizados ou descansos com controle de execução; métricas que dependam de dados que o usuário não pretende registrar; agendamento futuro de fichas; e infraestrutura paga de tarefas agendadas.
 
-## 6. Unidade de carga e cálculo da redução do drop set
-
-- **Confirmado:** há carga fixa e drop set com carga inicial e uma ou mais reduções por percentual ou valor absoluto; etapas podem ter prescrição e descanso próprios.
-- **Em aberto:** unidade (por exemplo, kg ou lb), unidade global ou por registro, base percentual (carga inicial ou etapa anterior) e arredondamento.
-- **Impacto:** evita valores ambíguos, determina validações e permite reconstruir a execução histórica.
-- **Alternativas apoiadas:** redução percentual baseada na carga inicial ou na etapa anterior; ambas são plausíveis, sem escolha na especificação.
-
-## 7. Parâmetros das técnicas avançadas e sobreposição do drop set
-
-- **Confirmado:** o catálogo inicial prevê drop set, rest-pause, myo-reps, cluster sets, parciais, sobrecarga excêntrica e tempo controlado. Métodos de organização e parâmetros de execução devem ser modelados conforme sua natureza.
-- **Em aberto:** parâmetros necessários por técnica, valores padrão, regras de combinação e como representar drop set sem duplicá-lo entre técnica e protocolo de carga.
-- **Impacto:** impede um contrato genérico que não valida dados ou que armazena a mesma configuração em dois lugares.
-- **Alternativas apoiadas:** distinguir configurações de método de série e parâmetros de execução; representar drop set como protocolo de carga, como técnica aplicada, ou referenciado por ambos. A decisão final não está feita.
-
-## 8. Rodadas e descansos dos blocos
-
-- **Confirmado:** blocos individual, bi-set e tri-set; podem definir rodadas, descanso entre exercícios e descanso após a rodada. Cada exercício conserva configuração própria.
-- **Em aberto:** rodadas obrigatórias/opcionais, descansos aplicáveis a cada bloco, valores zero e limites.
-- **Impacto:** determina cardinalidade, validações, semântica do cronômetro e como a ficha pode ser executada.
-- **Alternativas apoiadas:** campo de rodadas obrigatório ou opcional; descanso entre exercícios pode ser aplicável somente a blocos com mais de um exercício, mas essa regra não foi aprovada.
-
-## 9. Mudanças na ficha após agendamento
-
-- **Confirmado:** ficha reutilizável e treino programado são entidades distintas; programar não equivale a executar.
-- **Em aberto:** agendamento referencia a ficha atual ou preserva cópia da versão existente na data do agendamento; efeito de editar/excluir a ficha vinculada.
-- **Impacto:** afeta reprodução do que estava planejado e a ligação entre agenda, execução e histórico.
-- **Alternativas apoiadas:** referência à ficha atual ou snapshot no agendamento. A especificação exige snapshot da sessão realizada, não define snapshot do agendamento.
-
-## 10. Registros de sessão, snapshots e edição após conclusão
-
-- **Confirmado:** sessão representa o que ocorreu; usuário pode marcar treino realizado, parcial ou não realizado; histórico preserva exercícios, séries, repetições, cargas e técnicas executados mesmo após mudanças na ficha.
-- **Em aberto:** campos por série, conteúdo completo do snapshot, status “não realizado” em agendamento ou sessão, edição de sessões concluídas, versionamento e migração dos snapshots.
-- **Impacto:** determina quais fatos são duráveis, como corrigir erros e como versões futuras leem registros antigos.
-- **Alternativas apoiadas:** manter “não realizado” no agendamento e criar sessão somente para execução, ou permitir um registro de sessão não executada; o produto não decidiu. Versionar o formato do snapshot é proposta de engenharia ainda sem formato aprovado.
-
-## 11. Datas, fuso horário e convenções de unidade
-
-- **Confirmado:** agendamentos ocorrem em datas; fusos/datas devem ser tratados consistentemente. Sessões registram duração, cargas e repetições.
-- **Em aberto:** data civil versus instante, fuso associado ao usuário/evento, convenções de unidade e se carga usa a mesma unidade em toda a conta.
-- **Impacto:** evita deslocamentos de dia no calendário e comparações históricas incompatíveis.
-- **Alternativas apoiadas:** data civil ou timestamp com fuso explícito; a especificação não fixa a representação. Unidade de carga também permanece em aberto, conforme a questão 6.
-
-## Encaminhamento
-
-O próximo ChatGPT deve discutir estas questões com o usuário e registrar as decisões antes de autorizar a implementação. O Codex não deve escolher silenciosamente uma alternativa durante a criação dos contratos.
+Esses itens não devem reaparecer como requisito em contratos ou roadmap sem nova decisão explícita do produto.

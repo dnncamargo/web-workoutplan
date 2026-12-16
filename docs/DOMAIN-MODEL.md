@@ -1,71 +1,43 @@
-# WorkoutPlan — arquitetura de domínio proposta
+# WorkoutPlan — modelo de domínio aprovado
 
-Este documento registra uma proposta para os contratos do Incremento 2. Descreve requisitos confirmados pela especificação e fronteiras sugeridas para implementação; não significa que os tipos, schemas ou validadores já existam.
+Este documento organiza as decisões de produto aprovadas para orientar contratos futuros. Não descreve implementação existente e não autoriza funcionalidades além do escopo aprovado. As decisões estão em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md); contratos conceituais e TypeScript mínimos estão em [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md).
 
-## Princípios
+## Entidades e responsabilidades
 
-- Os contratos de domínio devem ser independentes de Firebase, Firestore e interface.
-- Tipos e validação de runtime devem representar as mesmas combinações válidas.
-- Não definir catálogos anatômicos, unidades, escalas de qualidade, limites ou regras de cálculo sem decisão de produto.
-- Distinguir prescrição, programação e execução. O histórico representa o que aconteceu, não uma leitura posterior da ficha atual.
-- Reaproveitar a organização por feature do projeto e manter cada contrato próximo do domínio correspondente.
+### Exercício
 
-## Fronteiras propostas
+Exercício tem identidade própria, separada de qualquer uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Um exercício pode ser base ou variação de uma identidade-base, e a mesma identidade pode ser usada em várias fichas.
 
-### Exercícios e anatomia
+A execução pode ser simples ou conjugada. Um exercício conjugado continua sendo uma única identidade reutilizável e contém duas ou mais etapas internas, nomeadas e ordenadas, com instruções opcionais. Essas etapas descrevem as execuções/técnicas que compõem o exercício (por exemplo, barra e halteres); não criam exercícios independentes nem posições próprias na ficha.
 
-Um contrato de exercício poderá reunir nome, variações, descrição, equipamento, instruções, respiração, erros comuns, cuidados, limitações e observações. Deve também representar a região/grupos musculares e os músculos envolvidos com papéis distintos: principal, secundário e estabilizador.
+A anatomia combina referências a catálogos controlados pelo sistema e elementos customizados pelo usuário. As duas origens usam identidades distintas. Grupo muscular e músculo específico são tipos distintos; associações de músculos específicos admitem os papéis principal, secundário e estabilizador. Dados biomecânicos são extensíveis, sem catálogo fechado aprovado.
 
-As relações anatômicas devem apontar para identificadores coerentes, em vez de espalhar nomes livres sem uma taxonomia acordada. A forma do catálogo — fechado, extensível ou misto — permanece pendente. Variações fazem parte do domínio do exercício, mas a decisão sobre serem incorporadas ou independentes e sobre herança de atributos está em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md).
+### Ficha
 
-### Articulações e características biomecânicas
+Ficha é uma prescrição editável e reutilizável. Ela é composta por circuitos, e cada circuito contém posições de exercício ordenadas. A posição referencia a identidade do exercício e contém sua prescrição. Para exercício simples, a prescrição tem séries, carga em quilogramas e um modo de execução opcionais. Para exercício conjugado, cada etapa interna pode receber sua própria quantidade de séries, carga e modo de execução. Em ambos os casos, o modo de cada execução é uma união exclusiva: quantidade definida de repetições, execução até a falha genérica ou duração em segundos. Assim, a prescrição não altera a identidade reutilizável do exercício e não transforma as etapas conjugadas em posições independentes.
 
-O exercício poderá associar articulações às funções e movimentos envolvidos. O contrato também deve acomodar amplitude de movimento (ROM), perfil de resistência, tipo de contração e características relacionadas ao comprimento muscular. A especificação confirma essas dimensões, mas não define listas de valores, relações, cardinalidades ou regras de preenchimento.
+Séries e repetições são inteiros positivos quando informados; duração é um inteiro positivo em segundos; cargas são números finitos positivos em kg. Não há limites máximos ou regra de arredondamento aprovados. Para exercícios bilaterais, uma única carga em kg representa os dois lados de forma simétrica (exemplo visual: 10/10 kg); não há execução ou carga independente por lado. Em drop set, a carga registrada é a de referência/máxima e há marcador da técnica; reduções individuais não são armazenadas.
 
-### Proveniência, revisão e mídia
+### Ocorrência
 
-O domínio deve preservar separadamente a origem e a revisão do conteúdo: informação fornecida pelo usuário, sugestão gerada por IA, informação apoiada por fontes/referências e conteúdo revisado. Revisão não apaga a origem, e ter uma fonte não significa por si só que o conteúdo foi revisado. Também deve comportar limitações, data e estado de validação. Essa é uma exigência de proveniência dos dados, não autorização para integrar IA no Incremento 2. Imagens e vídeos devem ser representados sem acoplar o domínio a um fornecedor; o provedor e a origem definitiva da mídia ainda não foram decididos. Este contrato não implica integração com IA, Storage ou biblioteca de mídia.
+Ocorrência representa a seleção de uma ficha para treinar. É criada no momento da seleção e guarda snapshot do conteúdo da ficha naquele instante, incluindo a estrutura e a ordem das etapas internas de cada exercício conjugado, suas instruções e prescrições individuais. Cada ocorrência possui identidade estável, **selectedOn** (data civil local da atividade) e **selectedAt** (instante ISO 8601 UTC da seleção). **selectedAt** permite distinguir a ordem temporal de seleções no mesmo dia, mas não fixa a ordenação visual do histórico. Pode ser ativa, marcada individualmente como realizada/parcialmente realizada nos exercícios e concluída separadamente dessas marcações. Só pode haver uma ocorrência ativa por proprietário. Selecionar novamente a ficha que já está ativa reabre a mesma ocorrência. Selecionar ficha diferente exige confirmação, encerra a ocorrência anterior como substituída (sem conclusão) e cria uma nova.
 
-### Prescrições, falha e qualidade
+A conclusão manual registra **completedOn** como a data civil local da confirmação. A conclusão automática representa a virada imediatamente posterior a **selectedOn**; portanto **completedOn** é o dia seguinte a **selectedOn**, mesmo se o navegador só persistir a transição ao ser retomado dias depois. O histórico agrupa a atividade pela data **selectedOn**, e não pela data posterior de fechamento automático. A reconciliação no cliente é idempotente: uma ocorrência ativa cuja data local atual seja posterior a **selectedOn** passa a concluída com origem automática, uma só vez. Como não há tarefa de servidor, se o navegador estiver fechado ou suspenso, a persistência acontece quando o app for retomado. Podem existir várias ocorrências concluídas no mesmo dia.
 
-A especificação define três modos de execução: quantidade definida de repetições, repetições até a falha e duração em segundos. Os critérios de falha técnica e falha concêntrica momentânea devem permanecer distinguíveis. Uma união discriminada pode expressar esses modos, mas quantidade ou intervalo de repetições, obrigatoriedade do critério de falha e limites ainda precisam de decisão.
+### Histórico
 
-O acompanhamento da qualidade é opcional. Quando usado, deve permitir uma classificação e uma observação escrita sem representar diagnóstico. A escala e seu local de configuração não estão definidos.
+Histórico é a consulta das ocorrências concluídas preservadas; uma ocorrência concluída também é seu registro histórico, sem criar identidade duplicada. A ficha atual pode mudar sem alterar o snapshot ou os dados históricos. O histórico não depende exclusivamente de documentos atuais da ficha ou do exercício. O snapshot estrutural permanece imutável; o proprietário pode corrigir marcações de exercícios em ocorrências concluídas sem reabrir a ocorrência, alterar **completedOn** ou mudar a origem da conclusão. Ocorrências substituídas não recebem novas correções. Não se modelam registros obrigatórios de séries efetivamente executadas nem métricas que dependam deles.
 
-### Cargas, drop sets e técnicas avançadas
+## Acesso e publicação
 
-O contrato precisa representar carga fixa e drop set. O drop set contém carga inicial e uma ou mais reduções, por percentual ou valor absoluto; cada etapa pode ter prescrição e descanso próprios. A unidade da carga, a base de cálculo percentual e o arredondamento não estão aprovados.
+Não há estado ou fluxo separado de rascunho/publicação no modelo inicial. Fichas disponíveis e circuitos podem ser lidos publicamente; a projeção pública inclui as etapas nomeadas de exercícios conjugados necessárias para exibição, sem dados privados. Edição de ficha, seleção, conclusão e marcações pessoais são privadas ao proprietário autenticado. A leitura pública usa uma representação segura que contém nomes/variações e prescrições necessários para exibir circuitos, mas omite **ownerId**, marcações pessoais, ocorrências, histórico e demais dados pessoais. Como Firebase Security Rules autorizam documentos inteiros e não filtram campos individuais, a representação persistida para leitura pública não pode misturar campos privados no mesmo documento público.
 
-O catálogo inicialmente previsto de técnicas inclui drop set, rest-pause, myo-reps, cluster sets, repetições parciais, sobrecarga excêntrica e tempo controlado/time under tension. As técnicas exigem explicação curta, detalhes de execução e cuidados. O modelo deve distinguir métodos de organização de séries de parâmetros de execução, sem fazer todas as técnicas caberem em um único campo intercambiável. Os parâmetros próprios e a relação do drop set com o protocolo de carga permanecem pendentes.
+## Experiência
 
-### Blocos e fichas reutilizáveis
+O fluxo é mobile-first. Em Hoje, sem ocorrência ativa, são apresentados treinos disponíveis. Com ocorrência ativa, são exibidos seus circuitos até a conclusão. Cada exercício conjugado continua sendo uma única unidade visual e funcional, com uma marcação única que abrange todas as etapas internas. Desktop adapta a mesma hierarquia, sem fluxo de produto separado. Calendário consulta histórico e não cria agendamentos futuros no modelo inicial.
 
-Uma ficha é uma prescrição editável composta por blocos. Os tipos iniciais são exercício individual, bi-set (dois exercícios) e tri-set (três exercícios). Cada exercício dentro do bloco mantém sua própria prescrição, carga e técnica. Um bloco pode definir rodadas, descanso entre exercícios e descanso após a rodada. Não há requisito atual para circuitos ou outros tipos de bloco.
+## Limites dos contratos
 
-Uma união discriminada por tipo de bloco, com a cardinalidade correspondente, é uma proposta de contrato. Regras para rodadas e descansos dependem das decisões abertas; não devem ser inferidas apenas da estrutura visual.
+Os contratos devem preservar a distinção entre identidade do exercício, prescrição da ficha, ocorrência com snapshot e histórico. Não incluir cronômetro obrigatório, alteração individual de carga por série, avaliação de qualidade, critérios específicos de falha, protocolo detalhado de drop set, marcações individuais das etapas conjugadas, automação de suas execuções, bi-sets/tri-sets automatizados, controle de rodadas/descanso, agendamento futuro ou indicadores dependentes de séries realizadas. Não acrescentar catálogos, unidades, limites ou regras de cálculo que não tenham sido aprovados.
 
-### Treinos programados
-
-Treino programado registra intenção de treinar em uma data e é distinto da ficha e da sessão realizada. A especificação permite marcar um treino como realizado, parcial ou não realizado. Não define o que acontece à programação quando a ficha vinculada é alterada, nem se “não realizado” cria uma sessão.
-
-### Sessões executadas e registros de séries
-
-Uma sessão é o registro factual da execução. O histórico deve poder acompanhar cargas, repetições, duração, qualidade e observações. Os registros de série precisam separar o que foi prescrito do que foi realizado; os campos exatos, comportamento para sessão parcial e edição após conclusão ainda precisam ser acordados.
-
-### Snapshots históricos e versão
-
-Uma sessão deve preservar snapshot dos exercícios, séries, repetições, cargas e técnicas conforme executados. Alterar ou excluir uma ficha no futuro não pode reescrever o histórico. A integridade histórica também precisa ser considerada quando um exercício referenciado pela sessão for editado ou excluído; o comportamento exato da referência ainda precisa de decisão. A proposta é manter no próprio registro da sessão os dados históricos necessários e referências de origem quando aplicável, em vez de depender de carregar a ficha ou o exercício vigentes.
-
-O roteiro exige que regras de snapshot/versionamento sejam definidas. Um identificador de versão do formato do snapshot é uma opção de projeto, mas sua forma, escopo, política de migração e conjunto completo de dados copiados precisam de decisão antes de implementar.
-
-## Módulos de código propostos
-
-Como o código atual organiza funcionalidades em `src/features` e não tem modelos de domínio reutilizáveis, a proposta mínima é:
-
-- `src/features/exercises/domain.ts`: exercício, variação, anatomia, biomecânica, proveniência e revisão;
-- `src/features/workouts/domain.ts`: prescrições, critérios, qualidade planejada, carga, técnicas, blocos e fichas;
-- `src/features/training/domain.ts`: programação, sessão executada, registros e snapshot.
-
-Validadores runtime pequenos podem ficar no mesmo módulo ou em arquivo adjacente quando a separação melhorar a clareza. Não há validador instalado no projeto. A escolha de abordagem e executor de testes permanece sujeita à auditoria da implementação; não se propõe uma dependência ou framework neste documento.
-
-Os módulos acima são fronteiras propostas, não arquivos existentes. Consulte [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md) para as decisões que condicionam os contratos.
+As fronteiras de código propostas anteriormente são apenas possibilidades sujeitas à auditoria do Incremento 2; não são arquivos nem tipos existentes. Reutilizar contratos presentes se forem encontrados e manter a solução mínima necessária.
