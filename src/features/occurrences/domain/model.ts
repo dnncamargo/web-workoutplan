@@ -19,8 +19,10 @@ export type HistoricalRecord = Extract<TrainingOccurrence, { state: "completed" 
 export function parseCivilDate(value: unknown): CivilDate | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? value as CivilDate : null;
+  if (month < 1 || month > 12 || day < 1) return null;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const monthLengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= monthLengths[month - 1] ? value as CivilDate : null;
 }
 export function parseISOInstant(value: unknown): ISOInstant | null {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value)) return null;
@@ -33,9 +35,25 @@ export function parseISOInstant(value: unknown): ISOInstant | null {
 export function compareCivilDates(left: CivilDate, right: CivilDate): -1 | 0 | 1 { return left < right ? -1 : left > right ? 1 : 0; }
 export function addCivilDays(value: CivilDate, days: number): CivilDate {
   if (!Number.isInteger(days)) throw new Error("days must be an integer");
-  const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day + days));
-  return `${date.getUTCFullYear().toString().padStart(4, "0")}-${(date.getUTCMonth() + 1).toString().padStart(2, "0")}-${date.getUTCDate().toString().padStart(2, "0")}` as CivilDate;
+  if (!parseCivilDate(value)) throw new Error("value must be a valid CivilDate");
+  let [year, month, day] = value.split("-").map(Number);
+  const direction = Math.sign(days);
+  for (let remaining = Math.abs(days); remaining > 0; remaining -= 1) {
+    day += direction;
+    if (direction > 0) {
+      const lastDay = daysInMonth(year, month);
+      if (day > lastDay) { day = 1; month += 1; if (month > 12) { month = 1; year += 1; } }
+    } else if (day < 1) {
+      month -= 1; if (month < 1) { month = 12; year -= 1; }
+      day = daysInMonth(year, month);
+    }
+  }
+  if (year < 0 || year > 9999) throw new Error("result cannot be represented as CivilDate");
+  return `${year.toString().padStart(4, "0")}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")}` as CivilDate;
+}
+function daysInMonth(year: number, month: number): number {
+  if (month === 2) return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28;
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
 }
 
 export type SelectOccurrenceResult = { kind: "created" | "reused" | "replaced"; active: TrainingOccurrence; previous?: TrainingOccurrence } | { kind: "confirmation-required"; active: TrainingOccurrence };
@@ -43,22 +61,28 @@ export function selectWorkout(input: {
   active?: TrainingOccurrence; ownerId: OwnerId; workoutSheetId: WorkoutSheetId; occurrenceId: OccurrenceId;
   selectedOn: CivilDate; selectedAt: ISOInstant; snapshot: WorkoutSnapshot; confirmReplacement?: boolean;
 }): SelectOccurrenceResult {
+  if (input.snapshot.workoutSheetId !== input.workoutSheetId) throw new Error("workoutSheetId must match snapshot");
   if (input.active?.ownerId === input.ownerId && input.active.state === "active") {
     if (input.active.workoutSheetId === input.workoutSheetId) return { kind: "reused", active: input.active };
     if (!input.confirmReplacement) return { kind: "confirmation-required", active: input.active };
+    if (input.occurrenceId === input.active.id) throw new Error("replacement occurrence must have a new id");
     const previous: TrainingOccurrence = { ...input.active, state: "replaced" };
     return { kind: "replaced", previous, active: create(input) };
   }
   return { kind: "created", active: create(input) };
 }
 function create(input: { ownerId: OwnerId; workoutSheetId: WorkoutSheetId; occurrenceId: OccurrenceId; selectedOn: CivilDate; selectedAt: ISOInstant; snapshot: WorkoutSnapshot }): TrainingOccurrence {
+  if (!parseCivilDate(input.selectedOn) || !parseISOInstant(input.selectedAt)) throw new Error("selection dates must be valid");
+  if (input.snapshot.workoutSheetId !== input.workoutSheetId) throw new Error("workoutSheetId must match snapshot");
   return { id: input.occurrenceId, ownerId: input.ownerId, workoutSheetId: input.workoutSheetId, selectedOn: input.selectedOn, selectedAt: input.selectedAt, snapshot: structuredClone(input.snapshot), exerciseMarkers: {}, state: "active" };
 }
 export function completeManually(occurrence: TrainingOccurrence, completedOn: CivilDate): HistoricalRecord {
   if (occurrence.state !== "active") throw new Error("Only an active occurrence can be completed");
+  if (!parseCivilDate(completedOn)) throw new Error("completedOn must be a valid CivilDate");
   return { ...occurrence, snapshot: structuredClone(occurrence.snapshot), exerciseMarkers: { ...occurrence.exerciseMarkers }, state: "completed", completionSource: "manual", completedOn };
 }
 export function reconcileAutomaticCompletion(occurrence: TrainingOccurrence, today: CivilDate): TrainingOccurrence {
+  if (!parseCivilDate(today)) throw new Error("today must be a valid CivilDate");
   if (occurrence.state !== "active" || compareCivilDates(today, occurrence.selectedOn) <= 0) return occurrence;
   return { ...occurrence, snapshot: structuredClone(occurrence.snapshot), exerciseMarkers: { ...occurrence.exerciseMarkers }, state: "completed", completionSource: "automatic", completedOn: addCivilDays(occurrence.selectedOn, 1) };
 }

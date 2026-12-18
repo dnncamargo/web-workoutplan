@@ -1,95 +1,182 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateExercise, validateExerciseCollection, type Exercise } from "../src/features/exercises/domain/model.ts";
-import { createPublicWorkoutSheetView, createWorkoutSnapshot, validatePrescription, validatePublicWorkoutSheetView, validateWorkoutSheet, type WorkoutSheet } from "../src/features/workouts/domain/model.ts";
-import { addCivilDays, completeManually, parseCivilDate, parseISOInstant, reconcileAutomaticCompletion, selectWorkout, setExerciseMarker, validateOccurrence } from "../src/features/occurrences/domain/model.ts";
+import { createPublicWorkoutSheetView, createWorkoutSnapshot, validatePrescription, validatePublicWorkoutSheetView, validateWorkoutSheet, validateWorkoutSnapshot, type WorkoutSheet } from "../src/features/workouts/domain/model.ts";
+import { addCivilDays, completeManually, parseCivilDate, parseISOInstant, reconcileAutomaticCompletion, selectWorkout, setExerciseMarker, validateActiveOccurrences, validateOccurrence } from "../src/features/occurrences/domain/model.ts";
+import type { ExerciseStepId } from "../src/features/exercises/domain/model.ts";
 
 const base: Exercise = { id: "base" as Exercise["id"], name: "Squat", relationship: { kind: "base" }, execution: { kind: "single" } };
 const variation: Exercise = { id: "variation" as Exercise["id"], name: "Goblet squat", relationship: { kind: "variation", baseExerciseId: base.id }, execution: { kind: "single" } };
-const conjugated: Exercise = {
-  id: "conjugated" as Exercise["id"], name: "Press conjugado", relationship: { kind: "base" },
-  execution: { kind: "conjugated", steps: [{ id: "step-a" as Exercise["execution"] extends { kind: "conjugated"; steps: (infer S)[] } ? S extends { id: infer I } ? I : never : never, name: "Barra" }, { id: "step-b" as never, name: "Halteres", instruction: "Alternar" }] },
-};
-const sheet: WorkoutSheet = {
-  id: "sheet" as WorkoutSheet["id"], ownerId: "owner" as WorkoutSheet["ownerId"], name: "A",
-  circuits: [{ id: "circuit" as WorkoutSheet["circuits"][number]["id"], placements: [
+const conjugated: Exercise = { id: "conjugated" as Exercise["id"], name: "Press conjugado", relationship: { kind: "base" }, execution: { kind: "conjugated", steps: [{ id: "step-a" as ExerciseStepId, name: "Barra" }, { id: "step-b" as ExerciseStepId, name: "Halteres", instruction: "Alternar" }] } };
+function makeSheet(id = "sheet"): WorkoutSheet {
+  return { id: id as WorkoutSheet["id"], ownerId: "owner" as WorkoutSheet["ownerId"], name: "A", circuits: [{ id: "circuit" as WorkoutSheet["circuits"][number]["id"], placements: [
     { id: "p1" as WorkoutSheet["circuits"][number]["placements"][number]["id"], exerciseId: base.id, prescription: { kind: "single", sets: 3, target: { kind: "repetitions", count: 8 } } },
     { id: "p2" as WorkoutSheet["circuits"][number]["placements"][number]["id"], exerciseId: variation.id },
-    { id: "p3" as WorkoutSheet["circuits"][number]["placements"][number]["id"], exerciseId: conjugated.id, prescription: { kind: "conjugated", steps: [{ stepId: "step-a" as never, load: { kind: "drop-set", referenceKg: 20, techniqueMarker: "drop-set" } }] } },
-  ] }],
-};
+    { id: "p3" as WorkoutSheet["circuits"][number]["placements"][number]["id"], exerciseId: conjugated.id, prescription: { kind: "conjugated", steps: [{ stepId: "step-a" as ExerciseStepId, load: { kind: "drop-set", referenceKg: 20, techniqueMarker: "drop-set" } }] } },
+  ] }] };
+}
 const exercises = [base, variation, conjugated];
-const snapshot = createWorkoutSnapshot(sheet, exercises);
-const activeInput = {
-  ownerId: "owner" as typeof sheet.ownerId, workoutSheetId: sheet.id, occurrenceId: "occ-1" as never,
-  selectedOn: parseCivilDate("2024-02-28")!, selectedAt: parseISOInstant("2024-02-28T23:00:00Z")!, snapshot,
-};
+const civil = (value: string) => parseCivilDate(value)!;
+function activeFor(sheet = makeSheet(), id = "occ-1") {
+  return selectWorkout({ ownerId: sheet.ownerId, workoutSheetId: sheet.id, occurrenceId: id as never, selectedOn: civil("2024-02-28"), selectedAt: parseISOInstant("2024-02-28T23:00:00Z")!, snapshot: createWorkoutSnapshot(sheet, exercises) }).active;
+}
 
-test("exercise validation covers simple, conjugated, relationships, anatomy and optional biomechanics", () => {
+test("exercise accepts the approved base, variation, single and optional detail contracts", () => {
   assert.deepEqual(validateExercise(base), []);
+  assert.deepEqual(validateExercise(variation, [base]), []);
   assert.deepEqual(validateExercise(conjugated), []);
-  assert.ok(validateExercise({ ...conjugated, execution: { kind: "conjugated", steps: [conjugated.execution.kind === "conjugated" ? conjugated.execution.steps[0] : null] } }).some((error) => error.includes("at least two")));
-  assert.ok(validateExercise({ ...variation, relationship: { kind: "variation", baseExerciseId: variation.id } }, [variation]).some((error) => error.includes("itself")));
-  assert.deepEqual(validateExerciseCollection([base, variation, conjugated]), []);
-  const anatomy: Exercise = { ...base, anatomy: { muscleGroups: [{ kind: "muscle-group", source: "custom", ownerId: "owner" as never, id: "g", name: "Legs" }], muscles: [{ muscle: { kind: "specific-muscle", source: "catalog", id: "quad", name: "Quadriceps" }, role: "primary" }], }, biomechanics: [{ attribute: "tempo", value: "controlled" }] };
-  assert.deepEqual(validateExercise(anatomy), []);
-  assert.ok(validateExercise({ ...anatomy, anatomy: { muscles: [{ muscle: anatomy.anatomy!.muscles![0].muscle, role: "major" }] } }).some((error) => error.includes("role")));
+  assert.deepEqual(validateExerciseCollection(exercises), []);
+  assert.deepEqual(validateExercise({ ...base, anatomy: { muscleGroups: [{ kind: "muscle-group", source: "catalog", id: "g", name: "Legs" }], muscles: [{ muscle: { kind: "specific-muscle", source: "custom", ownerId: "owner", id: "m", name: "Quad" }, role: "primary" }] }, biomechanics: [{ attribute: "tempo", value: true }] }), []);
+});
+test("exercise rejects malformed steps and unknown fields", () => {
+  for (const steps of [[conjugated.execution.kind === "conjugated" ? conjugated.execution.steps[0] : null], [{ id: "same", name: "a" }, { id: "same", name: "b" }], [{ id: "a", name: "" }, { id: "b", name: "b" }], [{ id: "a", name: "a", instruction: 1 }, { id: "b", name: "b" }], [{ id: "a", name: "a", email: "private" }, { id: "b", name: "b" }]]) {
+    assert.notDeepEqual(validateExercise({ ...conjugated, execution: { kind: "conjugated", steps } }), []);
+  }
+  assert.ok(validateExercise({ ...base, unexpected: true }).length);
+  assert.ok(validateExercise({ ...base, execution: { kind: "single", ownerId: "private" } }).length);
+});
+test("exercise collection rejects missing, variation, self, duplicate and invalid bases", () => {
+  assert.ok(validateExerciseCollection([{ ...variation, relationship: { kind: "variation", baseExerciseId: "missing" } }]).length);
+  assert.ok(validateExerciseCollection([base, { ...variation, relationship: { kind: "variation", baseExerciseId: variation.id } }]).length);
+  assert.ok(validateExerciseCollection([{ ...base, relationship: { kind: "variation", baseExerciseId: base.id } }]).length);
+  assert.ok(validateExerciseCollection([base, base]).some((e) => e.includes("unique")));
+  assert.ok(validateExerciseCollection([{ ...base, name: "" }]).length);
+});
+test("anatomy and biomechanics enforce exact shapes and scalar values", () => {
+  const catalog = { kind: "muscle-group", source: "catalog", id: "g", name: "Legs" };
+  assert.ok(validateExercise({ ...base, anatomy: { muscleGroups: [catalog, { ...catalog }] } }).some((e) => e.includes("unique")));
+  assert.ok(validateExercise({ ...base, anatomy: { muscleGroups: [{ ...catalog, email: "x" }] } }).length);
+  assert.ok(validateExercise({ ...base, anatomy: { muscles: [{ muscle: { kind: "specific-muscle", source: "custom", id: "m", name: "Quad" }, role: "primary" }] } }).length);
+  assert.ok(validateExercise({ ...base, anatomy: { muscles: [{ muscle: { kind: "specific-muscle", source: "catalog", id: "m", name: "Quad" }, role: "major" }] } }).length);
+  assert.ok(validateExercise({ ...base, biomechanics: [{ attribute: "x", value: Infinity }] }).length);
+  assert.ok(validateExercise({ ...base, biomechanics: [{ attribute: "x", value: "ok", private: true }] }).length);
 });
 
-test("prescription and workout validation enforce execution references and positive numeric values", () => {
-  assert.deepEqual(validatePrescription(sheet.circuits[0].placements[0].prescription, base), []);
-  assert.deepEqual(validatePrescription(sheet.circuits[0].placements[2].prescription, conjugated), []);
-  assert.ok(validatePrescription({ kind: "single", sets: 1.5, load: { kind: "fixed", kg: Infinity }, target: { kind: "duration", seconds: 0 } }, base).length >= 3);
-  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "missing" }] }, conjugated).some((error) => error.includes("reference")));
-  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "step-a" }, { stepId: "step-a" }] }, conjugated).some((error) => error.includes("unique")));
+test("prescriptions validate positive values, exact shapes, execution match and partial conjugate steps", () => {
+  assert.deepEqual(validatePrescription(makeSheet().circuits[0].placements[0].prescription, base), []);
+  const conjugateRx = { kind: "conjugated", steps: [{ stepId: "step-a", load: { kind: "drop-set", referenceKg: 20, techniqueMarker: "drop-set" } }] };
+  assert.deepEqual(validatePrescription(conjugateRx, conjugated), []);
+  for (const value of [-1, 1.5, NaN, Infinity]) {
+    assert.ok(validatePrescription({ kind: "single", sets: value }, base).length);
+    assert.ok(validatePrescription({ kind: "single", target: { kind: "repetitions", count: value } }, base).length);
+    assert.ok(validatePrescription({ kind: "single", target: { kind: "duration", seconds: value } }, base).length);
+  }
+  for (const kg of [-1, NaN, Infinity]) assert.ok(validatePrescription({ kind: "single", load: { kind: "fixed", kg } }, base).length);
+  assert.ok(validatePrescription({ kind: "single", load: { kind: "fixed", kg: 0 } }, base).length, "fixed load zero is rejected");
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "step-a", load: { kind: "drop-set", referenceKg: 0, techniqueMarker: "drop-set" } }] }, conjugated).length, "drop-set reference load zero is rejected");
+  assert.ok(validatePrescription({ kind: "single", load: { kind: "fixed", kg: "12" } }, base).length, "numeric strings are rejected");
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "step-a", load: { kind: "drop-set", referenceKg: "12", techniqueMarker: "drop-set" } }] }, conjugated).length);
+  assert.ok(validatePrescription({ kind: "single", target: { kind: "failure", private: true } }, base).length);
+  assert.ok(validatePrescription({ kind: "single", load: { kind: "drop-set", referenceKg: 10, techniqueMarker: "drop-set", reductions: [5] } }, base).length);
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "missing" }] }, conjugated).length);
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "step-a" }, { stepId: "step-a" }] }, conjugated).length);
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [{ stepId: "step-a", email: "private" }] }, conjugated).length);
+  assert.ok(validatePrescription({ kind: "conjugated", steps: [] }, base).length);
+});
+test("workout validation checks identities, references and the complete exercise collection", () => {
+  const sheet = makeSheet();
   assert.deepEqual(validateWorkoutSheet(sheet, exercises), []);
-  assert.ok(validateWorkoutSheet({ ...sheet, ownerId: undefined }, exercises).some((error) => error.includes("ownerId")));
+  assert.ok(validateWorkoutSheet({ ...sheet, circuits: [sheet.circuits[0], sheet.circuits[0]] }, exercises).some((e) => e.includes("unique")));
+  assert.ok(validateWorkoutSheet({ ...sheet, circuits: [{ ...sheet.circuits[0], placements: [sheet.circuits[0].placements[0], sheet.circuits[0].placements[0]] }] }, exercises).some((e) => e.includes("unique")));
+  assert.ok(validateWorkoutSheet({ ...sheet, circuits: [{ ...sheet.circuits[0], placements: [{ ...sheet.circuits[0].placements[0], exerciseId: "missing" as never }] }] }, exercises).length);
+  assert.ok(validateWorkoutSheet(sheet, [base, { ...variation, relationship: { kind: "variation", baseExerciseId: "bad" as never } }]).length);
 });
 
-test("snapshot copies historical data and public projection excludes private fields", () => {
-  const captured = createWorkoutSnapshot(sheet, exercises);
-  const originalName = base.name;
-  (base as { name: string }).name = "Changed";
-  assert.equal(captured.circuits[0].placements[0].exercise.baseName, originalName);
-  assert.equal(captured.circuits[0].placements[2].exercise.execution.kind, "conjugated");
-  if (captured.circuits[0].placements[2].exercise.execution.kind === "conjugated") assert.equal(captured.circuits[0].placements[2].exercise.execution.steps[1].instruction, "Alternar");
-  const view = createPublicWorkoutSheetView(sheet, exercises);
+test("snapshot validates internal consistency and remains independent of source mutations", () => {
+  const sheet = makeSheet();
+  const snapshot = createWorkoutSnapshot(sheet, exercises);
+  assert.deepEqual(validateWorkoutSnapshot(snapshot), []);
+  assert.equal(snapshot.circuits[0].placements[1].exercise.variation?.name, "Goblet squat");
+  assert.equal(snapshot.circuits[0].placements[2].exercise.execution.kind, "conjugated");
+  if (snapshot.circuits[0].placements[2].exercise.execution.kind === "conjugated") assert.equal(snapshot.circuits[0].placements[2].exercise.execution.steps[1].instruction, "Alternar");
+  const variationWithoutRelationship = structuredClone(snapshot);
+  delete variationWithoutRelationship.circuits[0].placements[1].exercise.variation;
+  assert.ok(validateWorkoutSnapshot(variationWithoutRelationship).length, "variation is required when selected and base IDs differ");
+  const variationOnBase = structuredClone(snapshot);
+  variationOnBase.circuits[0].placements[0].exercise.variation = { id: "base" as never, name: "Squat" };
+  assert.ok(validateWorkoutSnapshot(variationOnBase).length, "variation is forbidden when IDs are equal");
+  const variationIdMismatch = structuredClone(snapshot);
+  variationIdMismatch.circuits[0].placements[1].exercise.variation!.id = "wrong" as never;
+  assert.ok(validateWorkoutSnapshot(variationIdMismatch).length);
+  const variationNameMismatch = structuredClone(snapshot);
+  variationNameMismatch.circuits[0].placements[1].exercise.variation!.name = "wrong";
+  assert.ok(validateWorkoutSnapshot(variationNameMismatch).length);
+  const baseNameMismatch = structuredClone(snapshot);
+  baseNameMismatch.circuits[0].placements[0].exercise.selectedName = "Different";
+  assert.ok(validateWorkoutSnapshot(baseNameMismatch).length);
+  const extraField = structuredClone(snapshot) as unknown as Record<string, unknown>;
+  (extraField.circuits as Array<Record<string, unknown>>)[0].private = true;
+  assert.ok(validateWorkoutSnapshot(extraField).length);
+  const invalidExecution = structuredClone(snapshot);
+  if (invalidExecution.circuits[0].placements[2].exercise.execution.kind === "conjugated") invalidExecution.circuits[0].placements[2].exercise.execution.steps[0] = { id: "x" as never, name: "X", private: true } as never;
+  assert.ok(validateWorkoutSnapshot(invalidExecution).length);
+  sheet.name = "Changed";
+  sheet.circuits[0].placements[0].prescription = undefined;
+  assert.equal(snapshot.workoutName, "A");
+  assert.ok(snapshot.circuits[0].placements[0].prescription);
+});
+test("public projection copies only allowed fields and validates nested data", () => {
+  const view = createPublicWorkoutSheetView(makeSheet(), exercises);
   assert.deepEqual(validatePublicWorkoutSheetView(view), []);
-  assert.ok(validatePublicWorkoutSheetView({ ...view, ownerId: "private" }).some((error) => error.includes("ownerId")));
   assert.equal("ownerId" in view, false);
-  assert.equal("exerciseMarkers" in view, false);
-  assert.equal(view.circuits[0].placements[1].exercise.baseExercise?.name, "Changed");
-  (base as { name: string }).name = originalName;
+  const injected = structuredClone(view) as unknown as Record<string, unknown>;
+  const circuits = injected.circuits as Array<Record<string, unknown>>;
+  const placements = circuits[0].placements as Array<Record<string, unknown>>;
+  const conjugatedPublic = placements[2].exercise as Record<string, unknown>;
+  const execution = conjugatedPublic.execution as { steps: Array<Record<string, unknown>> };
+  execution.steps[0].email = "private@example.com";
+  assert.ok(validatePublicWorkoutSheetView(injected).some((e) => e.includes("email")));
+  const badRx = structuredClone(view) as unknown as Record<string, unknown>;
+  const badPlacements = ((badRx.circuits as Array<Record<string, unknown>>)[0].placements as Array<Record<string, unknown>>);
+  (badPlacements[0].prescription as Record<string, unknown>).ownerId = "private";
+  assert.ok(validatePublicWorkoutSheetView(badRx).some((e) => e.includes("ownerId")));
 });
 
-test("civil dates, selection, completion, marker corrections and reconciliation obey transitions", () => {
+test("civil dates validate leap years, low years, UTC instants and calendar arithmetic", () => {
+  assert.equal(civil("0004-02-29"), "0004-02-29");
+  assert.equal(parseCivilDate("0100-02-29"), null);
   assert.equal(parseCivilDate("2023-02-29"), null);
-  assert.equal(parseCivilDate("2024-02-29"), "2024-02-29");
-  assert.equal(addCivilDays(parseCivilDate("2024-02-29")!, 1), "2024-03-01");
-  assert.equal(addCivilDays(parseCivilDate("2024-12-31")!, 1), "2025-01-01");
+  assert.equal(parseISOInstant("2024-02-30T00:00:00Z"), null);
+  assert.equal(parseISOInstant("2024-01-01T24:00:00Z"), null);
+  assert.equal(parseISOInstant("2024-01-01T00:60:00Z"), null);
   assert.equal(parseISOInstant("2024-01-01T00:00:00-05:00"), null);
-  const created = selectWorkout(activeInput);
-  assert.equal(created.kind, "created");
-  const marked = setExerciseMarker(created.active, sheet.circuits[0].placements[0].id, "partial");
-  const reopened = selectWorkout({ ...activeInput, active: marked, occurrenceId: "other" as never, selectedOn: parseCivilDate("2024-03-01")! });
-  assert.equal(reopened.kind, "reused");
-  assert.equal(reopened.active.id, created.active.id);
-  assert.equal(reopened.active.selectedOn, created.active.selectedOn);
-  assert.equal(reopened.active.exerciseMarkers["p1" as never], "partial");
-  const nextInput = { ...activeInput, workoutSheetId: "another" as never, occurrenceId: "occ-2" as never };
-  assert.equal(selectWorkout({ ...nextInput, active: marked }).kind, "confirmation-required");
-  const replaced = selectWorkout({ ...nextInput, active: marked, confirmReplacement: true });
+  assert.equal(parseISOInstant("2024-01-01T00:00:00Z"), "2024-01-01T00:00:00Z");
+  assert.equal(addCivilDays(civil("0001-12-31"), 1), "0002-01-01");
+  assert.equal(addCivilDays(civil("2024-02-29"), 1), "2024-03-01");
+  assert.equal(addCivilDays(civil("2024-12-31"), 1), "2025-01-01");
+  assert.throws(() => addCivilDays("2023-02-29" as never, 1));
+});
+test("occurrence selection, replacement, completion, markers and active uniqueness follow transitions", () => {
+  const sheet = makeSheet();
+  const active = activeFor(sheet);
+  assert.equal(active.state, "active");
+  assert.equal(selectWorkout({ ownerId: sheet.ownerId, workoutSheetId: sheet.id, occurrenceId: "new" as never, selectedOn: civil("2024-03-01"), selectedAt: parseISOInstant("2024-03-01T00:00:00Z")!, snapshot: createWorkoutSnapshot(sheet, exercises), active }).kind, "reused");
+  const nextSheet = makeSheet("next");
+  const input = { ownerId: sheet.ownerId, workoutSheetId: nextSheet.id, occurrenceId: "occ-2" as never, selectedOn: civil("2024-03-01"), selectedAt: parseISOInstant("2024-03-01T00:00:00Z")!, snapshot: createWorkoutSnapshot(nextSheet, exercises), active };
+  assert.equal(selectWorkout(input).kind, "confirmation-required");
+  const replaced = selectWorkout({ ...input, confirmReplacement: true });
   assert.equal(replaced.kind, "replaced");
-  if (replaced.kind === "replaced") assert.equal(replaced.previous?.state, "replaced");
-  assert.throws(() => setExerciseMarker({ ...created.active, state: "replaced" }, "p1" as never, "completed"));
-  const manual = completeManually(marked, parseCivilDate("2024-02-29")!);
-  assert.equal(manual.state, "completed");
-  const corrected = setExerciseMarker(manual, "p1" as never, "completed");
+  if (replaced.kind === "replaced") { assert.notEqual(replaced.active.id, active.id); assert.equal(replaced.previous?.state, "replaced"); }
+  assert.throws(() => selectWorkout({ ...input, occurrenceId: active.id, confirmReplacement: true }));
+  const marked = setExerciseMarker(active, "p1" as never, "partial");
+  assert.throws(() => setExerciseMarker(marked, "outside" as never, "completed"));
+  assert.throws(() => setExerciseMarker({ ...active, state: "replaced" }, "p1" as never, "completed"));
+  const completed = completeManually(marked, civil("2024-02-29"));
+  const corrected = setExerciseMarker(completed, "p1" as never, "completed");
   assert.equal(corrected.state, "completed");
-  if (corrected.state === "completed") assert.equal(corrected.completedOn, manual.completedOn);
-  const auto = reconcileAutomaticCompletion(created.active, parseCivilDate("2024-03-03")!);
+  if (corrected.state === "completed") { assert.equal(corrected.completedOn, completed.completedOn); assert.equal(corrected.completionSource, "manual"); }
+  assert.deepEqual(validateOccurrence(active), []);
+  const otherOwner = { ...activeFor(makeSheet("other-sheet"), "occurrence-2"), id: "occurrence-2" as never, ownerId: "owner-2" as never };
+  const firstOwner = { ...active, id: "occurrence-1" as never, ownerId: "owner-1" as never };
+  assert.deepEqual(validateActiveOccurrences([firstOwner, otherOwner]), []);
+  assert.ok(validateActiveOccurrences([firstOwner, { ...firstOwner, id: "occurrence-3" as never }]).length, "one owner cannot have two active occurrences");
+  assert.ok(validateActiveOccurrences([firstOwner, { ...otherOwner, id: firstOwner.id, state: "replaced" }]).length, "occurrence IDs are unique across states");
+  const completedOne = completeManually(firstOwner, civil("2024-02-29"));
+  const completedTwo = completeManually({ ...firstOwner, id: "occurrence-4" as never }, civil("2024-02-29"));
+  assert.deepEqual(validateActiveOccurrences([completedOne, completedTwo]), []);
+  const auto = reconcileAutomaticCompletion(active, civil("2024-03-03"));
   assert.equal(auto.state, "completed");
   if (auto.state === "completed") assert.equal(auto.completedOn, "2024-02-29");
-  assert.equal(reconcileAutomaticCompletion(auto, parseCivilDate("2024-03-04")!), auto);
-  assert.deepEqual(validateOccurrence(created.active), []);
+  assert.equal(reconcileAutomaticCompletion(auto, civil("2024-03-04")), auto);
+  assert.equal(addCivilDays(civil("2024-02-28"), 1), "2024-02-29");
 });

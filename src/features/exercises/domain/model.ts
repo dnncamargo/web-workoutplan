@@ -33,6 +33,7 @@ export interface Exercise {
 export function validateExercise(value: unknown, exercises: readonly Exercise[] = []): string[] {
   const errors: string[] = [];
   if (!record(value)) return ["exercise must be an object"];
+  onlyKeys(value, ["id", "name", "relationship", "execution", "anatomy", "biomechanics"], "exercise", errors);
   if (!nonEmptyString(value.id)) errors.push("id must be a non-empty string");
   if (!nonEmptyString(value.name)) errors.push("name must be a non-empty string");
   if (!record(value.relationship) || (value.relationship.kind !== "base" && value.relationship.kind !== "variation")) {
@@ -51,18 +52,18 @@ export function validateExercise(value: unknown, exercises: readonly Exercise[] 
 }
 
 export function validateExerciseCollection(exercises: readonly unknown[]): string[] {
-  const validExercises = exercises.filter((item): item is Exercise => validateExercise(item).length === 0);
   const errors: string[] = [];
-  exercises.forEach((item, index) => {
-    const valueErrors = validateExercise(item, validExercises);
-    errors.push(...valueErrors.map((error) => `exercises[${index}].${error}`));
-  });
   const ids = new Set<string>();
   exercises.forEach((item, index) => {
     if (record(item) && typeof item.id === "string") {
       if (ids.has(item.id)) errors.push(`exercises[${index}].id must be unique`);
       ids.add(item.id);
     }
+  });
+  exercises.forEach((item, index) => {
+    const references = exercises.filter((candidate): candidate is Exercise => record(candidate) && typeof candidate.id === "string" && record(candidate.relationship) && candidate.relationship.kind === "base" && validateExercise(candidate).length === 0);
+    const valueErrors = validateExercise(item, references);
+    errors.push(...valueErrors.map((error) => `exercises[${index}].${error}`));
   });
   return errors;
 }
@@ -71,11 +72,13 @@ function validateExecution(value: unknown, errors: string[]): boolean {
   if (!record(value) || (value.kind !== "single" && value.kind !== "conjugated")) {
     errors.push("execution.kind must be single or conjugated"); return false;
   }
-  if (value.kind === "single") return true;
+  if (value.kind === "single") { onlyKeys(value, ["kind"], "execution", errors); return true; }
+  onlyKeys(value, ["kind", "steps"], "execution", errors);
   if (!Array.isArray(value.steps) || value.steps.length < 2) { errors.push("execution.steps must contain at least two steps"); return false; }
   const ids = new Set<string>();
   value.steps.forEach((step, index) => {
     if (!record(step) || !nonEmptyString(step.id) || !nonEmptyString(step.name)) { errors.push(`execution.steps[${index}] must have id and name`); return; }
+    onlyKeys(step, ["id", "name", "instruction"], `execution.steps[${index}]`, errors);
     if (ids.has(step.id)) errors.push(`execution.steps[${index}].id must be unique`);
     ids.add(step.id);
     if (step.instruction !== undefined && typeof step.instruction !== "string") errors.push(`execution.steps[${index}].instruction must be a string`);
@@ -84,6 +87,7 @@ function validateExecution(value: unknown, errors: string[]): boolean {
 }
 function validateAnatomy(value: unknown, errors: string[]): void {
   if (!record(value)) { errors.push("anatomy must be an object"); return; }
+  onlyKeys(value, ["muscleGroups", "muscles"], "anatomy", errors);
   if (value.muscleGroups !== undefined) {
     validateElements(value.muscleGroups, "muscle-group", errors, "anatomy.muscleGroups");
     validateElementIdentities(value.muscleGroups, "anatomy.muscleGroups", errors);
@@ -93,6 +97,7 @@ function validateAnatomy(value: unknown, errors: string[]): void {
     else {
       const elements: unknown[] = [];
       value.muscles.forEach((item, i) => {
+        if (record(item)) onlyKeys(item, ["muscle", "role"], `anatomy.muscles[${i}]`, errors);
         if (!record(item) || !["primary", "secondary", "stabilizer"].includes(String(item.role))) errors.push(`anatomy.muscles[${i}].role is invalid`);
         if (!record(item) || !validElement(item.muscle, "specific-muscle")) errors.push(`anatomy.muscles[${i}].muscle is invalid`);
         else elements.push(item.muscle);
@@ -117,13 +122,19 @@ function validateElements(value: unknown, kind: string, errors: string[], path: 
 }
 function validElement(value: unknown, kind: string): boolean {
   if (!record(value) || value.kind !== kind || !["catalog", "custom"].includes(String(value.source)) || !nonEmptyString(value.id) || !nonEmptyString(value.name)) return false;
+  const keys = value.source === "custom" ? ["kind", "source", "ownerId", "id", "name"] : ["kind", "source", "id", "name"];
+  if (Object.keys(value).some((key) => !keys.includes(key))) return false;
   return value.source !== "custom" || nonEmptyString(value.ownerId);
 }
 function validateBiomechanics(value: unknown, errors: string[]): void {
   if (!Array.isArray(value)) { errors.push("biomechanics must be an array"); return; }
   value.forEach((item, i) => {
     if (!record(item) || typeof item.attribute !== "string" || !(typeof item.value === "string" || typeof item.value === "boolean" || (typeof item.value === "number" && Number.isFinite(item.value)))) errors.push(`biomechanics[${i}] must contain an attribute and finite scalar value`);
+    else onlyKeys(item, ["attribute", "value"], `biomechanics[${i}]`, errors);
   });
 }
 function record(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 function nonEmptyString(value: unknown): value is string { return typeof value === "string" && value.length > 0; }
+function onlyKeys(value: Record<string, unknown>, allowed: string[], path: string, errors: string[]): void {
+  for (const key of Object.keys(value)) if (!allowed.includes(key)) errors.push(`${path}.${key} is not allowed`);
+}
