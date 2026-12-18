@@ -198,6 +198,14 @@ test("occurrence selection, replacement, completion, markers and active uniquene
   assert.ok(validateOccurrence({ ...completedRecord, unexpected: true }).length);
   assert.ok(validateOccurrence({ ...completedRecord, completionSource: "automatic", completedOn: civil("2024-03-04") }).length);
   assert.ok(validateOccurrence({ ...completedRecord, selectedOn: "bad" as never, completionSource: "automatic", completedOn: civil("2024-03-04") }).length);
+  const snapshotCases: unknown[] = [
+    { ...active, snapshot: { workoutSheetId: active.workoutSheetId, workoutName: "Broken", circuits: [null] } },
+    { ...active, snapshot: { workoutSheetId: active.workoutSheetId, workoutName: "Broken", circuits: [{ circuitId: "c" }] } },
+    { ...active, snapshot: { workoutSheetId: active.workoutSheetId, workoutName: "Broken", circuits: [{ circuitId: "c", placements: [null] }] } },
+  ];
+  for (const malformed of snapshotCases) assert.doesNotThrow(() => assert.ok(validateOccurrence(malformed).length));
+  const maxDateOccurrence = { ...completedRecord, selectedOn: civil("9999-12-31"), completionSource: "automatic", completedOn: civil("9999-12-31") };
+  assert.doesNotThrow(() => assert.ok(validateOccurrence(maxDateOccurrence).length));
   const otherOwner = { ...activeFor(makeSheet("other-sheet"), "occurrence-2"), id: "occurrence-2" as never, ownerId: "owner-2" as never };
   const firstOwner = { ...active, id: "occurrence-1" as never, ownerId: "owner-1" as never };
   assert.deepEqual(validateActiveOccurrences([firstOwner, otherOwner]), []);
