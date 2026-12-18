@@ -434,8 +434,13 @@ export async function saveWorkoutSheet(
   });
   await finalBatch.commit();
 
-  // The root points only to the latest fully written revision. Older revisions
-  // remain safe scalar-only documents and cannot contain private owner metadata.
+  // Publish the new immutable revision first, then remove obsolete public copies.
+  const revisions = await getDocs(collection(db, rootPath + "/revisions"));
+  for (const previousRevision of revisions.docs) {
+    if (previousRevision.id !== revisionId) {
+      await deletePublicRevision(db, sheet.id, previousRevision.id);
+    }
+  }
   return projection;
 }
 

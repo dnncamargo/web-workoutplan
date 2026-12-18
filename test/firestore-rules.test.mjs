@@ -207,6 +207,23 @@ test("only the configured owner can write allowlisted public workout documents",
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/placement-b/steps/step-a"),
     { id: "step-a", order: 0, name: "Flexão", ownerId },
   ));
+  await assertSucceeds(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/conjugated"),
+    {
+      id: "conjugated",
+      circuitId: "circuit-b",
+      order: 1,
+      exerciseId: "complex",
+      exerciseName: "Complexo",
+      executionKind: "conjugated",
+      hasPrescription: true,
+      prescriptionKind: "conjugated",
+    },
+  ));
+  await assertFails(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/conjugated/prescriptionSteps/step-a"),
+    { stepId: "step-a", order: 0, sets: 3, ownerId },
+  ));
 });
 
 test("anonymous and other accounts cannot write public documents", async () => {
@@ -408,6 +425,10 @@ test("saving sheets writes private source and flat public projection for simple 
   await assert.rejects(deleteExercise(ownerDb, ownerUid, "squat"), /referenced by a workout sheet/);
   await deleteWorkoutSheet(ownerDb, ownerUid, sheet.id);
   assert.equal(await getPublicWorkoutSheet(ownerDb, sheet.id), null);
+  assert.equal((await getDocs(collection(
+    ownerDb,
+    "workoutPlans/sheet-a/revisions",
+  ))).size, 0);
 });
 
 test("occurrence transactions serialize the active workout and preserve completion history", async () => {
