@@ -3,7 +3,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  runTransaction,
   writeBatch,
   type Firestore,
 } from "firebase/firestore";
@@ -79,15 +78,15 @@ export async function saveWorkoutSheet(
   ownerId: OwnerId,
   sheet: WorkoutSheet,
 ): Promise<PublicWorkoutSheetView> {
-  return runTransaction(db, async (transaction) => {
-    const exercisesSnapshot = await transaction.get(collection(db, exercisesPath(ownerId)));
-    const exercises = mapExerciseDocuments(exercisesSnapshot.docs);
-    const projection = assertSheet(sheet, ownerId, exercises);
+  const exercisesSnapshot = await getDocs(collection(db, exercisesPath(ownerId)));
+  const exercises = mapExerciseDocuments(exercisesSnapshot.docs);
+  const projection = assertSheet(sheet, ownerId, exercises);
 
-    transaction.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
-    transaction.set(doc(db, "workoutPlans/" + sheet.id), projection);
-    return projection;
-  });
+  const batch = writeBatch(db);
+  batch.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
+  batch.set(doc(db, "workoutPlans/" + sheet.id), projection);
+  await batch.commit();
+  return projection;
 }
 
 export async function getWorkoutSheet(

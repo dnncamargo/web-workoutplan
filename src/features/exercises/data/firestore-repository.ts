@@ -1,8 +1,9 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
-  runTransaction,
+  setDoc,
   type Firestore,
 } from "firebase/firestore";
 import {
@@ -80,13 +81,11 @@ export async function saveExercise(
   exercise: Exercise,
 ): Promise<void> {
   assertFirestoreDocumentId(exercise.id, "exercise.id");
-  await runTransaction(db, async (transaction) => {
-    const snapshot = await transaction.get(collection(db, exercisesPath(ownerId)));
-    const current = mapExerciseDocuments(snapshot.docs);
-    const next = current.filter((item) => item.id !== exercise.id).concat(exercise);
-    assertExerciseCollection(ownerId, next);
-    transaction.set(doc(db, exercisesPath(ownerId) + "/" + exercise.id), exercise);
-  });
+  const snapshot = await getDocs(collection(db, exercisesPath(ownerId)));
+  const current = mapExerciseDocuments(snapshot.docs);
+  const next = current.filter((item) => item.id !== exercise.id).concat(exercise);
+  assertExerciseCollection(ownerId, next);
+  await setDoc(doc(db, exercisesPath(ownerId) + "/" + exercise.id), exercise);
 }
 
 export async function deleteExercise(
@@ -95,35 +94,35 @@ export async function deleteExercise(
   exerciseId: string,
 ): Promise<boolean> {
   assertFirestoreDocumentId(exerciseId, "exerciseId");
-  return runTransaction(db, async (transaction) => {
-    const exercisesSnapshot = await transaction.get(collection(db, exercisesPath(ownerId)));
-    const sheetsSnapshot = await transaction.get(collection(db, sheetsPath(ownerId)));
-    const exercises = mapExerciseDocuments(exercisesSnapshot.docs);
-    if (!exercises.some((item) => item.id === exerciseId)) return false;
+  const [exercisesSnapshot, sheetsSnapshot] = await Promise.all([
+    getDocs(collection(db, exercisesPath(ownerId))),
+    getDocs(collection(db, sheetsPath(ownerId))),
+  ]);
+  const exercises = mapExerciseDocuments(exercisesSnapshot.docs);
+  if (!exercises.some((item) => item.id === exerciseId)) return false;
 
-    const remaining = exercises.filter((item) => item.id !== exerciseId);
-    assertExerciseCollection(ownerId, remaining);
+  const remaining = exercises.filter((item) => item.id !== exerciseId);
+  assertExerciseCollection(ownerId, remaining);
 
-    const referencedBySheet = sheetsSnapshot.docs.some((item) => {
-      const sheet = item.data();
-      return Array.isArray(sheet.circuits) && sheet.circuits.some((circuit: unknown) => {
-        if (typeof circuit !== "object" || circuit === null || !("placements" in circuit)) return false;
-        const placements = (circuit as { placements?: unknown }).placements;
-        return Array.isArray(placements) && placements.some((placement: unknown) =>
-          typeof placement === "object" &&
-          placement !== null &&
-          "exerciseId" in placement &&
-          (placement as { exerciseId?: unknown }).exerciseId === exerciseId
-        );
-      });
+  const referencedBySheet = sheetsSnapshot.docs.some((item) => {
+    const sheet = item.data();
+    return Array.isArray(sheet.circuits) && sheet.circuits.some((circuit: unknown) => {
+      if (typeof circuit !== "object" || circuit === null || !("placements" in circuit)) return false;
+      const placements = (circuit as { placements?: unknown }).placements;
+      return Array.isArray(placements) && placements.some((placement: unknown) =>
+        typeof placement === "object" &&
+        placement !== null &&
+        "exerciseId" in placement &&
+        (placement as { exerciseId?: unknown }).exerciseId === exerciseId
+      );
     });
-    if (referencedBySheet) {
-      throw new Error("An exercise referenced by a workout sheet cannot be deleted.");
-    }
-
-    transaction.delete(doc(db, exercisesPath(ownerId) + "/" + exerciseId));
-    return true;
   });
+  if (referencedBySheet) {
+    throw new Error("An exercise referenced by a workout sheet cannot be deleted.");
+  }
+
+  await deleteDoc(doc(db, exercisesPath(ownerId) + "/" + exerciseId));
+  return true;
 }
 
 export async function listPublicExerciseCatalog(db: Firestore): Promise<Exercise[]> {
