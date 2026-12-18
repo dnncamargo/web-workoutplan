@@ -34,17 +34,18 @@ Os documentos canônicos da conta ficam sempre no caminho privado do respectivo 
 - users/{uid}/workoutOccurrences/{occurrenceId}: ocorrência com snapshot, marcações e estado de conclusão ou substituição.
 - users/{uid}/activeWorkout/current: ponteiro único para a ocorrência ativa. Seleção, substituição e conclusão atualizam esse documento na mesma transação que a ocorrência.
 - exerciseLibrary/{exerciseId}: catálogo de exercícios do sistema, somente leitura para clientes.
-- workoutPlans/{sheetId}: projeção pública segura da ficha, sem ownerId, marcações, ocorrência ou histórico.
+- workoutPlans/{sheetId}: raiz pública com id, name e revisionId.
+- workoutPlans/{sheetId}/revisions/{revisionId}: revisão pública imutável, com documentos separados para circuitos, placements e etapas.
 
-A ficha privada e sua projeção pública são gravadas na mesma transação. A exclusão remove ambos em um único batch; ocorrências já registradas permanecem preservadas porque guardam seu próprio snapshot. Exercícios pessoais nunca são gravados na coleção pública exerciseLibrary. A projeção pública incorpora apenas os dados de exercício necessários para exibir a ficha.
+A ficha privada e a referência pública para a revisão nova são gravadas no mesmo batch final. Os documentos da revisão são preparados antes, em batches limitados; até a raiz apontar para a revisão completa, leitores continuam vendo a versão anterior. A exclusão remove a ficha privada e a raiz pública e, em seguida, exclui explicitamente todas as subcoleções/revisões, pois apagar um documento Firestore não apaga suas subcoleções. Ocorrências já registradas permanecem preservadas porque guardam seu próprio snapshot.
 
-A aplicação valida as estruturas do domínio antes de persistir e valida novamente os documentos lidos. As regras validam o proprietário, mantêm a biblioteca pessoal e as ocorrências no espaço privado do UID, e restringem a forma de topo da projeção pública. O documento publicado é construído por createPublicWorkoutSheetView, que remove os metadados privados e valida também os objetos aninhados.
+Os documentos públicos são normalizados: circuitos, placements, etapas conjugadas e etapas de prescrição ficam em documentos separados, com campos escalares e ordem numérica. Não há listas de mapas aninhadas contendo campos arbitrários. As Security Rules aplicam allowlists e verificam tipos/identidade de cada documento público. A aplicação reconstrói o contrato PublicWorkoutSheetView ao ler e valida a projeção completa com validatePublicWorkoutSheetView. Exercícios pessoais nunca são gravados na coleção pública exerciseLibrary. A projeção incorpora apenas os dados de exercício necessários para exibir a ficha.
 
 O documento activeWorkout/current serializa transições concorrentes entre abas e dispositivos. A transação lê o ponteiro e a ocorrência referenciada antes de escrever; selecionar uma ficha já ativa reutiliza a ocorrência, selecionar outra exige confirmação e substitui a anterior, e concluir remove o ponteiro na mesma transação.
 
 ## Regras e configuração do proprietário
 
-As regras versionadas em firestore.rules permitem leitura pública do catálogo exerciseLibrary e das projeções workoutPlans. Clientes não podem gravar em exerciseLibrary. Somente o proprietário configurado pode criar, alterar ou excluir workoutPlans, e a projeção deve conter apenas id, name e circuits no nível superior. Os documentos sob users/{uid}/... exigem que a conta seja o proprietário configurado e que uid corresponda ao UID autenticado. Clientes não podem ler nem alterar appConfig/owner; caminhos sem regra correspondente permanecem negados.
+As regras versionadas em firestore.rules permitem leitura pública do catálogo exerciseLibrary e das projeções workoutPlans. Clientes não podem gravar em exerciseLibrary. Somente o proprietário configurado pode criar, alterar ou excluir os documentos públicos. A raiz de workoutPlans contém apenas id, name e revisionId; revisões, circuitos, placements e etapas possuem allowlists próprias, sem campos de owner ou histórico. Os documentos sob users/{uid}/... exigem que a conta seja o proprietário configurado e que uid corresponda ao UID autenticado. Clientes não podem ler nem alterar appConfig/owner; caminhos sem regra correspondente permanecem negados.
 
 Para criar a configuração do proprietário manualmente no Firebase Console:
 

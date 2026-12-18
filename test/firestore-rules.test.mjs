@@ -84,6 +84,21 @@ function baseExercise() {
   };
 }
 
+function conjugatedExercise() {
+  return {
+    id: "complex",
+    name: "Complexo de força",
+    relationship: { kind: "base" },
+    execution: {
+      kind: "conjugated",
+      steps: [
+        { id: "step-a", name: "Flexão", instruction: "Manter o tronco firme." },
+        { id: "step-b", name: "Remada" },
+      ],
+    },
+  };
+}
+
 function workoutSheet(id, placementId) {
   return {
     id,
@@ -107,14 +122,22 @@ after(async () => {
   await environment.cleanup();
 });
 
-test("anonymous users can read public exercise catalog and public workout projections", async () => {
+test("anonymous users can read public catalog and safe public workout documents", async () => {
   await environment.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, "exerciseLibrary/squat"), baseExercise());
     await setDoc(doc(db, "workoutPlans/plan-a"), {
       id: "plan-a",
       name: "Plan A",
-      circuits: [],
+      revisionId: "revision-a",
+    });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-a"), {
+      id: "revision-a",
+    });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-a/circuits/circuit-a"), {
+      id: "circuit-a",
+      order: 0,
+      name: "Principal",
     });
   });
 
@@ -123,31 +146,67 @@ test("anonymous users can read public exercise catalog and public workout projec
   await assertSucceeds(getDoc(doc(anonymousDb, "exerciseLibrary/squat")));
   await assertSucceeds(getDocs(collection(anonymousDb, "exerciseLibrary")));
   await assertSucceeds(getDoc(doc(anonymousDb, "workoutPlans/plan-a")));
+  await assertSucceeds(getDoc(doc(
+    anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-a/circuits/circuit-a",
+  )));
   await assertSucceeds(getDocs(collection(anonymousDb, "workoutPlans")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "exerciseLibrary/squat")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "workoutPlans/plan-a")));
 });
 
-test("only the configured owner can write safe public workout projections", async () => {
+test("only the configured owner can write allowlisted public workout documents", async () => {
   const ownerDb = environment.authenticatedContext(ownerUid).firestore();
   const plan = doc(ownerDb, "workoutPlans/plan-a");
 
-  await assertSucceeds(setDoc(plan, { id: "plan-a", name: "Plan A", circuits: [] }));
-  await assertSucceeds(updateDoc(plan, { id: "plan-a", name: "Updated", circuits: [] }));
+  await assertSucceeds(setDoc(plan, {
+    id: "plan-a",
+    name: "Plan A",
+    revisionId: "revision-a",
+  }));
+  await assertSucceeds(updateDoc(plan, {
+    id: "plan-a",
+    name: "Updated",
+    revisionId: "revision-a",
+  }));
   await assertSucceeds(deleteDoc(plan));
 
   await assertFails(setDoc(doc(ownerDb, "workoutPlans/with-owner"), {
     id: "with-owner",
     name: "Private data",
-    circuits: [],
+    revisionId: "revision-a",
     ownerId: ownerUid,
   }));
   await assertFails(setDoc(doc(ownerDb, "workoutPlans/wrong-id"), {
     id: "different-id",
     name: "Wrong identity",
-    circuits: [],
+    revisionId: "revision-a",
   }));
   await assertFails(setDoc(doc(ownerDb, "exerciseLibrary/owner-write"), baseExercise()));
+
+  const revision = doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b");
+  await assertSucceeds(setDoc(revision, { id: "revision-b" }));
+  await assertFails(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/circuits/circuit-b"),
+    { id: "circuit-b", order: 0, ownerId },
+  ));
+  await assertFails(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/placement-b"),
+    {
+      id: "placement-b",
+      circuitId: "circuit-b",
+      order: 0,
+      exerciseId: "squat",
+      exerciseName: "Agachamento",
+      executionKind: "single",
+      hasPrescription: false,
+      ownerId,
+    },
+  ));
+  await assertFails(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/placement-b/steps/step-a"),
+    { id: "step-a", order: 0, name: "Flexão", ownerId },
+  ));
 });
 
 test("anonymous and other accounts cannot write public documents", async () => {
@@ -155,7 +214,7 @@ test("anonymous and other accounts cannot write public documents", async () => {
     await setDoc(doc(context.firestore(), "workoutPlans/existing"), {
       id: "existing",
       name: "Existing plan",
-      circuits: [],
+      revisionId: "revision-existing",
     });
   });
 
@@ -166,17 +225,17 @@ test("anonymous and other accounts cannot write public documents", async () => {
   await assertFails(setDoc(doc(anonymousDb, "workoutPlans/anonymous"), {
     id: "anonymous",
     name: "Anonymous",
-    circuits: [],
+    revisionId: "revision-anonymous",
   }));
   await assertFails(setDoc(doc(otherDb, "workoutPlans/other"), {
     id: "other",
     name: "Other",
-    circuits: [],
+    revisionId: "revision-other",
   }));
   await assertFails(updateDoc(doc(otherDb, "workoutPlans/existing"), {
     id: "existing",
     name: "Changed",
-    circuits: [],
+    revisionId: "revision-existing",
   }));
   await assertFails(deleteDoc(doc(otherDb, "workoutPlans/existing")));
   await assertFails(setDoc(doc(otherDb, "exerciseLibrary/not-allowed"), baseExercise()));
@@ -226,7 +285,7 @@ test("missing owner configuration denies private access and administrative write
   await assertFails(setDoc(doc(ownerDb, "workoutPlans/plan-a"), {
     id: "plan-a",
     name: "Plan A",
-    circuits: [],
+    revisionId: "revision-a",
   }));
   await assertFails(setDoc(doc(ownerDb, "users/" + ownerUid + "/exercises/squat"), baseExercise()));
   await assertFails(getDoc(doc(ownerDb, "users/" + ownerUid + "/workoutSheets/sheet-a")));
@@ -264,22 +323,85 @@ test("exercise persistence is private, validates variations, and protects refere
   await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exercises/squat")));
 });
 
-test("saving a workout sheet atomically stores its private source and safe public projection", async () => {
+test("saving sheets writes private source and flat public projection for simple and conjugated exercises", async () => {
   const ownerDb = environment.authenticatedContext(ownerUid).firestore();
   await saveExercise(ownerDb, ownerUid, baseExercise());
+  await saveExercise(ownerDb, ownerUid, conjugatedExercise());
 
-  const sheet = workoutSheet("sheet-a", "placement-a");
+  const sheet = {
+    id: "sheet-a",
+    ownerId: ownerUid,
+    name: "Treino A",
+    circuits: [
+      {
+        id: "circuit-a",
+        name: "Principal",
+        placements: [
+          { id: "placement-a", exerciseId: "squat", prescription: {
+            kind: "single",
+            sets: 3,
+            load: { kind: "fixed", kg: 20.5 },
+            target: { kind: "repetitions", count: 12 },
+          } },
+          { id: "placement-b", exerciseId: "complex", prescription: {
+            kind: "conjugated",
+            steps: [{
+              stepId: "step-a",
+              sets: 2,
+              load: { kind: "drop-set", referenceKg: 10, techniqueMarker: "drop-set" },
+              target: { kind: "failure" },
+            }],
+          } },
+        ],
+      },
+    ],
+  };
+
   const projection = await saveWorkoutSheet(ownerDb, ownerUid, sheet);
   assert.equal(projection.id, sheet.id);
   assert.equal("ownerId" in projection, false);
   assert.equal("ownerId" in projection.circuits[0].placements[0].exercise, false);
 
+  const root = await getDoc(doc(ownerDb, "workoutPlans/sheet-a"));
+  assert.deepEqual(Object.keys(root.data() ?? {}).sort(), ["id", "name", "revisionId"]);
+  const revisionId = root.data()?.revisionId;
+  assert.equal(typeof revisionId, "string");
+
   const publicSheet = await getPublicWorkoutSheet(ownerDb, sheet.id);
-  assert.equal(publicSheet?.name, sheet.name);
+  assert.deepEqual(publicSheet, projection);
   assert.deepEqual((await listPublicWorkoutSheets(ownerDb)).map((item) => item.id), ["sheet-a"]);
+  assert.equal(publicSheet?.circuits[0].placements[1].exercise.execution.kind, "conjugated");
+  assert.equal(
+    publicSheet?.circuits[0].placements[1].exercise.execution.kind === "conjugated"
+      ? publicSheet.circuits[0].placements[1].exercise.execution.steps[0].instruction
+      : undefined,
+    "Manter o tronco firme.",
+  );
+  assert.deepEqual(
+    publicSheet?.circuits[0].placements[1].prescription,
+    sheet.circuits[0].placements[1].prescription,
+  );
+
+  const publicCircuit = await getDocs(collection(
+    ownerDb,
+    "workoutPlans/sheet-a/revisions/" + revisionId + "/circuits",
+  ));
+  assert.equal(publicCircuit.size, 1);
+  assert.equal("ownerId" in (publicCircuit.docs[0].data()), false);
+
+  const publicPlacements = await getDocs(collection(
+    ownerDb,
+    "workoutPlans/sheet-a/revisions/" + revisionId + "/placements",
+  ));
+  assert.equal(publicPlacements.size, 2);
+  assert.equal(publicPlacements.docs.every((item) => !("ownerId" in item.data())), true);
 
   const anonymousDb = environment.unauthenticatedContext().firestore();
   await assertSucceeds(getDoc(doc(anonymousDb, "workoutPlans/sheet-a")));
+  await assertSucceeds(getDocs(collection(
+    anonymousDb,
+    "workoutPlans/sheet-a/revisions/" + revisionId + "/placements",
+  )));
   const otherDb = environment.authenticatedContext(otherUid).firestore();
   await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/workoutSheets/sheet-a")));
 

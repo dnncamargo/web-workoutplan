@@ -36,10 +36,10 @@ Objetivo: persistir as entidades de domínio com isolamento por UID, manter uma 
 Escopo:
 - inicialização reutilizável do Firestore no cliente, com opção explícita e local para conectar ao Emulator;
 - repositório privado de exercícios, com validação da coleção e proteção de referências usadas por variações ou fichas;
-- repositório de fichas com gravação atômica da ficha privada e da projeção pública;
+- repositório de fichas com revisão pública normalizada: documentos separados para circuitos, placements e etapas, publicados pela troca atômica do ponteiro da raiz junto à ficha privada;
 - repositório de ocorrências com snapshot, marcações, conclusão manual, reconciliação automática e histórico;
 - documento users/{uid}/activeWorkout/current como ponto único de serialização transacional da ocorrência ativa;
-- Security Rules para catálogo público somente leitura, projeções públicas gravadas apenas pelo proprietário e todos os documentos pessoais protegidos por UID;
+- Security Rules com allowlists de campos e tipos para cada documento público, catálogo do sistema somente leitura e todos os documentos pessoais protegidos por UID;
 - testes do Emulator para autorização, persistência, projeção, transições, idempotência e seleção concorrente.
 
 Fora do escopo: interface CRUD, implantação de Security Rules na produção, configuração de appConfig/owner em produção, IA, Storage, Cloud Functions, Cloud Scheduler ou dependências novas.
