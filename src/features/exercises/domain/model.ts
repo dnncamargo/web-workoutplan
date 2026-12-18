@@ -38,7 +38,10 @@ export function validateExercise(value: unknown, exercises: readonly Exercise[] 
   if (!nonEmptyString(value.name)) errors.push("name must be a non-empty string");
   if (!record(value.relationship) || (value.relationship.kind !== "base" && value.relationship.kind !== "variation")) {
     errors.push("relationship.kind must be base or variation");
-  } else if (value.relationship.kind === "variation") {
+  } else if (value.relationship.kind === "base") {
+    onlyKeys(value.relationship, ["kind"], "relationship", errors);
+  } else {
+    onlyKeys(value.relationship, ["kind", "baseExerciseId"], "relationship", errors);
     const baseId = value.relationship.baseExerciseId;
     if (baseId === value.id) errors.push("relationship.baseExerciseId cannot reference itself");
     const base = exercises.find((item) => item.id === baseId);

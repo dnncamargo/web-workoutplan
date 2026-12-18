@@ -34,6 +34,8 @@ test("exercise rejects malformed steps and unknown fields", () => {
   }
   assert.ok(validateExercise({ ...base, unexpected: true }).length);
   assert.ok(validateExercise({ ...base, execution: { kind: "single", ownerId: "private" } }).length);
+  assert.ok(validateExercise({ ...base, relationship: { kind: "base", ownerId: "private" } }).length);
+  assert.ok(validateExercise({ ...variation, relationship: { ...variation.relationship, email: "private" } }, [base]).length);
 });
 test("exercise collection rejects missing, variation, self, duplicate and invalid bases", () => {
   assert.ok(validateExerciseCollection([{ ...variation, relationship: { kind: "variation", baseExerciseId: "missing" } }]).length);
@@ -130,6 +132,29 @@ test("public projection copies only allowed fields and validates nested data", (
   const badPlacements = ((badRx.circuits as Array<Record<string, unknown>>)[0].placements as Array<Record<string, unknown>>);
   (badPlacements[0].prescription as Record<string, unknown>).ownerId = "private";
   assert.ok(validatePublicWorkoutSheetView(badRx).some((e) => e.includes("ownerId")));
+  const privateTarget = makeSheet();
+  privateTarget.circuits[0].placements[0].prescription = { kind: "single", target: { kind: "repetitions", count: 8, email: "private@example.com" } } as never;
+  assert.throws(() => createPublicWorkoutSheetView(privateTarget, exercises), /invalid workout sheet/);
+  for (const target of [{ kind: "failure", private: true }, { kind: "duration", seconds: 30, ownerId: "private" }]) {
+    const targetSheet = makeSheet();
+    targetSheet.circuits[0].placements[0].prescription = { kind: "single", target } as never;
+    assert.throws(() => createPublicWorkoutSheetView(targetSheet, exercises), /invalid workout sheet/);
+  }
+  const invalidExercise = [{ ...base, execution: null } as unknown as Exercise];
+  assert.ok(validateWorkoutSheet({ ...makeSheet(), circuits: [{ ...makeSheet().circuits[0], placements: [{ ...makeSheet().circuits[0].placements[0], prescription: { kind: "single" } }] }] }, invalidExercise).length);
+  const invalidSnapshot = createWorkoutSnapshot(makeSheet(), exercises);
+  const brokenExecution = structuredClone(invalidSnapshot) as unknown as Record<string, unknown>;
+  const brokenCircuits = brokenExecution.circuits as Array<Record<string, unknown>>;
+  const brokenPlacements = brokenCircuits[0].placements as Array<Record<string, unknown>>;
+  (brokenPlacements[0].exercise as Record<string, unknown>).execution = null;
+  (brokenPlacements[0] as Record<string, unknown>).prescription = { kind: "single" };
+  assert.ok(validateWorkoutSnapshot(brokenExecution).length);
+  const badPublic = structuredClone(view) as unknown as Record<string, unknown>;
+  const badPublicPlacements = ((badPublic.circuits as Array<Record<string, unknown>>)[0].placements as Array<Record<string, unknown>>);
+  (badPublicPlacements[0].exercise as Record<string, unknown>).execution = null;
+  (badPublicPlacements[0] as Record<string, unknown>).prescription = { kind: "single" };
+  assert.ok(validatePublicWorkoutSheetView(badPublic).length);
+  assert.throws(() => createPublicWorkoutSheetView({ ...makeSheet(), circuits: [{ ...makeSheet().circuits[0], placements: [{ ...makeSheet().circuits[0].placements[0], exerciseId: "base" as never }] }] }, invalidExercise));
 });
 
 test("civil dates validate leap years, low years, UTC instants and calendar arithmetic", () => {
@@ -166,6 +191,13 @@ test("occurrence selection, replacement, completion, markers and active uniquene
   assert.equal(corrected.state, "completed");
   if (corrected.state === "completed") { assert.equal(corrected.completedOn, completed.completedOn); assert.equal(corrected.completionSource, "manual"); }
   assert.deepEqual(validateOccurrence(active), []);
+  const completedRecord = completeManually(active, civil("2024-02-29"));
+  assert.ok(validateOccurrence({ ...completedRecord, workoutSheetId: "different" }).length);
+  assert.ok(validateOccurrence({ ...active, privateData: true }).length);
+  assert.ok(validateOccurrence({ ...active, completionSource: "manual" }).length);
+  assert.ok(validateOccurrence({ ...completedRecord, unexpected: true }).length);
+  assert.ok(validateOccurrence({ ...completedRecord, completionSource: "automatic", completedOn: civil("2024-03-04") }).length);
+  assert.ok(validateOccurrence({ ...completedRecord, selectedOn: "bad" as never, completionSource: "automatic", completedOn: civil("2024-03-04") }).length);
   const otherOwner = { ...activeFor(makeSheet("other-sheet"), "occurrence-2"), id: "occurrence-2" as never, ownerId: "owner-2" as never };
   const firstOwner = { ...active, id: "occurrence-1" as never, ownerId: "owner-1" as never };
   assert.deepEqual(validateActiveOccurrences([firstOwner, otherOwner]), []);

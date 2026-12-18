@@ -98,10 +98,16 @@ export function setExerciseMarker(occurrence: TrainingOccurrence, placementId: P
 export function validateOccurrence(value: unknown): string[] {
   if (!isRecord(value)) return ["occurrence must be an object"];
   const errors: string[] = [];
+  const state = value.state;
+  const baseKeys = ["id", "ownerId", "workoutSheetId", "selectedOn", "selectedAt", "snapshot", "exerciseMarkers", "state"];
+  const allowedKeys = state === "completed" ? [...baseKeys, "completionSource", "completedOn"] : baseKeys;
+  for (const key of Object.keys(value)) if (!allowedKeys.includes(key)) errors.push(`${key} is not allowed for ${String(state)} occurrence`);
   for (const field of ["id", "ownerId", "workoutSheetId"]) if (typeof value[field] !== "string" || !value[field]) errors.push(`${field} is required`);
-  if (!parseCivilDate(value.selectedOn)) errors.push("selectedOn must be a valid CivilDate");
+  const selectedOn = parseCivilDate(value.selectedOn);
+  if (!selectedOn) errors.push("selectedOn must be a valid CivilDate");
   if (!parseISOInstant(value.selectedAt)) errors.push("selectedAt must be a valid UTC ISOInstant");
   errors.push(...validateWorkoutSnapshot(value.snapshot).map((error) => `snapshot.${error}`));
+  if (isRecord(value.snapshot) && value.workoutSheetId !== value.snapshot.workoutSheetId) errors.push("workoutSheetId must match snapshot.workoutSheetId");
   if (!isRecord(value.exerciseMarkers)) errors.push("exerciseMarkers must be an object");
   else {
     const ids = isRecord(value.snapshot) && Array.isArray(value.snapshot.circuits)
@@ -115,6 +121,8 @@ export function validateOccurrence(value: unknown): string[] {
   if (value.state === "completed") {
     if (value.completionSource !== "manual" && value.completionSource !== "automatic") errors.push("completionSource is invalid");
     if (!parseCivilDate(value.completedOn)) errors.push("completedOn must be a valid CivilDate");
+    const completedOn = parseCivilDate(value.completedOn);
+    if (value.completionSource === "automatic" && selectedOn && completedOn && completedOn !== addCivilDays(selectedOn, 1)) errors.push("automatic completedOn must be the day after selectedOn");
   } else if (value.state !== "active" && value.state !== "replaced") errors.push("state must be active, completed, or replaced");
   if (value.state !== "completed" && ("completionSource" in value || "completedOn" in value)) errors.push("only completed occurrences have completion fields");
   return errors;
