@@ -1,60 +1,64 @@
 # Roteiro de implementação — WorkoutPlan
 
-Este roteiro organiza o trabalho conforme as decisões aprovadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md). Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
+Este roteiro organiza o trabalho conforme as decisões aprovadas em DOMAIN-DECISIONS.md. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
 
 ## Estado da base
 
-- Scaffold Next.js, TypeScript, React e CSS Modules; Firebase Authentication com Google e Firestore existentes.
-- Security Rules e testes do Emulator estão versionados; produção deve continuar default-deny até revisão e implantação manual.
-- Telas estruturais são pontos de entrada; biblioteca, fichas, execução, calendário e histórico ainda precisam de implementação funcional.
-- Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte do modelo aprovado para a transição diária. O produto permanece no Firebase Spark.
+- Scaffold Next.js, TypeScript, React e CSS Modules; Firebase Authentication com Google.
+- Firebase Firestore client SDK, Security Rules e testes do Emulator fazem parte da implementação do Incremento 3.
+- Modelo de domínio e validadores de exercícios, fichas, snapshots e ocorrências estão implementados em src/features/*/domain/model.ts.
+- Telas estruturais continuam sendo pontos de entrada; biblioteca, edição de fichas, execução, calendário e histórico ainda precisam da interface funcional.
+- Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte do modelo aprovado. O produto permanece no Firebase Spark.
 
 ## Incrementos concluídos
 
 ### Incremento 0 — Auditoria e estabilização do scaffold
 
-Concluído na base sincronizada. Estabilizou a configuração local e verificações do projeto.
+Concluído. Estabilizou a configuração local e verificações do projeto.
 
-### Incremento 1 — Firebase, autenticação e segurança inicial
+### Incremento 1 — Firebase e autenticação inicial
 
-Concluído e versionado. Regras de produção permanecem default-deny até revisão e configuração manual do proprietário.
+Concluído. Login Google, persistência local da sessão e configuração inicial do Firebase estão versionados. Regras de produção permanecem default-deny até revisão e implantação manual.
 
-## Incremento 2 — Fundação do domínio e contratos de dados
+### Incremento 2 — Fundação do domínio e contratos de dados
 
-As decisões de produto foram consolidadas em [DOMAIN-DECISIONS.md](DOMAIN-DECISIONS.md), [DOMAIN-MODEL.md](DOMAIN-MODEL.md) e [PRODUCT-SPECIFICATION.md](PRODUCT-SPECIFICATION.md). A auditoria do código encontrou somente placeholders de interface e nenhum modelo/schema/validador de domínio de treino. Os contratos conceituais e TypeScript mínimos estão em [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md); são referência documental, não código implementado.
+Concluído. Os contratos aprovados estão implementados em:
+- src/features/exercises/domain/model.ts
+- src/features/workouts/domain/model.ts
+- src/features/occurrences/domain/model.ts
 
-Objetivo: traduzir para contratos mínimos o modelo aprovado de biblioteca de exercícios, ficha, ocorrência e histórico, conforme [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md), mantendo-os independentes de UI e Firebase quando isso corresponder à implementação existente.
+Os testes de domínio verificam validação estrita, relações base/variação, anatomia, prescrições, projeção pública, snapshots, datas civis e transições de ocorrência.
 
-Escopo de domínio aprovado:
-- exercício-base e variações, com identidade reutilizável e execução simples ou conjugada (etapas internas nomeadas e ordenadas);
-- anatomia híbrida (catálogo controlado do sistema e elementos customizados), grupos e músculos distintos, com papéis musculares aprovados;
-- informações técnicas e biomecânicas opcionais e extensíveis;
-- fichas compostas de circuitos com exercícios ordenados;
-- prescrição por posição no circuito: para exercício simples, séries opcionais, carga positiva em kg e modo de execução discriminado (repetições positivas, falha genérica ou duração positiva em segundos); para exercício conjugado, séries, carga e alvo opcionais por etapa interna; drop set sem reduções individuais;
-- snapshot preserva data local da atividade, instante de seleção, nomes/variações, estrutura e ordem das etapas conjugadas, instruções e prescrições históricas por etapa;
-- ocorrência criada na seleção, snapshot da ficha e uma ocorrência ativa por proprietário;
-- marcação por exercício independente da conclusão;
-- conclusão manual ou reconciliação automática idempotente por data civil local `YYYY-MM-DD`, com data lógica de fechamento independente do momento tardio da persistência;
-- várias ocorrências concluídas na mesma data civil;
-- histórico preservado após alterações da ficha;
-- leitura pública de fichas disponíveis/circuitos sem estado de rascunho/publicação e operações pessoais privadas, compatíveis com Security Rules.
+## Incremento 3 — Persistência Firestore e segurança
 
-Fora do escopo: UI, CRUD, implementação de persistência, implantação de regras, IA, cronômetro obrigatório, registros individuais de séries realizadas, marcações individuais ou automação das etapas conjugadas, bi-sets/tri-sets automatizados, métricas dependentes desses registros e agendamento futuro. Não adicionar dependências nem abstrações sem necessidade demonstrada.
+Objetivo: persistir as entidades de domínio com isolamento por UID, manter uma projeção pública segura das fichas e serializar as transições da ocorrência ativa entre abas e dispositivos.
 
-Critérios documentais e de contrato:
-- distinguir exercício simples/conjugado, etapas internas do exercício, ficha, ocorrência e histórico;
-- manter etapas conjugadas dentro de uma única identidade e posição de exercício, com prescrição opcional por etapa e uma marcação única para o exercício inteiro;
-- representar snapshot de seleção sem depender de leituras futuras da ficha;
-- respeitar leitura pública de fichas disponíveis e circuitos por uma representação segura sem `ownerId`/dados pessoais, mantendo operações e histórico privados;
-- permitir correção de marcações em ocorrências concluídas sem reabrir nem alterar snapshot, data ou origem da conclusão;
-- validar tipos numéricos positivos conforme o contrato, sem máximos arbitrários;
-- cobrir idempotência conceitual da reconciliação sem introduzir serviço pago ou de servidor;
-- não reabrir decisões aprovadas nem inventar campos, catálogos, escalas, unidades ou limites.
+Escopo:
+- inicialização reutilizável do Firestore no cliente, com opção explícita e local para conectar ao Emulator;
+- repositório privado de exercícios, com validação da coleção e proteção de referências usadas por variações ou fichas;
+- repositório de fichas com gravação atômica da ficha privada e da projeção pública;
+- repositório de ocorrências com snapshot, marcações, conclusão manual, reconciliação automática e histórico;
+- documento users/{uid}/activeWorkout/current como ponto único de serialização transacional da ocorrência ativa;
+- Security Rules para catálogo público somente leitura, projeções públicas gravadas apenas pelo proprietário e todos os documentos pessoais protegidos por UID;
+- testes do Emulator para autorização, persistência, projeção, transições, idempotência e seleção concorrente.
 
-## Trabalho posterior
+Fora do escopo: interface CRUD, implantação de Security Rules na produção, configuração de appConfig/owner em produção, IA, Storage, Cloud Functions, Cloud Scheduler ou dependências novas.
 
-Os próximos incrementos funcionais devem ser replanejados contra o modelo aprovado. Podem implementar a biblioteca, edição de fichas/circuitos, fluxo de Hoje e consulta do histórico, mas cada escopo precisa respeitar os limites acima e ser auditado contra o código real. Este roteiro não aprova requisitos adicionais para esses trabalhos.
+Critério de conclusão:
+- todas as verificações locais passarem (test:domain, test:firestore, lint, typecheck e build);
+- confirmar que a gravação e leitura privada/publica funcionam no Emulator;
+- confirmar que duas seleções concorrentes mantêm exatamente uma ocorrência ativa;
+- revisar o diff completo e a documentação;
+- manter regras não implantadas na produção até a etapa manual autorizada.
+
+## Incremento 4 — Biblioteca de exercícios e fichas
+
+Implementar a interface de cadastro/edição e organização dos exercícios pessoais, fichas e circuitos, usando os repositórios do Incremento 3 e os contratos do Incremento 2. Não duplicar validação de domínio nem introduzir estados ou campos não aprovados.
+
+## Incremento 5 — Hoje, execução e histórico
+
+Implementar a experiência mobile-first do treino ativo: selecionar ficha, pedir confirmação ao substituir, exibir circuitos, marcar exercícios, concluir manualmente, reconciliar conclusão automática ao retomar e consultar histórico de snapshots. Preservar os contratos de ocorrência e os limites de registro já aprovados.
 
 ## Critério de encerramento
 
-Para cada incremento, executar validações pertinentes ao escopo, revisar `git diff --check` e o diff completo, atualizar documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem [DEVELOPMENT-WORKFLOW.md](DEVELOPMENT-WORKFLOW.md) e `AGENTS.md`.
+Para cada incremento, executar validações pertinentes ao escopo, revisar git diff --check e o diff completo, atualizar documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem DEVELOPMENT-WORKFLOW.md e AGENTS.md. A implantação de regras de produção é uma ação separada e exige aprovação explícita.

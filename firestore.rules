@@ -2,28 +2,44 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isConfiguredOwner() {
+    function isConfiguredOwner(uid) {
+      let ownerPath = /databases/$(database)/documents/appConfig/owner;
       return request.auth != null
-        && exists(/databases/$(database)/documents/appConfig/owner)
-        && get(/databases/$(database)/documents/appConfig/owner).data.uid is string
-        && get(/databases/$(database)/documents/appConfig/owner).data.uid == request.auth.uid;
+        && request.auth.uid == uid
+        && exists(ownerPath)
+        && get(ownerPath).data.uid is string
+        && get(ownerPath).data.uid == uid;
     }
 
+    function isPublicWorkoutSheet(sheetId) {
+      return request.resource.data.keys().hasAll(['id', 'name', 'circuits'])
+        && request.resource.data.keys().hasOnly(['id', 'name', 'circuits'])
+        && request.resource.data.id == sheetId
+        && request.resource.data.name is string
+        && request.resource.data.circuits is list;
+    }
+
+    // System-curated catalog only. Personal exercises live under users/{uid}/exercises.
     match /exerciseLibrary/{exerciseId} {
       allow read: if true;
-      allow create, update, delete: if isConfiguredOwner();
+      allow write: if false;
     }
 
-    match /workoutPlans/{planId} {
+    // Public projection only. The canonical owner document stays private.
+    match /workoutPlans/{sheetId} {
       allow read: if true;
-      allow create, update, delete: if isConfiguredOwner();
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && isPublicWorkoutSheet(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
     }
 
     match /users/{uid} {
-      allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+      allow read, write: if isConfiguredOwner(uid);
 
       match /{document=**} {
-        allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+        allow read, write: if isConfiguredOwner(uid);
       }
     }
 

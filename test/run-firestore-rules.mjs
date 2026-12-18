@@ -50,16 +50,23 @@ if (!installIsCurrent) {
   writeFileSync(installMarkerPath, lockHash);
 }
 
+const testCommand = [
+  "node",
+  "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON",
+  "--experimental-strip-types",
+  "--test",
+  "test/firestore-rules.test.mjs",
+].join(" ");
+
 const test = spawnSync(
-  process.execPath,
+  firebaseCliPath,
   [
-    firebaseCliPath,
     "emulators:exec",
     "--only",
     "firestore",
     "--project",
     "demo-workoutplan-rules",
-    "node --test test/firestore-rules.test.mjs",
+    testCommand,
   ],
   { cwd: repositoryRoot, stdio: "inherit" },
 );
