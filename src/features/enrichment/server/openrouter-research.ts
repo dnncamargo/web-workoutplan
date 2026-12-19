@@ -147,7 +147,7 @@ export async function runExerciseResearch(args: {
     "Cada afirmação deve listar em sourceUrls as URLs exatas que a sustentam. Se não houver suporte claro, deixe sourceUrls vazio e descreva a limitação.",
     "A confiança é uma estimativa de trabalho do agente, não uma certificação científica. Distinga fatos apoiados, sínteses e incertezas.",
     "Não ofereça diagnóstico, reabilitação, prescrição personalizada ou promessa de prevenção de lesões. Não transforme pontos de atenção em aconselhamento médico.",
-    "Referências visuais são candidatas não aprovadas. Só inclua mediaCandidates quando a própria URL do recurso também aparecer entre as fontes pesquisadas; nunca invente links.",
+    "Referências visuais são candidatas não aprovadas. sourceUrl deve ser uma URL exata de página retornada pela pesquisa; url é o endereço HTTPS do recurso e pode ser diferente. Só inclua o recurso quando a página ou o resultado pesquisado identificar esse recurso; nunca invente links.",
     "Devolva apenas o objeto JSON conforme o schema solicitado. Todo texto deve estar em pt-BR.",
   ].join("\n");
 
@@ -157,7 +157,7 @@ export async function runExerciseResearch(args: {
     "Exercício a pesquisar:",
     JSON.stringify(args.request),
     "",
-    "Inclua um resumo, afirmações individuais com evidência e fontes, candidatos visuais apenas quando a própria URL tiver sido pesquisada, e limitações encontradas.",
+    "Inclua um resumo, afirmações individuais com evidência e fontes, candidatos visuais apenas quando a página de origem tiver sido citada e o endereço do recurso estiver identificado, e limitações encontradas.",
   ].join("\n");
 
   let response: Response;
