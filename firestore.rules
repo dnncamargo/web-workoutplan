@@ -36,12 +36,13 @@ service cloud.firestore {
 
     function canReadPublicRevision(sheetId, revisionId) {
       let revisionPath = /databases/$(database)/documents/workoutPlans/$(sheetId)/revisions/$(revisionId);
-      return (
+      return (request.auth != null && isConfiguredOwner(request.auth.uid))
+        || (
           isPublicWorkoutSheetAvailable(sheetId)
           && exists(revisionPath)
+          && get(revisionPath).data.keys().hasAll(['status'])
           && get(revisionPath).data.status == 'published'
-        )
-        || (request.auth != null && isConfiguredOwner(request.auth.uid));
+        );
     }
 
     function validPublicCircuit(circuitId) {
@@ -174,10 +175,12 @@ service cloud.firestore {
         && isConfiguredOwner(request.auth.uid);
 
       match /revisions/{revisionId} {
-        allow read: if (
-          isPublicWorkoutSheetAvailable(sheetId)
-          && resource.data.status == 'published'
-        ) || (request.auth != null && isConfiguredOwner(request.auth.uid));
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
         allow create: if request.auth != null
           && isConfiguredOwner(request.auth.uid)
           && validPublicRevision(revisionId)
