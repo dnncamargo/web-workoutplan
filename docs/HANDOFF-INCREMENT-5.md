@@ -5,6 +5,8 @@
 - Repositório: `dnncamargo/web-workoutplan`.
 - Branch: `feat/increment-5-today-workout-history`, criada sobre a branch documental `docs/update-implementation-roadmap` (base integrada `38ab3d97eed85f9b99db0b1c7bf51af6ba5028a3`).
 - Commit de implementação do Incremento 5: `dc0048599dc6cf33bfcaba8dd8f923ca9bd0e68b`.
+- Commit das correções pós-auditoria: `2f9153c3bab992c2746205c630423f1960061b3c`.
+- Commit final do ajuste de foco após substituição: `024823c2714bf4b8b121a17d955d8a33889bc11f`.
 - O documento de roadmap recebido foi preservado e os Incrementos 6 a 9 permanecem futuros.
 
 ## Resumo
@@ -14,6 +16,7 @@ Hoje lista fichas pessoais somente para a conta proprietária, inicia ou reabre 
 ## Correções pós-auditoria
 
 - A substituição agora usa `<dialog>.showModal()`, foco inicial explícito, foco restaurado ao acionador, Escape/cancelamento sem mutação e bloqueio do fechamento enquanto a confirmação está pendente. Erros permanecem visíveis dentro do diálogo.
+- Ao confirmar a substituição, um efeito após a renderização do treino ativo direciona o foco ao seu título. O `h1` recebe `tabIndex={-1}` para permitir foco programático sem entrar na ordem normal de tabulação. O retorno ao acionador continua condicionado a `isConnected`.
 - Os slides do modo Foco alinham o início do cartão ao snap horizontal já existente.
 - Uma trava síncrona bloqueia solicitações concorrentes de marcação, finalização ou troca durante gravações do treino ativo; controles de marcação, finalização e troca também ficam desabilitados enquanto pendente. Atualizações em foco/visibilidade são ignoradas durante a mutação, e uma falha força nova leitura do estado persistido.
 - No histórico, as correções são serializadas por ocorrência. O snapshot inteiro fica indisponível para novas gravações nessa ocorrência enquanto a chamada está pendente, evitando respostas antigas sobrescreverem uma gravação mais recente. Os controles de marcação refletem esse estado.
@@ -24,6 +27,7 @@ Hoje lista fichas pessoais somente para a conta proprietária, inicia ou reabre 
 - `src/app/history/history-list.tsx`, `src/app/history/history.module.css`: calendário, consulta agrupada e correção de marcações.
 - `src/components/workout/workout-presentation.ts`: conversão pura de snapshot e formatação compartilhada de prescrições.
 - `src/components/workout/history-snapshot.tsx`: detalhes históricos e ação de correção.
+- `src/components/workout/active-workout-view.tsx`: referência de foco e título focável do treino ativo.
 - `src/components/layout/app-shell.module.css`: ocultação da navegação global durante execução.
 - `src/features/occurrences/domain/local-date.ts`, `history.ts`: data civil e agrupamento reutilizáveis.
 - `test/domain.test.ts`: cobertura focada adicionada para conversão, prescrições, data civil, agrupamento e correção histórica.
@@ -68,7 +72,7 @@ O agente não controlou navegador, mouse, teclado ou interface gráfica. Execute
 7. Marcar exercício como parcial e confirmar que não aumenta a contagem concluída.
 8. Remover marcação e confirmar a atualização em ambas as visualizações.
 9. Escolher outra ficha e cancelar a confirmação pelo botão e por Escape; conferir foco inicial/restaurado e retomar o treino anterior.
-10. Escolher outra ficha e confirmar; verificar que a anterior não aparece como concluída.
+10. Escolher outra ficha e confirmar; verificar que a anterior não aparece como concluída e que o foco vai para o título do treino novo.
 11. Finalizar manualmente com exercícios sem marcação.
 12. Iniciar nova ocorrência, mudar a data civil do ambiente de teste e retomar o app; confirmar conclusão automática no dia imediatamente seguinte à seleção.
 13. Abrir Histórico e consultar a ocorrência concluída pelo dia `selectedOn`.
