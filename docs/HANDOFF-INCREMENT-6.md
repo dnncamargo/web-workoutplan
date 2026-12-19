@@ -162,8 +162,8 @@ Só depois da decisão do usuário, preparar um prompt de implementação ou exe
 
 ### Dois agentes especializados
 - Research Agent: pesquisa fontes confiáveis, reúne evidências, localiza recursos visuais/audiovisuais, registra origem e condições de uso e produz dossiê estruturado em português. Não publica nem aprova o próprio conteúdo.
-- Validation Agent: revisa criticamente afirmações, fontes, coerência anatômica/biomecânica, traduções e adequação dos recursos. Pode aprovar parcialmente, reprovar ou solicitar novas evidências. Não publica.
-- Os agentes devem ter critérios e evidências suficientemente independentes; uma segunda resposta de IA não constitui, por si só, validação independente.
+- Validation Agent: revisa textualmente as afirmações, fontes, coerência anatômica/biomecânica, traduções e lacunas de evidência. Pode consultar exclusivamente as URLs já fornecidas pelo Research Agent, usando `openrouter:web_fetch`, para conferir se as páginas originais sustentam as afirmações. Não usa `web_search`, não descobre novas fontes, não avalia imagens/vídeos, não aprova nem publica.
+- A validação é uma análise crítica separada, com consulta restrita às URLs reunidas pelo Research Agent; não equivale a uma nova pesquisa independente nem a uma revisão científica especializada. O parecer automatizado não substitui a revisão humana.
 - O usuário é o responsável pela aprovação editorial. Pode discordar, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores.
 - Professores podem contribuir com pareceres especializados, registrados pelo usuário; não é necessário implementar contas próprias para eles na primeira versão.
 - Nenhum agente pode publicar ou promover conteúdo pendente/contestado para aprovado. A publicação exige aprovação humana explícita.
@@ -220,7 +220,7 @@ Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro
 - Research Agent: DeepSeek Flash via OpenRouter, com pesquisa web.
 - Validation Agent: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) via OpenRouter, exclusivamente para validação textual.
 - Não haverá validação visual por IA. O usuário inspecionará imagens e vídeos na interface e decidirá aceitar/rejeitar cada recurso.
-- O validador recebe apenas afirmações, fontes e trechos relevantes; não faz segunda pesquisa completa.
+- O validador recebe afirmações, fontes e trechos relevantes e pode consultar, via `openrouter:web_fetch`, somente as URLs presentes no dossiê do Research Agent. Não usa `web_search`, não descobre novas fontes e não avalia mídia visual.
 - Uma chamada de validação por dossiê como padrão; revalidação apenas direcionada ao que mudou ou falhou.
 - Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
 - O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.

@@ -27,11 +27,20 @@ Ficam fora deste incremento: chatbot, criação automática de fichas ou prescri
 
 1. O proprietário solicita o enriquecimento de um exercício.
 2. O **Research Agent** realiza a pesquisa, reúne fontes, encontra referências visuais/audiovisuais e produz um dossiê estruturado em português. Não aprova nem publica o próprio trabalho.
-3. O **Validation Agent** revisa criticamente as afirmações e suas evidências, procurando suporte insuficiente, contradições, extrapolações, problemas de tradução e lacunas. Não realiza uma segunda pesquisa independente completa, não aprova e não publica.
+3. O **Validation Agent** revisa criticamente as afirmações e suas evidências, procurando suporte insuficiente, contradições, extrapolações, problemas de tradução e lacunas. Pode consultar, por meio de `openrouter:web_fetch`, exclusivamente as URLs já reunidas pelo Research Agent no dossiê para verificar se as páginas originais sustentam as afirmações. Não realiza novas buscas nem descobre fontes/URLs adicionais; não aprova e não publica.
 4. A interface apresenta cada afirmação junto das fontes e dos respectivos trechos/evidências, e apresenta imagens e vídeos de referência para inspeção direta.
 5. O proprietário faz a revisão final: pode aceitar, editar, rejeitar ou solicitar nova pesquisa/correção. Somente a aprovação humana explícita torna o conteúdo aceito/visível como conteúdo revisado.
 
 A validação automatizada é um parecer auxiliar, não uma garantia de verdade. Ausência de evidência ou divergência não resolvida deve permanecer claramente sinalizada. A revisão visual das imagens e vídeos será feita pelo próprio usuário, usando seu julgamento crítico; não haverá chamada de modelo para avaliar se a mídia visual é válida. O usuário pode aceitar ou rejeitar cada recurso visual diretamente na revisão humana.
+
+### Acesso do Validation Agent às fontes — decisão aprovada
+
+- O validador pode usar `openrouter:web_fetch` somente para consultar URLs que já constem no dossiê produzido pelo Research Agent.
+- A orquestração deverá limitar a lista de URLs disponível ao validador às referências recebidas do Research Agent. Não disponibilizar `web_search` nem ferramentas de descoberta de novas fontes nessa etapa.
+- A consulta serve para confrontar cada afirmação com o conteúdo da página original, identificar contradições, suporte insuficiente, problemas de tradução e divergências entre a fonte e a síntese do dossiê.
+- O validador não deve seguir a consulta para pesquisar outras páginas ou substituir fontes inacessíveis por fontes encontradas por conta própria. Quando uma URL não puder ser consultada ou não sustentar claramente a afirmação, registrar a limitação no parecer.
+- A consulta é exclusivamente textual. O validador não recebe imagens/vídeos para avaliação multimodal e não julga a adequação visual dos recursos.
+- A validação continua sendo um parecer auxiliar: não aprova nem publica conteúdo e não substitui a decisão humana.
 
 ## Modelos e custos — decisão aprovada
 
@@ -39,7 +48,7 @@ A validação automatizada é um parecer auxiliar, não uma garantia de verdade.
 - **Validação textual:** Qwen4 35B A3B via OpenRouter, model ID `qwen/qwen4-35b-a3b`.
 - O Qwen será usado somente para validação textual das afirmações e evidências fornecidas pelo Research Agent. Sua capacidade multimodal não será usada nesta primeira versão.
 - Não haverá validação visual por IA nem envio de imagens/vídeos ao validador.
-- O validador não repetirá a pesquisa. Receberá apenas afirmações estruturadas, referências e trechos relevantes, reduzindo tokens e custo.
+- O validador não repetirá a pesquisa nem descobrirá novas fontes. Receberá afirmações estruturadas, referências e trechos relevantes; poderá consultar as páginas originais exclusivamente nas URLs do dossiê, usando `openrouter:web_fetch`, para verificar o suporte textual.
 - A estratégia inicial prevê uma chamada de validação por dossiê. Revalidação será direcionada às afirmações alteradas, contestadas ou sem suporte suficiente, sem repetir automaticamente o processo completo.
 - Model IDs devem permanecer configuráveis por variáveis de ambiente no servidor; os nomes acima são os padrões aprovados para a primeira implementação, sujeitos a verificação de disponibilidade, preço e compatibilidade na auditoria.
 - Registrar modelo/provedor, versão de prompt/schema, tokens de entrada/saída e custo reportado quando disponível.
