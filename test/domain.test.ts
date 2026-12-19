@@ -25,6 +25,9 @@ import type { ExerciseStepId } from "../src/features/exercises/domain/model.ts";
 import { snapshotToPresentation, occurrenceToHistoryPresentation, formatPrescription } from "../src/components/workout/workout-presentation.ts";
 import { getLocalCivilDate } from "../src/features/occurrences/domain/local-date.ts";
 import { groupOccurrencesBySelectedOn } from "../src/features/occurrences/domain/history.ts";
+import { createExerciseResearchDossier, validateExerciseResearchRequest, validateResearchAgentOutput, type ResearchAgentOutput } from "../src/features/enrichment/domain/model.ts";
+import { verifyOwnerAuthorization } from "../src/features/auth/server/owner-auth.ts";
+import { runExerciseResearch } from "../src/features/enrichment/server/openrouter-research.ts";
 
 const base: Exercise = { id: "base" as Exercise["id"], name: "Squat", relationship: { kind: "base" }, execution: { kind: "single" } };
 const variation: Exercise = { id: "variation" as Exercise["id"], name: "Goblet squat", relationship: { kind: "variation", baseExerciseId: base.id }, execution: { kind: "single" } };
@@ -460,4 +463,180 @@ test("occurrence selection, replacement, completion, markers and active uniquene
   if (auto.state === "completed") assert.equal(auto.completedOn, "2024-02-29");
   assert.equal(reconcileAutomaticCompletion(auto, civil("2024-03-04")), auto);
   assert.equal(addCivilDays(civil("2024-02-28"), 1), "2024-02-29");
+});
+
+
+test("exercise research request accepts only an exercise identifier and name", () => {
+  assert.deepEqual(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: "Agachamento" }), []);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "", exerciseName: "Agachamento" }).length);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: " " }).length);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: "Agachamento", uid: "spoofed" }).length);
+});
+
+test("research agent output enforces exact shape, HTTPS media and bounded arrays", () => {
+  const output: ResearchAgentOutput = {
+    summary: "Resumo técnico.",
+    claims: [{
+      topic: "execution",
+      statement: "Mantenha o tronco estável.",
+      evidenceSummary: "A fonte descreve a estabilização do tronco.",
+      confidence: "medium",
+      sourceUrls: ["https://example.org/exercise"],
+    }],
+    mediaCandidates: [{
+      kind: "video",
+      title: "Demonstração técnica",
+      url: "https://example.org/exercise",
+      sourceUrl: "https://example.org/exercise",
+    }],
+    limitations: [],
+  };
+  assert.deepEqual(validateResearchAgentOutput(output), []);
+  assert.ok(validateResearchAgentOutput({ ...output, extra: true }).length);
+  assert.ok(validateResearchAgentOutput({
+    ...output,
+    mediaCandidates: [{ ...output.mediaCandidates[0], url: "http://example.org/video" }],
+  }).length);
+});
+
+test("research dossier links claims only to URLs cited by OpenRouter and keeps uncited claims flagged", () => {
+  const output: ResearchAgentOutput = {
+    summary: "Resumo.",
+    claims: [
+      {
+        topic: "execution",
+        statement: "Afirmação com fonte.",
+        evidenceSummary: "Trecho relacionado.",
+        confidence: "high",
+        sourceUrls: ["https://example.org/exercise"],
+      },
+      {
+        topic: "safety",
+        statement: "Afirmação sem fonte retornada.",
+        evidenceSummary: "Não foi localizada evidência suficiente.",
+        confidence: "low",
+        sourceUrls: ["https://not-cited.example/exercise"],
+      },
+    ],
+    mediaCandidates: [{
+      kind: "video",
+      title: "Vídeo",
+      url: "https://example.org/exercise",
+      sourceUrl: "https://example.org/exercise",
+    }],
+    limitations: [],
+  };
+  const dossier = createExerciseResearchDossier({
+    request: { exerciseId: "exercise-1", exerciseName: "Agachamento" },
+    output,
+    citations: [{
+      url: "https://example.org/exercise",
+      title: "Fonte institucional",
+      excerpt: "Trecho citado.",
+    }],
+    generation: { model: "deepseek/deepseek-v4.1-flash-1214", promptVersion: "exercise-research-v1", inputTokens: 10, outputTokens: 20, webSearchRequests: 1 },
+    id: "dossier-1",
+    createdAt: "2026-12-19T12:00:00.000Z",
+  });
+
+  assert.equal(dossier.status, "pending-human-review");
+  assert.equal(dossier.sources.length, 1);
+  assert.equal(dossier.claims[0].evidenceStatus, "linked");
+  assert.deepEqual(dossier.claims[0].sourceIds, ["source-1"]);
+  assert.equal(dossier.claims[1].evidenceStatus, "insufficient");
+  assert.deepEqual(dossier.claims[1].sourceIds, []);
+  assert.equal(dossier.mediaCandidates.length, 1);
+  assert.equal(dossier.mediaCandidates[0].reviewStatus, "pending-human-review");
+  assert.ok(dossier.limitations.some((item) => item.includes("não puderam ser vinculadas")));
+});
+
+test("owner authorization verifies the token before comparing the configured UID", async () => {
+  const verify = async (token: string) => {
+    if (token === "valid-owner-token") return { uid: "owner-uid" };
+    if (token === "valid-other-token") return { uid: "other-uid" };
+    throw new Error("invalid token");
+  };
+
+  assert.deepEqual(
+    await verifyOwnerAuthorization(null, "owner-uid", verify),
+    { ok: false, status: 401, code: "unauthorized" },
+  );
+  assert.deepEqual(
+    await verifyOwnerAuthorization("Bearer invalid", "owner-uid", verify),
+    { ok: false, status: 401, code: "unauthorized" },
+  );
+  assert.deepEqual(
+    await verifyOwnerAuthorization("Bearer valid-other-token", "owner-uid", verify),
+    { ok: false, status: 403, code: "forbidden" },
+  );
+  assert.deepEqual(
+    await verifyOwnerAuthorization("Bearer valid-owner-token", "owner-uid", verify),
+    { ok: true, uid: "owner-uid" },
+  );
+  assert.deepEqual(
+    await verifyOwnerAuthorization("Bearer valid-owner-token", "", verify),
+    { ok: false, status: 503, code: "server_not_configured" },
+  );
+});
+
+test("OpenRouter research request caps search usage and converts returned URL citations into sources", async () => {
+  let sentBody: Record<string, unknown> | undefined;
+  const output: ResearchAgentOutput = {
+    summary: "Resumo pesquisado.",
+    claims: [{
+      topic: "musculature",
+      statement: "O exercício envolve determinados grupos musculares.",
+      evidenceSummary: "A fonte descreve os músculos envolvidos.",
+      confidence: "medium",
+      sourceUrls: ["https://example.org/exercise"],
+    }],
+    mediaCandidates: [],
+    limitations: [],
+  };
+  const fakeFetch: typeof fetch = async (_input, init) => {
+    sentBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
+    return new Response(JSON.stringify({
+      status: "completed",
+      output: [{
+        type: "message",
+        content: [{
+          type: "output_text",
+          text: JSON.stringify(output),
+          annotations: [{
+            type: "url_citation",
+            url: "https://example.org/exercise",
+            title: "Fonte pesquisada",
+            content: "Trecho da página.",
+          }],
+        }],
+      }],
+      usage: {
+        input_tokens: 100,
+        output_tokens: 200,
+        server_tool_use_details: { web_search_requests: 2 },
+      },
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  const dossier = await runExerciseResearch({
+    request: { exerciseId: "exercise-1", exerciseName: "Agachamento" },
+    apiKey: "test-key",
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    fetchImpl: fakeFetch,
+    now: () => new Date("2026-12-19T12:00:00.000Z"),
+    createId: () => "dossier-test",
+  });
+
+  assert.equal(dossier.id, "dossier-test");
+  assert.equal(dossier.generation.inputTokens, 100);
+  assert.equal(dossier.generation.outputTokens, 200);
+  assert.equal(dossier.generation.webSearchRequests, 2);
+  assert.equal(dossier.sources[0].url, "https://example.org/exercise");
+
+  const tools = sentBody?.tools as Array<{ type?: string; parameters?: Record<string, unknown> }>;
+  assert.equal(tools[0].type, "openrouter:web_search");
+  assert.equal(tools[0].parameters?.engine, "exa");
+  assert.equal(tools[0].parameters?.max_uses, 3);
+  assert.equal(tools[0].parameters?.max_total_results, 10);
+  assert.equal(sentBody?.max_tool_calls, 3);
 });
