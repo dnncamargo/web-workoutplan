@@ -188,7 +188,7 @@ test("only the configured owner can write allowlisted public workout documents",
   await assertSucceeds(setDoc(revision, { id: "revision-b" }));
   await assertFails(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/circuits/circuit-b"),
-    { id: "circuit-b", order: 0, ownerId },
+    { id: "circuit-b", order: 0, ownerId: ownerUid },
   ));
   await assertFails(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/placement-b"),
@@ -200,12 +200,12 @@ test("only the configured owner can write allowlisted public workout documents",
       exerciseName: "Agachamento",
       executionKind: "single",
       hasPrescription: false,
-      ownerId,
+      ownerId: ownerUid,
     },
   ));
   await assertFails(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/placement-b/steps/step-a"),
-    { id: "step-a", order: 0, name: "Flexão", ownerId },
+    { id: "step-a", order: 0, name: "Flexão", ownerId: ownerUid },
   ));
   await assertSucceeds(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/conjugated"),
