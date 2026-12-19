@@ -161,6 +161,7 @@ test("anonymous users can read public catalog and safe public workout documents"
   });
 
   const anonymousDb = environment.unauthenticatedContext().firestore();
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
   const otherAccountDb = environment.authenticatedContext(otherUid).firestore();
   await assertSucceeds(getDoc(doc(anonymousDb, "exerciseLibrary/squat")));
   await assertSucceeds(getDocs(collection(anonymousDb, "exerciseLibrary")));
@@ -183,6 +184,14 @@ test("anonymous users can read public catalog and safe public workout documents"
   )));
   await assertFails(getDoc(doc(
     anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-pending/circuits/circuit-pending",
+  )));
+  await assertSucceeds(getDoc(doc(
+    ownerDb,
+    "workoutPlans/plan-a/revisions/revision-pending",
+  )));
+  await assertSucceeds(getDoc(doc(
+    ownerDb,
     "workoutPlans/plan-a/revisions/revision-pending/circuits/circuit-pending",
   )));
   await assertSucceeds(getDocs(collection(anonymousDb, "workoutPlans")));
@@ -229,6 +238,14 @@ test("public revision subcollections become unreadable after the root is deleted
   await assertSucceeds(deleteDoc(doc(ownerDb, "workoutPlans/deleted-plan")));
   await assertFails(getDoc(orphanRevision));
   await assertFails(getDoc(orphanCircuit));
+  await assertSucceeds(getDoc(doc(
+    ownerDb,
+    "workoutPlans/deleted-plan/revisions/revision-left-behind",
+  )));
+  await assertSucceeds(getDoc(doc(
+    ownerDb,
+    "workoutPlans/deleted-plan/revisions/revision-left-behind/circuits/circuit-left-behind",
+  )));
 });
 
 test("only the configured owner can write allowlisted public workout documents", async () => {
