@@ -187,3 +187,20 @@ Para cada incremento, executar as validações pertinentes ao escopo, revisar `g
 - GIFs são opcionais. YouTube e Instagram serão referências externas com incorporação oficial quando permitida e fallback para abertura na plataforma; não copiar vídeos de terceiros.
 - Separar conteúdo, fontes/metadados e arquivos. Firestore e Vercel Blob são candidatos para essas responsabilidades, sujeitos à auditoria. Firebase Spark permanece como restrição; não presumir serviços pagos, Storage ou tarefas agendadas.
 - Essas decisões são de produto. Modelos de dados, provedores, custos, periodicidade de verificação, armazenamento e contratos técnicos continuam sujeitos à AUDIT / EVIDENCE / DECISION antes da implementação.
+
+
+## Índice de registros por incremento
+
+Os registros históricos e handoffs específicos estão organizados por número:
+
+| Incremento | Tema | Documento |
+|---|---|---|
+| 0 | Auditoria e estabilização do scaffold | [HANDOFF-INCREMENT-0.md](HANDOFF-INCREMENT-0.md) |
+| 1 | Firebase e autenticação inicial; fundação de segurança preparatória | [HANDOFF-INCREMENT-1.md](HANDOFF-INCREMENT-1.md) |
+| 2 | Domínio e contratos de dados | [HANDOFF-INCREMENT-2.md](HANDOFF-INCREMENT-2.md) e [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md) |
+| 3 | Persistência Firestore e segurança | [HANDOFF-INCREMENT-3.md](HANDOFF-INCREMENT-3.md) |
+| 4 | Biblioteca de exercícios e fichas | [HANDOFF-INCREMENT-4.md](HANDOFF-INCREMENT-4.md) |
+| 5 | Hoje, execução, histórico e calendário | [HANDOFF-INCREMENT-5.md](HANDOFF-INCREMENT-5.md) |
+| 6 | Inteligência e enriquecimento dos exercícios | [HANDOFF-INCREMENT-6.md](HANDOFF-INCREMENT-6.md) |
+
+Os documentos dos Incrementos 0, 1, 3 e 4 foram organizados como registros retrospectivos a partir das PRs integradas e dos documentos versionados. Quando o detalhe exato de um teste, cenário ou arquivo não estava documentado nas evidências disponíveis, o registro mantém essa limitação explícita em vez de presumir cobertura.
