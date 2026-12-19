@@ -29,10 +29,14 @@ service cloud.firestore {
         && data.status in ['pending', 'published'];
     }
 
-    function isPublishedPublicRevision(sheetId, revisionId) {
+    function isPublicWorkoutSheetAvailable(sheetId) {
       let rootPath = /databases/$(database)/documents/workoutPlans/$(sheetId);
+      return exists(rootPath);
+    }
+
+    function isPublishedPublicRevision(sheetId, revisionId) {
       let revisionPath = /databases/$(database)/documents/workoutPlans/$(sheetId)/revisions/$(revisionId);
-      return exists(rootPath)
+      return isPublicWorkoutSheetAvailable(sheetId)
         && exists(revisionPath)
         && get(revisionPath).data.status == 'published';
     }
@@ -167,7 +171,8 @@ service cloud.firestore {
         && isConfiguredOwner(request.auth.uid);
 
       match /revisions/{revisionId} {
-        allow read: if isPublishedPublicRevision(sheetId, revisionId);
+        allow read: if isPublicWorkoutSheetAvailable(sheetId)
+          && resource.data.status == 'published';
         allow create: if request.auth != null
           && isConfiguredOwner(request.auth.uid)
           && validPublicRevision(revisionId)
