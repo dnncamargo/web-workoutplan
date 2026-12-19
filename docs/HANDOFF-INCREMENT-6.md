@@ -198,3 +198,16 @@ Só depois da decisão do usuário, preparar um prompt de implementação ou exe
 - Definir migração/compatibilidade dos dois títulos, busca, ordenação e exibição.
 - Definir comportamento para divergência, ausência de evidência, mídia indisponível e falha dos agentes.
 - Não iniciar implementação, contratar serviços, alterar Firebase/Vercel ou migrar plano sem as decisões e autorizações aplicáveis.
+
+
+## Histórico documental dos incrementos anteriores
+
+Para contexto histórico e continuidade, consulte também:
+- [Incremento 0 — auditoria e estabilização do scaffold](HANDOFF-INCREMENT-0.md).
+- [Incremento 1 — Firebase e autenticação inicial](HANDOFF-INCREMENT-1.md).
+- [Incremento 2 — domínio e contratos](HANDOFF-INCREMENT-2.md) e [contratos técnicos](INCREMENT-2-CONTRACTS.md).
+- [Incremento 3 — persistência Firestore e segurança](HANDOFF-INCREMENT-3.md).
+- [Incremento 4 — biblioteca de exercícios e fichas](HANDOFF-INCREMENT-4.md).
+- [Incremento 5 — Hoje, histórico e calendário](HANDOFF-INCREMENT-5.md).
+
+Os registros de Incrementos 0, 1, 3 e 4 são reconstruções documentais retrospectivas apoiadas nas PRs e nos documentos disponíveis. Eles registram decisões, entregas e verificações comprovadas, sem afirmar que a documentação retrospectiva tenha sido escrita durante a implementação original.
