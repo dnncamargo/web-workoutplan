@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import { listExercises } from "@/features/exercises/data/firestore-repository";
-import type { Exercise, ExerciseId, OwnerId } from "@/features/exercises/domain/model";
+import { sortExercisesByName, type Exercise, type ExerciseId, type OwnerId } from "@/features/exercises/domain/model";
 import {
   getWorkoutSheet,
   saveWorkoutSheet,
@@ -515,7 +515,7 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
                       setAddSelections((current) => ({ ...current, [circuit.id]: selectedExerciseId }));
                     }}>
                       <option value="">Selecione um exercício</option>
-                      {exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
+                      {sortExercisesByName(exercises).map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
                     </select>
                   </label>
                   <button className={styles.secondaryButton} type="button" onClick={() => addPlacement(circuit)} disabled={!addSelections[circuit.id]}><Icon name="plus" size={16} /> Adicionar</button>
