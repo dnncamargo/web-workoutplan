@@ -4,6 +4,7 @@ import { FocusCarousel } from "./focus-carousel";
 import { WorkoutBoard } from "./workout-board";
 import { Icon } from "@/components/ui/icon";
 import { InlineNotice } from "@/components/ui/inline-notice";
+import type { RefObject } from "react";
 import type {
   CircuitPresentation,
   ExerciseMarkerChange,
@@ -25,6 +26,7 @@ export type ActiveWorkoutViewProps = {
   onChangeWorkout: () => void;
   feedback?: { tone: "error" | "success"; message: string } | null;
   busy?: boolean;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 };
 
 export function ActiveWorkoutView({
@@ -40,6 +42,7 @@ export function ActiveWorkoutView({
   onChangeWorkout,
   feedback,
   busy = false,
+  titleRef,
 }: ActiveWorkoutViewProps) {
   const activeCircuit = circuits.find((circuit) => circuit.id === activeCircuitId);
   const safeTotal = Math.max(progress.total, 0);
@@ -52,7 +55,7 @@ export function ActiveWorkoutView({
         <div className={styles.headerInner}>
           <div className={styles.workoutHeading}>
             <span className={styles.status}><span aria-hidden="true" />Em andamento</span>
-            <h1>{workoutName}</h1>
+            <h1 ref={titleRef} tabIndex={-1}>{workoutName}</h1>
           </div>
           <button className={styles.changeButton} type="button" onClick={onChangeWorkout} disabled={busy}>Trocar ficha</button>
           <p className={styles.progressText}>

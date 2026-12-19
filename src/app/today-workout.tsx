@@ -32,8 +32,10 @@ export function TodayWorkout() {
   const [replacementId, setReplacementId] = useState<string | null>(null);
   const [choosingSheet, setChoosingSheet] = useState(false);
   const operationLock = useRef(false);
+  const focusActiveTitleRef = useRef(false);
   const replacementDialogRef = useRef<HTMLDialogElement>(null);
   const replacementTriggerRef = useRef<HTMLElement | null>(null);
+  const activeTitleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const dialog = replacementDialogRef.current;
     if (!dialog) return;
@@ -47,6 +49,11 @@ export function TodayWorkout() {
   useEffect(() => {
     document.documentElement.dataset.workoutActive = active && !choosingSheet ? "true" : "false";
     return () => { document.documentElement.dataset.workoutActive = "false"; };
+  }, [active, choosingSheet]);
+  useEffect(() => {
+    if (!focusActiveTitleRef.current || !active || choosingSheet) return;
+    activeTitleRef.current?.focus();
+    focusActiveTitleRef.current = false;
   }, [active, choosingSheet]);
   const reload = useCallback(async (force = false) => {
     if (operationLock.current && !force) return;
@@ -89,6 +96,7 @@ export function TodayWorkout() {
         snapshot: createWorkoutSnapshot(sheet, exercises), ...(confirmReplacement ? { confirmReplacement: true } : {}),
       });
       if (result.kind === "confirmation-required") { setReplacementId(sheetId); return; }
+      if (confirmReplacement) focusActiveTitleRef.current = true;
       setActive(result.active); setCircuitId(result.active.snapshot.circuits[0]?.circuitId ?? ""); setReplacementId(null);
       setChoosingSheet(false);
       if (result.kind === "reused") setNotice("Treino em andamento reaberto.");
@@ -127,7 +135,7 @@ export function TodayWorkout() {
   if (!user) return <div className={styles.page}><PageHeading title="Hoje" description="Entre com sua conta para acessar suas fichas pessoais e iniciar um treino." /><Link href="/login?next=%2F">Entrar com Google</Link></div>;
   if (!ownerUid || !isOwner) return <div className={styles.page}><PageHeading title="Hoje" description="A área de treinos é privada ao proprietário autenticado." /><p>As fichas públicas podem ser consultadas em <Link href="/workouts">Fichas</Link>.</p></div>;
   if (active && !choosingSheet) return <div className={styles.activePage}>
-    <ActiveWorkoutView workoutName={active.snapshot.workoutName} circuits={circuits} activeCircuitId={circuitId || circuits[0]?.id || ""} progress={{ completed, total }} viewMode={mode} onCircuitChange={setCircuitId} onViewModeChange={setMode} onMarkerChange={(id, marker) => void mark(id, marker)} onFinish={() => void finish()} onChangeWorkout={() => setChoosingSheet(true)} feedback={error ? { tone: "error", message: error } : notice ? { tone: "success", message: notice } : null} busy={busy} />
+    <ActiveWorkoutView workoutName={active.snapshot.workoutName} circuits={circuits} activeCircuitId={circuitId || circuits[0]?.id || ""} progress={{ completed, total }} viewMode={mode} onCircuitChange={setCircuitId} onViewModeChange={setMode} onMarkerChange={(id, marker) => void mark(id, marker)} onFinish={() => void finish()} onChangeWorkout={() => setChoosingSheet(true)} feedback={error ? { tone: "error", message: error } : notice ? { tone: "success", message: notice } : null} busy={busy} titleRef={activeTitleRef} />
   </div>;
   return <div className={styles.page}>
     <PageHeading title="Hoje" description="Escolha uma ficha pessoal para começar seu treino." />
