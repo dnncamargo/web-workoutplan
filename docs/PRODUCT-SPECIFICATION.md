@@ -53,3 +53,49 @@ Não há fluxo separado de rascunho/publicação no modelo inicial. Fichas dispo
 ## 9. Limites aprovados
 
 Não fazem parte do escopo aprovado: cronômetro integrado obrigatório; botão “Change Side”; registro individual de séries e alterações de carga; avaliação/escala de qualidade de repetições; tipos específicos de falha; etapas detalhadas de drop set; marcações ou conclusão independentes das etapas de um conjugado; automação da execução conjugada; bi-sets/tri-sets automatizados; rodadas, circuitos automatizados ou descanso com controle de execução; métricas baseadas em dados que o usuário não registra; agendamento futuro; infraestrutura paga para tarefas agendadas. Recomendações anteriores não listadas como decisão aprovada não devem ser convertidas em requisito.
+
+
+## 10. Enriquecimento inteligente e governança de conteúdo (Incremento 6 — decisões aprovadas)
+
+Esta seção registra decisões de produto para orientar o Incremento 6. Não significa que os recursos estejam implementados nem fecha escolhas técnicas.
+
+### 10.1 Títulos e idioma
+
+- Um exercício poderá manter dois títulos: nome original e nome em português brasileiro.
+- O nome original será preservado para identificação e rastreabilidade; o nome em português será o título principal na interface, com o original como subtítulo.
+- A denominação em português deve ser tecnicamente adequada, não uma tradução literal automática de nomes próprios.
+- A ordenação alfabética da biblioteca deverá considerar o nome em português quando disponível.
+- Todo conteúdo produzido ou enriquecido por IA será apresentado em português brasileiro, mesmo quando a pesquisa ocorrer em outro idioma. Isso inclui descrições, dicas, anatomia, biomecânica, legendas e explicações de mídia. Termos científicos originais podem acompanhar a tradução quando necessários à precisão.
+
+### 10.2 Pesquisa, validação e aprovação humana
+
+O fluxo de enriquecimento terá dois agentes com responsabilidades separadas:
+
+- **Research Agent:** pesquisa fontes confiáveis, reúne evidências, localiza recursos e produz conteúdo estruturado em português. Não aprova nem publica o próprio trabalho.
+- **Validation Agent:** revisa afirmações, fontes, coerência anatômica/biomecânica, traduções e adequação dos recursos. Pode aprovar parcialmente, reprovar ou solicitar novas evidências. Não publica.
+
+A validação por outro agente não é garantia de verdade. Devem ser consideradas a independência das fontes e dos critérios. Ausência de evidência ou divergência não resolvida mantém o conteúdo pendente.
+
+O usuário é o responsável pela aprovação editorial e pode discordar dos agentes, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores. Pareceres de professores podem ser registrados pelo usuário; não é necessário criar contas específicas para eles na primeira versão. Nenhum agente pode publicar ou aprovar automaticamente conteúdo pendente.
+
+### 10.3 Sinalização e correção
+
+A interface oferecerá “Sinalizar como incorreta” junto ao conteúdo do exercício. A sinalização não exigirá justificativa. Categorias sugeridas: informação incorreta; erro anatômico/biomecânico; fonte inadequada; erro de tradução; mídia inadequada; outro. Campo de observação opcional.
+
+A sinalização será vinculada à afirmação ou recurso específico, sem invalidar todo o enriquecimento desnecessariamente. O fluxo registra a versão contestada, encaminha para pesquisa/correção, exige nova validação e devolve a decisão ao usuário. O usuário também poderá corrigir diretamente ou registrar parecer especializado. Versões, justificativas, responsáveis, datas e fontes devem permanecer rastreáveis.
+
+### 10.4 Fontes e recursos de mídia
+
+Priorizar fontes confiáveis e didáticas, como instituições acadêmicas, atlas anatômicos, livros e publicações especializadas. Registrar autoria/instituição, endereço original, licença/condições de uso, datas de incorporação e verificação, e relação com as afirmações sustentadas.
+
+Preservar cópias de textos e arquivos somente quando os direitos permitirem. A indisponibilidade de uma fonte deve levar à sinalização e busca de alternativa, sem substituição silenciosa de conteúdo aprovado.
+
+- Imagens e GIFs próprios ou licenciados poderão ser armazenados em serviço de objetos, tendo Vercel Blob como candidato sujeito à auditoria. GIF é opcional e só será incorporado quando confiável, didático e licenciado.
+- Vídeos do YouTube e Instagram serão tratados como referências externas, incorporadas por mecanismos oficiais quando permitido, com opção de abrir na plataforma. Não copiar ou hospedar vídeos de terceiros para contornar restrições.
+- A arquitetura deve separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos de mídia.
+
+### 10.5 Limites e decisões técnicas pendentes
+
+A escolha final de armazenamento, provedores, custos, formatos, limites, periodicidade de verificação, contratos, segurança e estratégia de atualização depende de auditoria técnica e decisão específica. O plano Firebase permanece Spark. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviços pagos adicionais.
+
+A auditoria deverá incluir a implementação de Vercel Blob no repositório de referência dnncamargo/web-slideshow e testes de CRUD completo, MIME real, integridade, autorização, isolamento entre usuários, falhas e consistência entre metadados e arquivos. Nenhuma implementação deve começar antes de AUDIT / EVIDENCE / DECISION.
