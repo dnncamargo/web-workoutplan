@@ -70,7 +70,9 @@ Concluído e integrado pela [PR #9](https://github.com/dnncamargo/web-workoutpla
 
 A PR teve CI aprovado, incluindo testes de domínio, testes do Firestore Emulator, lint, typecheck e build. O Incremento 4 está integrado; uma rodada ampla de refinamento da experiência mobile permanece adiada para uma etapa posterior.
 
-## Incremento 5 — Hoje, execução, histórico e calendário
+## Incremento 5 — Hoje, execução, histórico e calendário (concluído)
+
+Concluído na branch `feat/increment-5-today-workout-history`. A validação automatizada de domínio, lint, typecheck e build foi aprovada. A homologação manual no navegador/Emulator permanece pendente e está documentada em `HANDOFF-INCREMENT-5.md`.
 
 Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizando os contratos e repositórios existentes.
 

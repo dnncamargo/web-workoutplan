@@ -1,13 +1,14 @@
 .activeWorkout { position: fixed; inset: 0; z-index: var(--layer-modal); display: flex; flex-direction: column; overflow-y: auto; padding-top: env(safe-area-inset-top); background: var(--color-background); }
 .header { position: sticky; top: 0; z-index: var(--layer-sticky); flex: 0 0 auto; border-bottom: 1px solid var(--color-border-subtle); background: var(--color-surface); }
-.headerInner { display: grid; width: min(100%, 1200px); gap: var(--space-2); margin: 0 auto; padding: 12px 16px; }
+.headerInner { display: grid; grid-template-columns: minmax(0, 1fr) auto; width: min(100%, 1200px); gap: var(--space-2); margin: 0 auto; padding: 12px 16px; }
+.changeButton { min-height: 44px; align-self: center; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-secondary); font-weight: 600; cursor: pointer; }
 .workoutHeading { display: grid; gap: var(--space-1); }
 .workoutHeading h1 { margin: 0; overflow-wrap: anywhere; font-size: var(--font-section-title); font-weight: 600; line-height: 24px; }
 .status { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-success); font-size: var(--font-caption); font-weight: 500; }
 .status span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); }
-.progressText { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); font-variant-numeric: tabular-nums; }
+.progressText { grid-column: 1 / -1; margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); font-variant-numeric: tabular-nums; }
 .progressText strong { color: var(--color-text-primary); font-weight: 600; }
-.progressTrack { height: 6px; overflow: hidden; border-radius: var(--radius-badge); background: var(--color-surface-muted); }
+.progressTrack { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: var(--radius-badge); background: var(--color-surface-muted); }
 .progressTrack span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); transition: width 160ms ease; }
 .content { display: grid; width: min(100%, 1200px); flex: 1 0 auto; align-content: start; gap: var(--space-4); margin: 0 auto; padding: 20px 16px 24px; }
 .circuits { min-width: 0; }

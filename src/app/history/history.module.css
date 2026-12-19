@@ -6,4 +6,16 @@
 .monthField { display: grid; min-width: 170px; gap: 6px; color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 500; }
 .monthField input { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-primary); }
 .records { display: grid; }
+.calendar { display: grid; gap: var(--space-3); width: min(100%, 560px); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.calendarToolbar { display: flex; align-items: center; justify-content: space-between; }
+.calendarToolbar h2 { margin: 0; font-size: var(--font-section-title); text-transform: capitalize; }
+.calendarToolbar button { width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); font-size: 24px; cursor: pointer; }
+.calendarGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.weekday { padding: 8px 0; color: var(--color-text-secondary); font-size: var(--font-caption); }
+.dayButton { display: grid; min-height: 44px; place-content: center; gap: 1px; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.dayButton small { min-height: 4px; color: var(--color-primary); font-size: 9px; line-height: 10px; }
+.hasActivity { background: var(--color-primary-soft); font-weight: 650; }
+.selectedDay { border-color: var(--color-primary); }
+.records > section { display: grid; gap: var(--space-3); }
+.records > section > h3 { margin: var(--space-3) 0 0; }
 @media (max-width: 620px) { .toolbar { align-items: stretch; flex-direction: column; } .monthField { width: 100%; } }

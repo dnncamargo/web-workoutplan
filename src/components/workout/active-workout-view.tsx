@@ -3,6 +3,7 @@
 import { FocusCarousel } from "./focus-carousel";
 import { WorkoutBoard } from "./workout-board";
 import { Icon } from "@/components/ui/icon";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import type {
   CircuitPresentation,
   ExerciseMarkerChange,
@@ -21,6 +22,9 @@ export type ActiveWorkoutViewProps = {
   onViewModeChange: (mode: WorkoutViewMode) => void;
   onMarkerChange: (placementId: string, marker: ExerciseMarkerChange) => void;
   onFinish: () => void;
+  onChangeWorkout: () => void;
+  feedback?: { tone: "error" | "success"; message: string } | null;
+  busy?: boolean;
 };
 
 export function ActiveWorkoutView({
@@ -33,6 +37,9 @@ export function ActiveWorkoutView({
   onViewModeChange,
   onMarkerChange,
   onFinish,
+  onChangeWorkout,
+  feedback,
+  busy = false,
 }: ActiveWorkoutViewProps) {
   const activeCircuit = circuits.find((circuit) => circuit.id === activeCircuitId);
   const safeTotal = Math.max(progress.total, 0);
@@ -47,6 +54,7 @@ export function ActiveWorkoutView({
             <span className={styles.status}><span aria-hidden="true" />Em andamento</span>
             <h1>{workoutName}</h1>
           </div>
+          <button className={styles.changeButton} type="button" onClick={onChangeWorkout}>Trocar ficha</button>
           <p className={styles.progressText}>
             <strong>{completed} de {safeTotal}</strong> exercícios realizados
           </p>
@@ -65,6 +73,8 @@ export function ActiveWorkoutView({
       </header>
 
       <div className={styles.content}>
+        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
+        {busy && <p role="status">Salvando…</p>}
         <section className={styles.circuits} aria-label="Circuitos do treino">
           <div className={styles.circuitTabs} role="group" aria-label="Selecionar circuito">
             {circuits.map((circuit, index) => {
