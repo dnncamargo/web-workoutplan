@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -82,6 +82,16 @@ export function ExerciseLibrary() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [exercisePendingDeletion, setExercisePendingDeletion] = useState<Exercise | null>(null);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (!dialog) return;
+
+    if (exercisePendingDeletion && !dialog.open) dialog.showModal();
+    else if (!exercisePendingDeletion && dialog.open) dialog.close();
+  }, [exercisePendingDeletion]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -231,8 +241,6 @@ export function ExerciseLibrary() {
 
   async function handleDelete(exercise: Exercise) {
     if (!ownerMatches || !user) return;
-    const confirmed = window.confirm("Excluir o exercício “" + exercise.name + "”? Esta ação não pode ser desfeita.");
-    if (!confirmed) return;
     setError(null);
     setFeedback(null);
     try {
@@ -265,7 +273,7 @@ export function ExerciseLibrary() {
           {personal ? (
             <>
               <button className={styles.secondaryButton} type="button" onClick={() => startEdit(exercise)}>Editar</button>
-              <button className={styles.textButtonDanger} type="button" onClick={() => void handleDelete(exercise)}>Excluir</button>
+              <button className={styles.textButtonDanger} type="button" onClick={() => setExercisePendingDeletion(exercise)}>Excluir</button>
             </>
           ) : <span className={styles.readOnlyTag}>Catálogo</span>}
         </div>
@@ -420,6 +428,48 @@ export function ExerciseLibrary() {
           </>
         )}
       </section>
+
+      <dialog
+        ref={deleteDialogRef}
+        className={styles.confirmDialog}
+        aria-labelledby="delete-exercise-title"
+        aria-describedby="delete-exercise-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          setExercisePendingDeletion(null);
+        }}
+      >
+        {exercisePendingDeletion && (
+          <div className={styles.confirmDialogContent}>
+            <span className={styles.confirmEyebrow}>CONFIRMAÇÃO</span>
+            <h2 id="delete-exercise-title">Excluir exercício?</h2>
+            <p id="delete-exercise-description">
+              Excluir o exercício <strong>“{exercisePendingDeletion.name}”</strong>? Esta ação não pode ser desfeita.
+            </p>
+            <div className={styles.confirmActions}>
+              <button
+                className={styles.secondaryButton}
+                type="button"
+                autoFocus
+                onClick={() => setExercisePendingDeletion(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                className={styles.confirmDeleteButton}
+                type="button"
+                onClick={() => {
+                  const exerciseToDelete = exercisePendingDeletion;
+                  setExercisePendingDeletion(null);
+                  void handleDelete(exerciseToDelete);
+                }}
+              >
+                Excluir
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
