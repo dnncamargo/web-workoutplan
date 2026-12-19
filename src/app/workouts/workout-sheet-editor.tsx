@@ -509,7 +509,10 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
                 <div className={styles.addExercise}>
                   <label className={styles.field}>
                     <span>Adicionar exercício</span>
-                    <select value={addSelections[circuit.id] ?? ""} onChange={(event) => setAddSelections((current) => ({ ...current, [circuit.id]: event.currentTarget.value }))}>
+                    <select value={addSelections[circuit.id] ?? ""} onChange={(event) => {
+                      const selectedExerciseId = event.currentTarget.value;
+                      setAddSelections((current) => ({ ...current, [circuit.id]: selectedExerciseId }));
+                    }}>
                       <option value="">Selecione um exercício</option>
                       {exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
                     </select>
