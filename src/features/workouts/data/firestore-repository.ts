@@ -498,29 +498,44 @@ export async function getPublicWorkoutSheet(
   sheetId: string,
 ): Promise<PublicWorkoutSheetView | null> {
   assertFirestoreDocumentId(sheetId, "sheetId");
-  const rootSnapshot = await getDoc(doc(db, publicPlanPath(sheetId)));
-  if (!rootSnapshot.exists()) return null;
-  const root = rootSnapshot.data();
-  if (
-    root.id !== sheetId ||
-    typeof root.name !== "string" ||
-    typeof root.revisionId !== "string" ||
-    !root.revisionId
-  ) {
-    throw new Error("Stored public workout sheet root is malformed.");
+  const rootReference = doc(db, publicPlanPath(sheetId));
+
+  // A concurrent save may replace and clean the revision while it is being read.
+  // Retry only when the root now points to a different revision.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const rootSnapshot = await getDoc(rootReference);
+    if (!rootSnapshot.exists()) return null;
+    const root = rootSnapshot.data();
+    if (
+      root.id !== sheetId ||
+      typeof root.name !== "string" ||
+      typeof root.revisionId !== "string" ||
+      !root.revisionId
+    ) {
+      throw new Error("Stored public workout sheet root is malformed.");
+    }
+
+    try {
+      const circuits = await readPublicRevision(db, sheetId, root.revisionId);
+      const projection: PublicWorkoutSheetView = {
+        id: sheetId as PublicWorkoutSheetView["id"],
+        name: root.name,
+        circuits,
+      };
+      const errors = validatePublicWorkoutSheetView(projection);
+      if (errors.length > 0) {
+        throw new Error("Invalid public workout sheet: " + errors.join("; "));
+      }
+      return projection;
+    } catch (error) {
+      const latestRoot = await getDoc(rootReference);
+      if (!latestRoot.exists()) return null;
+      if (latestRoot.data().revisionId !== root.revisionId) continue;
+      throw error;
+    }
   }
 
-  const circuits = await readPublicRevision(db, sheetId, root.revisionId);
-  const projection: PublicWorkoutSheetView = {
-    id: sheetId as PublicWorkoutSheetView["id"],
-    name: root.name,
-    circuits,
-  };
-  const errors = validatePublicWorkoutSheetView(projection);
-  if (errors.length > 0) {
-    throw new Error("Invalid public workout sheet: " + errors.join("; "));
-  }
-  return projection;
+  throw new Error("The public workout sheet changed repeatedly while it was being read.");
 }
 
 export async function listPublicWorkoutSheets(
