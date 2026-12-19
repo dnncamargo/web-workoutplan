@@ -148,3 +148,53 @@ A próxima sessão deve começar confirmando o merge e a sincronização local d
 5. proposta de primeira fatia de implementação e critérios de aceite.
 
 Só depois da decisão do usuário, preparar um prompt de implementação ou executar a modalidade explicitamente escolhida. Não iniciar alterações de código apenas com base na lista de possibilidades deste handoff.
+
+
+## Decisões de produto aprovadas nesta sessão
+
+### Idioma e títulos
+- Cada exercício poderá ter dois títulos: nome original e nome em português brasileiro.
+- Preservar o nome original para identificação, busca e rastreabilidade; não o substituir pela tradução.
+- Exibir o nome em português como título principal e o original como subtítulo.
+- Usar a denominação técnica efetivamente utilizada em português, evitando traduções literais inadequadas de nomes próprios.
+- Quando disponível, ordenar alfabeticamente pelo nome em português.
+- Todo conteúdo produzido ou enriquecido pelos agentes deve ser apresentado em português brasileiro, mesmo quando a pesquisa e as fontes estiverem em outros idiomas. Inclui descrições, dicas, anatomia, biomecânica, legendas, explicações e resumos de mídia. Termos científicos/internacionais podem ser preservados entre parênteses quando úteis.
+
+### Dois agentes especializados
+- Research Agent: pesquisa fontes confiáveis, reúne evidências, localiza recursos visuais/audiovisuais, registra origem e condições de uso e produz dossiê estruturado em português. Não publica nem aprova o próprio conteúdo.
+- Validation Agent: revisa criticamente afirmações, fontes, coerência anatômica/biomecânica, traduções e adequação dos recursos. Pode aprovar parcialmente, reprovar ou solicitar novas evidências. Não publica.
+- Os agentes devem ter critérios e evidências suficientemente independentes; uma segunda resposta de IA não constitui, por si só, validação independente.
+- O usuário é o responsável pela aprovação editorial. Pode discordar, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores.
+- Professores podem contribuir com pareceres especializados, registrados pelo usuário; não é necessário implementar contas próprias para eles na primeira versão.
+- Nenhum agente pode publicar ou promover conteúdo pendente/contestado para aprovado. A publicação exige aprovação humana explícita.
+
+### Sinalização e correção
+- Disponibilizar a ação “Sinalizar como incorreta” junto às informações do exercício.
+- A sinalização deve ser rápida e não exigir justificativa.
+- Oferecer categorias: informação incorreta; erro anatômico/biomecânico; fonte inadequada; erro de tradução; mídia inadequada; outro.
+- Campo de observação opcional.
+- Identificar a afirmação ou mídia específica contestada, evitando invalidar todo o enriquecimento sem necessidade.
+- Registrar a versão contestada, marcar o item como contestado, encaminhar ao pesquisador, submeter a proposta corrigida ao validador e devolver ao usuário para decisão.
+- Permitir também edição direta, solicitação de nova pesquisa e registro de parecer de professor.
+- Preservar versões anteriores, justificativas, responsáveis, datas e referências. Correções não apagam a trilha histórica.
+
+### Fontes e mídia
+- Priorizar fontes confiáveis, reconhecidas e visualmente didáticas, como instituições acadêmicas, atlas anatômicos, livros e publicações especializadas.
+- Preservar no aplicativo textos e arquivos somente quando os direitos/licenças permitirem. Registrar autoria, instituição, URL, licença/condições, data de incorporação e última verificação.
+- Conteúdo aprovado deve permanecer disponível mesmo que a fonte externa desapareça, desde que sua incorporação/preservação seja legal.
+- Verificar periodicamente disponibilidade e atualidade; periodicidades mensal/semestral foram sugestões, ainda não decisões aprovadas.
+- Vercel Blob é candidato preferencial para imagens/GIFs próprios ou licenciados. Antes de integrar, auditar a implementação no dnncamargo/web-slideshow e testar CRUD completo, MIME real, integridade, formatos, limites, autenticação, autorização, isolamento, falhas e consistência Firestore/Blob.
+- GIF é opcional; só usar animação confiável, didática e licenciada. Considerar WebP animado. Não animar ilustrações anatomicamente sem validação.
+- YouTube e Instagram são referências externas, incorporadas por mecanismos oficiais quando permitido; oferecer abertura externa como fallback. Não copiar ou hospedar vídeos de terceiros para contornar restrições. YouTube é prioridade para demonstrações; Instagram é complementar.
+- Separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos. Firestore é candidato para registros/metadados/versões; Blob para binários, sujeito à auditoria.
+- Firebase Spark permanece como restrição. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviço pago adicional.
+
+### Auditoria obrigatória antes da implementação
+- Inspecionar modelos, contratos, validações, repositórios e Security Rules do WorkoutPlan.
+- Auditar no repositório dnncamargo/web-slideshow a implementação real de Vercel Blob, incluindo rotas, autenticação, autorização, upload, CRUD, MIME, integridade, limites e testes.
+- Auditar a integração real de IA/OpenRouter e a capacidade de pesquisa/recuperação de fontes; não assumir que está ativa.
+- Avaliar fontes, licenças, custos, limites e mecanismos oficiais de incorporação.
+- Definir contratos para dossiê, parecer, afirmações/fontes, estados, sinalizações, correções e versões.
+- Definir migração/compatibilidade dos dois títulos, busca, ordenação e exibição.
+- Definir comportamento para divergência, ausência de evidência, mídia indisponível e falha dos agentes.
+- Não iniciar implementação, contratar serviços, alterar Firebase/Vercel ou migrar plano sem as decisões e autorizações aplicáveis.
