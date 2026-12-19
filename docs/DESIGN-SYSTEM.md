@@ -508,6 +508,19 @@ Duração de transições comuns: 140 a 180 ms. Usar curvas suaves e evitar movi
 
 Respeitar `prefers-reduced-motion`: reduzir ou remover transições não essenciais. Ações importantes não podem depender de animação para comunicar resultado.
 
+### 15.1 Avisos e confirmações
+
+Todos os avisos apresentados pela aplicação devem manter o mesmo padrão visual e semântico, independentemente da tela ou do fluxo.
+
+- Mensagens inline usam o componente compartilhado `InlineNotice`.
+- Variantes permitidas: `error`, `success`, `warning` e `info`.
+- Erros usam semântica assertiva (`role="alert"`); sucesso, atenção e informação usam anúncio de estado (`role="status"`).
+- O conteúdo deve explicar o que ocorreu e, quando possível, indicar a próxima ação. Não depender apenas da cor para comunicar o estado.
+- Manter fundo semântico claro, contorno de 1 px, raio de controle e tipografia secundária; usar os tokens de cor definidos neste documento.
+- Mensagens de carregamento e estados vazios continuam usando seus componentes próprios, não devem ser convertidos artificialmente em avisos.
+
+Confirmações de ações destrutivas usam diálogo modal integrado à identidade visual do aplicativo, nunca as caixas nativas do navegador (`window.alert`, `window.confirm` ou `window.prompt`). O diálogo deve apresentar título, objeto afetado, consequência da ação e ações explícitas de cancelar e confirmar. O cancelamento e a tecla Escape não podem executar a operação. A ação destrutiva usa a hierarquia visual destrutiva definida na seção 8.
+
 ## 16. Acessibilidade e interação
 
 - Contraste textual mínimo conforme WCAG AA como referência de implementação.
