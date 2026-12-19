@@ -459,6 +459,7 @@ export function ExerciseLibrary() {
                 className={styles.confirmDeleteButton}
                 type="button"
                 onClick={() => {
+                  if (!exercisePendingDeletion) return;
                   const exerciseToDelete = exercisePendingDeletion;
                   setExercisePendingDeletion(null);
                   void handleDelete(exerciseToDelete);
