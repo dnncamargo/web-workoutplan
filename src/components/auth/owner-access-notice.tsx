@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import styles from "./owner-access-notice.module.css";
 
 type OwnerAccessNoticeProps = {
@@ -39,8 +40,8 @@ export function OwnerAccessNotice({ uid, onSignOut, error }: Readonly<OwnerAcces
           {copied ? "Copiado" : "Copiar UID"}
         </button>
       </div>
-      {copyError && <p className={styles.copyError} role="status">Não foi possível copiar. Selecione e copie o UID manualmente.</p>}
-      {error && <p className={styles.authError} role="alert">{error}</p>}
+      {copyError && <InlineNotice tone="warning" className={styles.copyErrorSpacing}>Não foi possível copiar. Selecione e copie o UID manualmente.</InlineNotice>}
+      {error && <InlineNotice tone="error" className={styles.authErrorSpacing}>{error}</InlineNotice>}
       {onSignOut && (
         <button className={styles.signOutButton} type="button" onClick={onSignOut}>
           Sair da conta

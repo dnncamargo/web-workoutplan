@@ -17,7 +17,7 @@
 .signedIn { margin: 0; color: var(--color-text-secondary); }
 .signedIn strong { color: var(--color-text-primary); }
 .textButton { min-height: 44px; justify-self: center; padding: 5px 12px; border: 0; background: transparent; color: var(--color-text-secondary); text-decoration: underline; cursor: pointer; }
-.error { margin: 14px 0 0; padding: 11px 12px; border: 1px solid #f5d1cd; border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-danger); font-size: var(--font-secondary); }
+.errorSpacing { margin-top: 14px; }
 .publicLinks { margin: 23px 0 0; padding-top: 17px; border-top: 1px solid var(--color-border-subtle); color: var(--color-text-secondary); font-size: var(--font-caption); line-height: 18px; }
 .publicLinks a { color: var(--color-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .footer { margin: 20px 0 0; color: var(--color-text-secondary); font-size: var(--font-caption); text-align: center; }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { OwnerAccessNotice } from "@/components/auth/owner-access-notice";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import styles from "./login.module.css";
 
@@ -44,7 +45,7 @@ export function LoginForm() {
             {ownerUid && user.uid === ownerUid ? (
               <Link className={styles.primaryButton} href="/">Ir para Hoje</Link>
             ) : ownerUid ? (
-              <p className={styles.error} role="alert">Esta conta não tem acesso ao espaço privado deste aplicativo.</p>
+              <InlineNotice tone="error">Esta conta não tem acesso ao espaço privado deste aplicativo.</InlineNotice>
             ) : (
               <OwnerAccessNotice uid={user.uid} />
             )}
@@ -57,7 +58,7 @@ export function LoginForm() {
           </button>
         )}
 
-        {error && <p className={styles.error} role="alert">{error}</p>}
+        {error && <InlineNotice tone="error" className={styles.errorSpacing}>{error}</InlineNotice>}
         <p className={styles.publicLinks}>
           Você também pode visitar <Link href="/exercises">Exercícios</Link> e <Link href="/workouts">Fichas</Link> sem entrar.
         </p>
