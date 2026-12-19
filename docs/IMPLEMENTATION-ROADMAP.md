@@ -55,6 +55,15 @@ Critério de conclusão:
 
 Implementar a interface de cadastro/edição e organização dos exercícios pessoais, fichas e circuitos, usando os repositórios do Incremento 3 e os contratos do Incremento 2. Não duplicar validação de domínio nem introduzir estados ou campos não aprovados.
 
+**Implementação remota na branch `feat/increment-4-library-sheets`; validação local pendente.**
+
+- Biblioteca com busca, consulta do catálogo público, CRUD dos exercícios pessoais, relações base/variação e definição de etapas conjugadas.
+- A estrutura de execução de exercícios referenciados por fichas fica protegida contra alterações que invalidariam prescrições existentes.
+- Lista pública de fichas com identificação das fichas próprias e ações privadas de edição/exclusão.
+- Editor de fichas com circuitos e exercícios ordenáveis, prescrições simples e por etapa, carga fixa, drop-set, repetições, duração e execução até a falha.
+- A persistência utiliza exclusivamente os repositórios existentes e a projeção pública allowlisted.
+- Lint, typecheck, testes do Emulator e build ainda precisam ser executados na worktree local antes da abertura de PR.
+
 ## Incremento 5 — Hoje, execução e histórico
 
 Implementar a experiência mobile-first do treino ativo: selecionar ficha, pedir confirmação ao substituir, exibir circuitos, marcar exercícios, concluir manualmente, reconciliar conclusão automática ao retomar e consultar histórico de snapshots. Preservar os contratos de ocorrência e os limites de registro já aprovados.

@@ -1,0 +1,56 @@
+.page { display: grid; gap: var(--space-6); }
+.form { display: grid; width: min(100%, 860px); gap: var(--space-4); }
+.panel { display: grid; gap: var(--space-4); padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.sectionHeading, .circuitHeading, .placementHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.sectionHeading h2 { margin: 0; font-size: var(--font-section-title); font-weight: 600; line-height: 24px; }
+.sectionHeading p { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
+.step { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; font-size: var(--font-caption); font-weight: 600; }
+.field { display: grid; min-width: 0; gap: 6px; color: var(--color-text-primary); font-size: var(--font-secondary); font-weight: 500; }
+.field span { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.field small { color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 400; }
+.field input, .field select { width: 100%; min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
+.secondaryButton, .cancelButton, .saveButton, .removeButton, .iconButton { display: inline-flex; min-height: 40px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border-radius: var(--radius-control); font-weight: 600; cursor: pointer; }
+.secondaryButton { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); }
+.secondaryButton:hover, .cancelButton:hover { background: var(--color-surface-muted); }
+.secondaryButton:disabled, .iconButton:disabled, .saveButton:disabled { opacity: .45; cursor: not-allowed; }
+.stateMessage { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
+.feedbackError { margin: 0; padding: 12px; border: 1px solid #f4c7c3; border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-danger); }
+.circuit { display: grid; min-width: 0; gap: var(--space-3); margin: 0; padding: 14px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); }
+.circuit legend { padding: 0 6px; color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 600; }
+.circuitHeading { align-items: flex-end; }
+.circuitHeading > .field { flex: 1; }
+.iconActions { display: flex; flex: 0 0 auto; align-items: center; gap: 4px; }
+.iconButton { width: 36px; min-height: 36px; padding: 0; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-secondary); }
+.removeButton { min-height: 36px; border: 1px solid transparent; background: transparent; color: var(--color-danger); font-size: var(--font-caption); }
+.removeButton:hover { background: var(--color-danger-soft); }
+.emptyCircuit { margin: 0; padding: 16px; border: 1px dashed var(--color-border); border-radius: var(--radius-control); color: var(--color-text-secondary); text-align: center; }
+.placements { display: grid; gap: var(--space-3); }
+.placement { display: grid; gap: var(--space-3); padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-background); }
+.placementHeading > div:first-child { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 2px 8px; }
+.placementHeading strong { min-width: 0; font-weight: 600; }
+.placementHeading small { grid-column: 2; color: var(--color-text-secondary); font-size: var(--font-caption); }
+.placementNumber { display: grid; width: 26px; height: 26px; grid-row: span 2; place-items: center; border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 600; }
+.prescriptionFields { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-border-subtle); }
+.prescriptionHeading { color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 600; }
+.prescriptionGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.stepPrescriptions { display: grid; gap: var(--space-2); }
+.stepPrescriptions > p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 600; }
+.stepPrescriptions .prescriptionFields { padding: 10px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); background: var(--color-surface); }
+.addExercise { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-border-subtle); }
+.noExercises { display: grid; justify-items: start; gap: var(--space-2); padding: 14px; border: 1px dashed var(--color-border); border-radius: var(--radius-control); }
+.noExercises p { margin: 0; color: var(--color-text-secondary); }
+.noExercises a { color: var(--color-primary); font-weight: 600; }
+.actions { display: flex; justify-content: space-between; gap: var(--space-3); }
+.cancelButton, .saveButton { min-height: 44px; padding: 0 16px; }
+.cancelButton { border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); }
+.saveButton { border: 1px solid var(--color-primary); background: var(--color-primary); color: var(--color-text-inverse); }
+.saveButton:disabled { border-color: var(--color-border); background: var(--color-surface-muted); color: var(--color-text-disabled); }
+@media (max-width: 680px) {
+  .sectionHeading, .circuitHeading { align-items: stretch; flex-direction: column; }
+  .sectionHeading > button { align-self: flex-start; }
+  .iconActions { flex-wrap: wrap; }
+  .prescriptionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .placementHeading { align-items: flex-start; flex-direction: column; }
+  .addExercise { grid-template-columns: minmax(0, 1fr); }
+  .addExercise > button { justify-self: start; }
+}
