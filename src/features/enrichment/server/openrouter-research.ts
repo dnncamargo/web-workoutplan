@@ -79,12 +79,15 @@ interface OpenRouterResponse {
 }
 
 export class OpenRouterResearchError extends Error {
+  readonly kind: "configuration" | "timeout" | "upstream" | "invalid_response";
+
   constructor(
     message: string,
-    readonly kind: "configuration" | "timeout" | "upstream" | "invalid_response",
+    kind: "configuration" | "timeout" | "upstream" | "invalid_response",
   ) {
     super(message);
     this.name = "OpenRouterResearchError";
+    this.kind = kind;
   }
 }
 
