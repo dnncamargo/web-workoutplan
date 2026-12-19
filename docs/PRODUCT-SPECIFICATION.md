@@ -71,12 +71,16 @@ Esta seção registra decisões de produto para orientar o Incremento 6. Não si
 
 O fluxo de enriquecimento terá dois agentes com responsabilidades separadas:
 
-- **Research Agent:** pesquisa fontes confiáveis, reúne evidências, localiza recursos e produz conteúdo estruturado em português. Não aprova nem publica o próprio trabalho.
-- **Validation Agent:** revisa afirmações, fontes, coerência anatômica/biomecânica, traduções e adequação dos recursos. Pode aprovar parcialmente, reprovar ou solicitar novas evidências. Não publica.
+- **Research Agent:** usa DeepSeek Flash via OpenRouter e busca na web para pesquisar fontes confiáveis, reunir evidências, localizar recursos e produzir um dossiê estruturado em português. Não aprova nem publica o próprio trabalho.
+- **Validation Agent:** usa Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) via OpenRouter para revisar textualmente as afirmações e as evidências fornecidas pelo Research Agent. Não repete a pesquisa completa, não aprova nem publica.
+- A validação automatizada cobre texto, fontes, coerência anatômica/biomecânica, traduções e lacunas de evidência. Não haverá validação visual por IA na primeira versão.
+- Imagens e vídeos serão apresentados ao usuário junto às informações relacionadas para avaliação visual direta. O usuário decide se cada recurso é adequado, sem chamada multimodal adicional.
 
-A validação por outro agente não é garantia de verdade. Devem ser consideradas a independência das fontes e dos critérios. Ausência de evidência ou divergência não resolvida mantém o conteúdo pendente.
+A validação por outro agente é um parecer auxiliar, não uma garantia de verdade. Ausência de evidência ou divergência não resolvida mantém o conteúdo pendente.
 
-O usuário é o responsável pela aprovação editorial e pode discordar dos agentes, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores. Pareceres de professores podem ser registrados pelo usuário; não é necessário criar contas específicas para eles na primeira versão. Nenhum agente pode publicar ou aprovar automaticamente conteúdo pendente.
+O usuário é o responsável pela aprovação editorial e visual. Pode discordar dos agentes, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores. Pareceres de professores podem ser registrados pelo usuário; não é necessário criar contas específicas para eles na primeira versão. Nenhum agente pode publicar ou aprovar automaticamente conteúdo pendente.
+
+Para reduzir custos, o validador recebe somente afirmações estruturadas, referências e trechos relevantes, sem executar uma segunda pesquisa. A estratégia inicial prevê uma chamada de validação por dossiê; revalidações devem ser direcionadas às afirmações alteradas, contestadas ou sem suporte. Tokens e custos reportados devem ser registrados quando disponíveis, com limites conservadores de entrada, saída e chamadas de busca. Modelos permanecem configuráveis no servidor.
 
 ### 10.3 Sinalização e correção
 
@@ -94,7 +98,11 @@ Preservar cópias de textos e arquivos somente quando os direitos permitirem. A 
 - Vídeos do YouTube e Instagram serão tratados como referências externas, incorporadas por mecanismos oficiais quando permitido, com opção de abrir na plataforma. Não copiar ou hospedar vídeos de terceiros para contornar restrições.
 - A arquitetura deve separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos de mídia.
 
-### 10.5 Limites e decisões técnicas pendentes
+### 10.5 Modelos, custos e revisão visual
+
+As decisões aprovadas de modelo e custo estão detalhadas em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). Resumo: DeepSeek Flash para pesquisa; Qwen4 35B A3B para validação textual; sem validação visual automática; revisão visual feita pelo usuário. O validador não repete a pesquisa, e o consumo deve ser limitado e registrado.
+
+### 10.6 Limites e decisões técnicas pendentes
 
 A escolha final de armazenamento, provedores, custos, formatos, limites, periodicidade de verificação, contratos, segurança e estratégia de atualização depende de auditoria técnica e decisão específica. O plano Firebase permanece Spark. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviços pagos adicionais.
 
