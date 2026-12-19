@@ -245,8 +245,11 @@ export function ExerciseLibrary() {
   }
 
   function renderExercise(exercise: Exercise, personal: boolean) {
-    const baseExerciseName = exercise.relationship.kind === "variation"
-      ? [...personalExercises, ...catalogExercises].find((item) => item.id === exercise.relationship.baseExerciseId)?.name ?? "Exercício relacionado"
+    const baseExerciseId = exercise.relationship.kind === "variation"
+      ? exercise.relationship.baseExerciseId
+      : null;
+    const baseExerciseName = baseExerciseId
+      ? [...personalExercises, ...catalogExercises].find((item) => item.id === baseExerciseId)?.name ?? "Exercício relacionado"
       : null;
     return (
       <article className={styles.exerciseRow} key={(personal ? "personal-" : "catalog-") + exercise.id}>
