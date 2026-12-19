@@ -10,7 +10,7 @@ Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. As
 - Firebase Firestore client SDK, repositórios, Security Rules e testes do Emulator implementados no Incremento 3.
 - Modelos de domínio e validadores de exercícios, fichas, snapshots e ocorrências implementados em `src/features/*/domain/model.ts`.
 - Biblioteca pessoal de exercícios, consulta ao catálogo público, CRUD de fichas, circuitos e prescrições implementados no Incremento 4.
-- A próxima etapa funcional é conectar a estrutura existente à experiência de Hoje, execução, histórico e calendário.
+- O fluxo Hoje, execução, histórico e calendário do Incremento 5 está implementado e integrado; a homologação manual permanece pendente.
 - O produto permanece no Firebase Spark. Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte da arquitetura aprovada até aqui; qualquer necessidade futura depende de decisão específica.
 - A configuração e a implantação das Security Rules em produção permanecem uma etapa operacional separada, sujeita a revisão e autorização explícita.
 
@@ -70,9 +70,9 @@ Concluído e integrado pela [PR #9](https://github.com/dnncamargo/web-workoutpla
 
 A PR teve CI aprovado, incluindo testes de domínio, testes do Firestore Emulator, lint, typecheck e build. O Incremento 4 está integrado; uma rodada ampla de refinamento da experiência mobile permanece adiada para uma etapa posterior.
 
-## Incremento 5 — Hoje, execução, histórico e calendário (concluído)
+## Incremento 5 — Hoje, execução, histórico e calendário (concluído e integrado)
 
-Concluído na branch `feat/increment-5-today-workout-history`. A validação automatizada de domínio, lint, typecheck e build foi aprovada. A homologação manual no navegador/Emulator permanece pendente e está documentada em `HANDOFF-INCREMENT-5.md`.
+Concluído e integrado à `main`. O CI do commit final da branch terminou com sucesso. A homologação manual no navegador/Emulator permanece pendente e está documentada em `HANDOFF-INCREMENT-5.md`; o merge não substitui essa validação.
 
 Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizando os contratos e repositórios existentes.
 
@@ -122,12 +122,27 @@ Estudar uma forma opcional de receber ou importar informações do Apple Health 
 
 ### Incremento 8 — Evolução e avaliações
 
-Planejar consultas e visualizações simples sobre a evolução do treinamento e avaliações registradas pelo usuário.
+Planejar consultas e visualizações sobre a evolução do treinamento e avaliações registradas pelo usuário.
 
-- Utilizar dados que o WorkoutPlan efetivamente armazena e que tenham significado definido.
-- Definir quais avaliações serão registradas, sua periodicidade e como serão consultadas.
-- Evitar métricas ou indicadores que dependam de séries, cargas executadas, medidas ou outros dados que não façam parte do registro aprovado.
+**Requisito aprovado — evolução de carga:**
+
+- A área **Evoluções** deverá apresentar gráficos de linhas para acompanhar a progressão da carga ao longo do tempo.
+- O eixo X representa as datas em que a carga foi modificada; o eixo Y representa a carga registrada em quilogramas.
+- Cada alteração de carga acompanhada deverá gerar um novo ponto histórico, preservando o valor e a data da modificação. Uma alteração posterior não pode sobrescrever nem apagar os registros anteriores.
+- A data da modificação deverá ser consultável junto ao valor correspondente, inclusive em uma apresentação detalhada dos pontos do gráfico.
+- O escopo é o histórico das modificações da carga prescrita/acompanhada. Isso não autoriza registro individual de séries executadas, repetições realizadas por série ou cargas efetivamente levantadas em cada sessão.
+
+**Decisões ainda necessárias antes da implementação:**
+
+- Definir a identidade da série acompanhada: exercício-base, variação, posição em uma ficha ou outra unidade coerente com o domínio existente.
+- Definir como tratar o mesmo exercício em fichas diferentes e variações distintas, sem misturar progressões que não representem a mesma sequência.
+- Definir em quais operações a alteração será registrada, como a edição da carga na prescrição, e como serão tratados valores iniciais, remoções, ausência de carga e correções.
+- Definir a persistência do histórico, ordenação temporal, fuso/data civil, importação retroativa e política de correção sem perda da trilha.
+- Definir quais avaliações físicas serão registradas, sua periodicidade e como serão consultadas.
+- Utilizar somente dados que o WorkoutPlan efetivamente armazena e que tenham significado definido. Evitar métricas que dependam de séries executadas ou outros dados não registrados.
 - A relação com dados eventualmente importados do Apple Health deverá ser definida após a investigação do Incremento 7.
+
+Este requisito de histórico de alterações de carga atualiza parcialmente o limite anterior que excluía o registro de mudanças de carga: passa a ser necessário preservar eventos de modificação para a evolução, sem introduzir registro por série ou de execução efetiva. Antes de implementar o Incremento 8, harmonizar os documentos de decisões, modelo e especificação de domínio com esta decisão.
 
 ### Incremento 9 — Refinamento geral da experiência mobile
 
