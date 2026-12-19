@@ -257,24 +257,22 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
 
   useEffect(() => {
     if (authLoading) return;
-    if (!ownerMatches || !user) {
-      setLoading(false);
-      setError("A edição de fichas está disponível somente para a conta proprietária.");
-      return;
-    }
+    if (!ownerMatches || !user) return;
     let active = true;
-    setLoading(true);
-    setReady(false);
-    setError(null);
     Promise.resolve().then(() => {
+      if (!active) return null;
+      setLoading(true);
+      setReady(false);
+      setError(null);
       const db = getFirebaseFirestore();
       return Promise.all([
         listExercises(db, user.uid as OwnerId),
         sheetId ? getWorkoutSheet(db, user.uid as OwnerId, sheetId) : Promise.resolve(null),
       ]);
     })
-      .then(([exerciseList, sheet]) => {
-        if (!active) return;
+      .then((result) => {
+        if (!active || !result) return;
+        const [exerciseList, sheet] = result;
         setExercises(exerciseList);
         if (sheetId && !sheet) {
           setError("A ficha solicitada não foi encontrada.");
@@ -385,8 +383,17 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
     }
   }
 
-  if (loading) {
+  if (authLoading || (ownerMatches && loading)) {
     return <div className={styles.page}><p className={styles.stateMessage} role="status">Carregando ficha e exercícios…</p></div>;
+  }
+  if (!ownerMatches) {
+    return (
+      <div className={styles.page}>
+        <PageHeading title={sheetId ? "Editar ficha" : "Nova ficha"} description="Organize circuitos, exercícios e prescrições." />
+        <p className={styles.feedbackError} role="alert">A edição de fichas está disponível somente para a conta proprietária.</p>
+        <Link href="/workouts" className={styles.secondaryButton}>Voltar às fichas</Link>
+      </div>
+    );
   }
   if (!ready) {
     return (

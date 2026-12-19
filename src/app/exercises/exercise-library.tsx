@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -87,10 +86,11 @@ export function ExerciseLibrary() {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
-    setLoading(true);
-    setError(null);
-    if (!ownerMatches) setDraft(null);
     Promise.resolve().then(() => {
+      if (!active) return null;
+      setLoading(true);
+      setError(null);
+      if (!ownerMatches) setDraft(null);
       const db = getFirebaseFirestore();
       return Promise.all([
         listPublicExerciseCatalog(db),
@@ -98,8 +98,9 @@ export function ExerciseLibrary() {
         ownerMatches && user ? listWorkoutSheets(db, user.uid as OwnerId) : Promise.resolve([]),
       ] as const);
     })
-      .then(([catalog, personal, sheets]) => {
-        if (!active) return;
+      .then((result) => {
+        if (!active || !result) return;
+        const [catalog, personal, sheets] = result;
         setCatalogExercises(catalog);
         setPersonalExercises(personal);
         setReferencedExerciseIds(new Set(sheets.flatMap((sheet) => sheet.circuits.flatMap((circuit) => circuit.placements.map((placement) => placement.exerciseId)))));

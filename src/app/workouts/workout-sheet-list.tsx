@@ -47,17 +47,19 @@ export function WorkoutSheetList() {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
-    setLoading(true);
-    setError(null);
     Promise.resolve().then(() => {
+      if (!active) return null;
+      setLoading(true);
+      setError(null);
       const db = getFirebaseFirestore();
       return Promise.all([
         listPublicWorkoutSheets(db),
         ownerMatches && user ? listWorkoutSheets(db, user.uid as OwnerId) : Promise.resolve([] as WorkoutSheet[]),
       ]);
     })
-      .then(([publicSheets, privateSheets]) => {
-        if (!active) return;
+      .then((result) => {
+        if (!active || !result) return;
+        const [publicSheets, privateSheets] = result;
         setSheets(publicSheets);
         setOwnedSheets(privateSheets);
       })
