@@ -14,7 +14,6 @@
 .secondaryButton:hover, .cancelButton:hover { background: var(--color-surface-muted); }
 .secondaryButton:disabled, .iconButton:disabled, .saveButton:disabled { opacity: .45; cursor: not-allowed; }
 .stateMessage { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
-.feedbackError { margin: 0; padding: 12px; border: 1px solid #f4c7c3; border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-danger); }
 .circuit { display: grid; min-width: 0; gap: var(--space-3); margin: 0; padding: 14px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-card); }
 .circuit legend { padding: 0 6px; color: var(--color-text-secondary); font-size: var(--font-caption); font-weight: 600; }
 .circuitHeading { align-items: flex-end; }
