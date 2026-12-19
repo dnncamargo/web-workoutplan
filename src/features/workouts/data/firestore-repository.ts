@@ -446,12 +446,9 @@ export async function saveWorkoutSheet(
     }
 
     const revisionReference = doc(db, revision);
-    const revisionSnapshot = await transaction.get(revisionReference);
-    if (!revisionSnapshot.exists() || revisionSnapshot.data().status !== "pending") {
-      throw new Error("The staged public workout revision is missing or already published.");
-    }
-
     transaction.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
+    // The Security Rules permit only pending -> published, so no client read
+    // of the not-yet-public revision is needed here.
     transaction.update(revisionReference, { status: "published" });
     transaction.set(rootReference, {
       id: sheet.id,
