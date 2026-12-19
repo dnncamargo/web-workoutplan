@@ -225,7 +225,7 @@ export function createExerciseResearchDossier(args: {
 
   const mediaCandidates: ResearchMediaCandidate[] = args.output.mediaCandidates.flatMap((candidate, index) => {
     const sourceId = sourceIdByUrl.get(candidate.sourceUrl);
-    if (!sourceId || candidate.url !== candidate.sourceUrl) return [];
+    if (!sourceId) return [];
     return [{
       id: `media-${index + 1}`,
       kind: candidate.kind,
@@ -245,7 +245,7 @@ export function createExerciseResearchDossier(args: {
     limitations.push("Uma ou mais afirmações não puderam ser vinculadas a citações retornadas pelo mecanismo de pesquisa.");
   }
   if (mediaCandidates.length < args.output.mediaCandidates.length) {
-    limitations.push("Uma ou mais referências visuais não corresponderam exatamente a uma fonte citada e foram descartadas.");
+    limitations.push("Uma ou mais referências visuais não puderam ser vinculadas a uma página de origem citada e foram descartadas.");
   }
 
   return {
