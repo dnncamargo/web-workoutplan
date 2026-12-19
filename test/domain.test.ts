@@ -518,12 +518,20 @@ test("research dossier links claims only to URLs cited by OpenRouter and keeps u
         sourceUrls: ["https://not-cited.example/exercise"],
       },
     ],
-    mediaCandidates: [{
-      kind: "video",
-      title: "Vídeo",
-      url: "https://example.org/exercise",
-      sourceUrl: "https://example.org/exercise",
-    }],
+    mediaCandidates: [
+      {
+        kind: "video",
+        title: "Vídeo com URL de recurso separada",
+        url: "https://cdn.example.org/demo.mp4",
+        sourceUrl: "https://example.org/exercise",
+      },
+      {
+        kind: "image",
+        title: "Recurso sem página citada",
+        url: "https://cdn.example.org/unverified.jpg",
+        sourceUrl: "https://not-cited.example/page",
+      },
+    ],
     limitations: [],
   };
   const dossier = createExerciseResearchDossier({
@@ -546,6 +554,8 @@ test("research dossier links claims only to URLs cited by OpenRouter and keeps u
   assert.equal(dossier.claims[1].evidenceStatus, "insufficient");
   assert.deepEqual(dossier.claims[1].sourceIds, []);
   assert.equal(dossier.mediaCandidates.length, 1);
+  assert.equal(dossier.mediaCandidates[0].url, "https://cdn.example.org/demo.mp4");
+  assert.equal(dossier.mediaCandidates[0].sourceId, "source-1");
   assert.equal(dossier.mediaCandidates[0].reviewStatus, "pending-human-review");
   assert.ok(dossier.limitations.some((item) => item.includes("não puderam ser vinculadas")));
 });
