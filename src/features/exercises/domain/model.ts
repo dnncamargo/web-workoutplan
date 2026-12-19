@@ -21,6 +21,12 @@ export type ExerciseExecutionDefinition =
   | { kind: "single" }
   | { kind: "conjugated"; steps: ConjugatedExerciseStepDefinition[] };
 export type ExerciseRelationship = { kind: "base" } | { kind: "variation"; baseExerciseId: ExerciseId };
+
+const exerciseNameCollator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+
+export function sortExercisesByName<T extends Pick<Exercise, "name">>(exercises: readonly T[]): T[] {
+  return [...exercises].sort((left, right) => exerciseNameCollator.compare(left.name, right.name));
+}
 export interface Exercise {
   id: ExerciseId;
   name: string;

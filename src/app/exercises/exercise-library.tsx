@@ -13,6 +13,7 @@ import {
   deleteExercise,
 } from "@/features/exercises/data/firestore-repository";
 import { listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
+import { sortExercisesByName } from "@/features/exercises/domain/model";
 import type {
   Exercise,
   ExerciseId,
@@ -125,15 +126,15 @@ export function ExerciseLibrary() {
     return () => { active = false; };
   }, [authLoading, ownerMatches, user]);
 
-  const filteredPersonal = useMemo(() => personalExercises.filter((exercise) =>
+  const filteredPersonal = useMemo(() => sortExercisesByName(personalExercises.filter((exercise) =>
     exercise.name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))
-  ), [personalExercises, search]);
-  const filteredCatalog = useMemo(() => catalogExercises.filter((exercise) =>
+  )), [personalExercises, search]);
+  const filteredCatalog = useMemo(() => sortExercisesByName(catalogExercises.filter((exercise) =>
     exercise.name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))
-  ), [catalogExercises, search]);
-  const baseExercises = personalExercises.filter((exercise) =>
+  )), [catalogExercises, search]);
+  const baseExercises = sortExercisesByName(personalExercises.filter((exercise) =>
     exercise.relationship.kind === "base" && exercise.id !== draft?.id
-  );
+  ));
   const exerciseIsReferenced = Boolean(draft?.id && referencedExerciseIds.has(draft.id));
 
   function startNew() {

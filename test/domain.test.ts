@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateExercise, validateExerciseCollection, type Exercise } from "../src/features/exercises/domain/model.ts";
+import { sortExercisesByName, validateExercise, validateExerciseCollection, type Exercise } from "../src/features/exercises/domain/model.ts";
 import { createPublicWorkoutSheetView, createWorkoutSnapshot, validatePrescription, validatePublicWorkoutSheetView, validateWorkoutSheet, validateWorkoutSnapshot, type WorkoutSheet } from "../src/features/workouts/domain/model.ts";
 import { addCivilDays, completeManually, parseCivilDate, parseISOInstant, reconcileAutomaticCompletion, selectWorkout, setExerciseMarker, validateActiveOccurrences, validateOccurrence } from "../src/features/occurrences/domain/model.ts";
 import type { ExerciseStepId } from "../src/features/exercises/domain/model.ts";
@@ -20,6 +20,27 @@ function makeSheet(id = "sheet"): WorkoutSheet {
 }
 const exercises = [base, variation, conjugated];
 const civil = (value: string) => parseCivilDate(value)!;
+
+test("exercise names sort in pt-BR order with case, accents and natural numbers", () => {
+  const items = [
+    { ...base, id: "supino-10" as Exercise["id"], name: "supino 10" },
+    { ...base, id: "biceps" as Exercise["id"], name: "bíceps" },
+    { ...base, id: "supino-2" as Exercise["id"], name: "Supino 2" },
+    { ...base, id: "agachamento" as Exercise["id"], name: "Agachamento" },
+  ];
+  const original = [...items];
+  assert.deepEqual(sortExercisesByName(items).map((item) => item.id), ["agachamento", "biceps", "supino-2", "supino-10"]);
+  assert.deepEqual(items, original);
+});
+
+test("sorting exercises for presentation does not change stored circuit placement order", () => {
+  const sheet = makeSheet();
+  const sortedExercises = sortExercisesByName(exercises);
+  const snapshot = createWorkoutSnapshot(sheet, sortedExercises);
+  assert.deepEqual(snapshot.circuits[0].placements.map((placement) => placement.placementId), sheet.circuits[0].placements.map((placement) => placement.id));
+  assert.deepEqual(sheet.circuits[0].placements.map((placement) => placement.exerciseId), [base.id, variation.id, conjugated.id]);
+});
+
 function activeFor(sheet = makeSheet(), id = "occ-1") {
   return selectWorkout({ ownerId: sheet.ownerId, workoutSheetId: sheet.id, occurrenceId: id as never, selectedOn: civil("2024-02-28"), selectedAt: parseISOInstant("2024-02-28T23:00:00Z")!, snapshot: createWorkoutSnapshot(sheet, exercises) }).active;
 }
