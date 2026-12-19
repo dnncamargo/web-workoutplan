@@ -43,6 +43,21 @@ Os documentos públicos são normalizados: circuitos, placements, etapas conjuga
 
 O documento activeWorkout/current serializa transições concorrentes entre abas e dispositivos. A transação lê o ponteiro e a ocorrência referenciada antes de escrever; selecionar uma ficha já ativa reutiliza a ocorrência, selecionar outra exige confirmação e substitui a anterior, e concluir remove o ponteiro na mesma transação.
 
+## Autenticação server-side para recursos de IA
+
+As rotas server-side do Incremento 6 verificam o Firebase ID token com o Firebase Admin SDK e comparam o UID verificado com `FIREBASE_OWNER_UID`. A variável pública `NEXT_PUBLIC_FIREBASE_OWNER_UID` continua sendo apenas uma indicação para a interface e nunca autoriza chamadas ao servidor.
+
+Para desenvolvimento local, configure em `.env.local` as variáveis abaixo, sem versionar o arquivo:
+
+- `FIREBASE_ADMIN_PROJECT_ID`: ID do mesmo projeto Firebase usado pela aplicação.
+- `FIREBASE_ADMIN_CLIENT_EMAIL`: e-mail da service account criada para uso server-side.
+- `FIREBASE_ADMIN_PRIVATE_KEY`: chave privada da service account. Pode ser inserida como valor multilinha ou com `\\n` representando quebras de linha.
+- `FIREBASE_OWNER_UID`: UID exato da conta Google proprietária, obtido após autenticação.
+
+Crie uma service account com o escopo mínimo necessário para verificar tokens do Firebase Authentication. Nesta primeira fatia, o Admin SDK é usado somente para `verifyIdToken`; não é usado para ler ou gravar Firestore. Não compartilhe a chave privada no chat, em tickets ou no repositório.
+
+Em hospedagem, configure as mesmas variáveis como secrets/variáveis server-side nos ambientes necessários. Não use prefixo `NEXT_PUBLIC_` e não altere Firebase ou Vercel automaticamente.
+
 ## Regras e configuração do proprietário
 
 As regras versionadas em firestore.rules permitem leitura pública do catálogo exerciseLibrary e das projeções workoutPlans. Clientes não podem gravar em exerciseLibrary. Somente o proprietário configurado pode criar, alterar ou excluir os documentos públicos. A raiz de workoutPlans contém apenas id, name e revisionId; revisões, circuitos, placements e etapas possuem allowlists próprias, sem campos de owner ou histórico. Os documentos sob users/{uid}/... exigem que a conta seja o proprietário configurado e que uid corresponda ao UID autenticado. Clientes não podem ler nem alterar appConfig/owner; caminhos sem regra correspondente permanecem negados.

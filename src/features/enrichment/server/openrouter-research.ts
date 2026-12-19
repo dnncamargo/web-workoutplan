@@ -1,0 +1,252 @@
+import {
+  createExerciseResearchDossier,
+  RESEARCH_PROMPT_VERSION,
+  validateResearchAgentOutput,
+  type ExerciseResearchDossier,
+  type ExerciseResearchRequest,
+  type ResearchAgentOutput,
+  type ResearchSourceCitation,
+} from "../domain/model.ts";
+
+const OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses";
+
+const outputSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["summary", "claims", "mediaCandidates", "limitations"],
+  properties: {
+    summary: { type: "string" },
+    claims: {
+      type: "array",
+      maxItems: 24,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["topic", "statement", "evidenceSummary", "confidence", "sourceUrls"],
+        properties: {
+          topic: { type: "string", enum: ["execution", "musculature", "joints", "biomechanics", "safety"] },
+          statement: { type: "string" },
+          evidenceSummary: { type: "string" },
+          confidence: { type: "string", enum: ["low", "medium", "high"] },
+          sourceUrls: { type: "array", items: { type: "string" }, maxItems: 8 },
+        },
+      },
+    },
+    mediaCandidates: {
+      type: "array",
+      maxItems: 8,
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["kind", "title", "url", "sourceUrl"],
+        properties: {
+          kind: { type: "string", enum: ["image", "video"] },
+          title: { type: "string" },
+          url: { type: "string" },
+          sourceUrl: { type: "string" },
+        },
+      },
+    },
+    limitations: { type: "array", maxItems: 12, items: { type: "string" } },
+  },
+} as const;
+
+interface OpenRouterAnnotation {
+  type?: string;
+  url?: string;
+  title?: string;
+  content?: string;
+}
+
+interface OpenRouterUsage {
+  input_tokens?: number;
+  output_tokens?: number;
+  server_tool_use_details?: { web_search_requests?: number };
+}
+
+interface OpenRouterResponse {
+  status?: string;
+  output?: Array<{
+    type?: string;
+    content?: Array<{
+      type?: string;
+      text?: string;
+      annotations?: OpenRouterAnnotation[];
+    }>;
+  }>;
+  usage?: OpenRouterUsage;
+  error?: { message?: string };
+}
+
+export class OpenRouterResearchError extends Error {
+  readonly kind: "configuration" | "timeout" | "upstream" | "invalid_response";
+
+  constructor(
+    message: string,
+    kind: "configuration" | "timeout" | "upstream" | "invalid_response",
+  ) {
+    super(message);
+    this.name = "OpenRouterResearchError";
+    this.kind = kind;
+  }
+}
+
+function extractMessage(response: OpenRouterResponse): {
+  text: string;
+  citations: ResearchSourceCitation[];
+} {
+  const message = [...(response.output ?? [])].reverse().find((item) => item.type === "message");
+  const textParts = message?.content?.filter((part) => part.type === "output_text" && typeof part.text === "string") ?? [];
+  const text = textParts.map((part) => part.text ?? "").join("\n");
+  const citations: ResearchSourceCitation[] = [];
+
+  for (const part of textParts) {
+    for (const annotation of part.annotations ?? []) {
+      if (annotation.type !== "url_citation" || typeof annotation.url !== "string") continue;
+      citations.push({
+        url: annotation.url,
+        title: typeof annotation.title === "string" ? annotation.title : "",
+        excerpt: typeof annotation.content === "string" ? annotation.content : "",
+      });
+    }
+  }
+
+  return { text, citations };
+}
+
+function readUsage(usage: OpenRouterUsage | undefined) {
+  return {
+    inputTokens: Number.isInteger(usage?.input_tokens) ? usage!.input_tokens! : 0,
+    outputTokens: Number.isInteger(usage?.output_tokens) ? usage!.output_tokens! : 0,
+    webSearchRequests: Number.isInteger(usage?.server_tool_use_details?.web_search_requests)
+      ? usage!.server_tool_use_details!.web_search_requests!
+      : 0,
+  };
+}
+
+export async function runExerciseResearch(args: {
+  request: ExerciseResearchRequest;
+  apiKey: string;
+  model: string;
+  fetchImpl?: typeof fetch;
+  now?: () => Date;
+  createId?: () => string;
+}): Promise<ExerciseResearchDossier> {
+  if (!args.apiKey.trim() || !args.model.trim()) {
+    throw new OpenRouterResearchError("OpenRouter server configuration is missing.", "configuration");
+  }
+
+  const fetchImpl = args.fetchImpl ?? fetch;
+  const now = args.now ?? (() => new Date());
+  const createdAt = now().toISOString();
+  const systemInstructions = [
+    "Você é o Research Agent do WorkoutPlan. Pesquise o exercício solicitado e produza um dossiê técnico informativo em português brasileiro.",
+    "Pesquise antes de afirmar. Priorize fontes acadêmicas, instituições de saúde/esporte, universidades, livros e publicações especializadas.",
+    "Separe orientações de execução, musculatura principal/secundária/estabilizadora, articulações, biomecânica e pontos de atenção.",
+    "Não invente fontes, citações, músculos, articulações, dados biomecânicos ou referências visuais. Use somente URLs efetivamente retornadas pela ferramenta de pesquisa.",
+    "Cada afirmação deve listar em sourceUrls as URLs exatas que a sustentam. Se não houver suporte claro, deixe sourceUrls vazio e descreva a limitação.",
+    "A confiança é uma estimativa de trabalho do agente, não uma certificação científica. Distinga fatos apoiados, sínteses e incertezas.",
+    "Não ofereça diagnóstico, reabilitação, prescrição personalizada ou promessa de prevenção de lesões. Não transforme pontos de atenção em aconselhamento médico.",
+    "Referências visuais são candidatas não aprovadas. sourceUrl deve ser uma URL exata de página retornada pela pesquisa; url é o endereço HTTPS do recurso e pode ser diferente. Só inclua o recurso quando a página ou o resultado pesquisado identificar esse recurso; nunca invente links.",
+    "Devolva apenas o objeto JSON conforme o schema solicitado. Todo texto deve estar em pt-BR.",
+  ].join("\n");
+
+  const input = [
+    systemInstructions,
+    "",
+    "Exercício a pesquisar:",
+    JSON.stringify(args.request),
+    "",
+    "Inclua um resumo, afirmações individuais com evidência e fontes, candidatos visuais apenas quando a página de origem tiver sido citada e o endereço do recurso estiver identificado, e limitações encontradas.",
+  ].join("\n");
+
+  let response: Response;
+  try {
+    response = await fetchImpl(OPENROUTER_RESPONSES_URL, {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + args.apiKey,
+        "Content-Type": "application/json",
+        "X-OpenRouter-Title": "WorkoutPlan",
+      },
+      body: JSON.stringify({
+        model: args.model,
+        input,
+        max_output_tokens: 4500,
+        max_tool_calls: 3,
+        stream: false,
+        provider: { require_parameters: true },
+        tools: [{
+          type: "openrouter:web_search",
+          parameters: {
+            engine: "exa",
+            mode: "fast",
+            max_uses: 3,
+            max_results: 5,
+            max_total_results: 10,
+            search_context_size: "low",
+            max_characters: 1800,
+          },
+        }],
+        text: {
+          format: {
+            type: "json_schema",
+            name: "exercise_research_dossier",
+            strict: true,
+            schema: outputSchema,
+          },
+        },
+      }),
+      signal: AbortSignal.timeout(100_000),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new OpenRouterResearchError("OpenRouter request timed out.", "timeout");
+    }
+    throw new OpenRouterResearchError("OpenRouter could not be reached.", "upstream");
+  }
+
+  let payload: OpenRouterResponse;
+  try {
+    payload = await response.json() as OpenRouterResponse;
+  } catch {
+    throw new OpenRouterResearchError("OpenRouter returned an unreadable response.", "invalid_response");
+  }
+
+  if (!response.ok) {
+    throw new OpenRouterResearchError("OpenRouter rejected the research request.", "upstream");
+  }
+  if (payload.status && payload.status !== "completed") {
+    throw new OpenRouterResearchError("OpenRouter did not complete the research response.", "invalid_response");
+  }
+
+  const extracted = extractMessage(payload);
+  if (!extracted.text || extracted.text.length > 40_000) {
+    throw new OpenRouterResearchError("OpenRouter returned no usable research text.", "invalid_response");
+  }
+
+  let output: ResearchAgentOutput;
+  try {
+    output = JSON.parse(extracted.text) as ResearchAgentOutput;
+  } catch {
+    throw new OpenRouterResearchError("Research output was not valid JSON.", "invalid_response");
+  }
+
+  if (validateResearchAgentOutput(output).length > 0) {
+    throw new OpenRouterResearchError("Research output did not match the required schema.", "invalid_response");
+  }
+
+  const usage = readUsage(payload.usage);
+  return createExerciseResearchDossier({
+    request: args.request,
+    output,
+    citations: extracted.citations,
+    generation: {
+      model: args.model,
+      promptVersion: RESEARCH_PROMPT_VERSION,
+      ...usage,
+    },
+    id: (args.createId ?? (() => crypto.randomUUID()))(),
+    createdAt,
+  });
+}
