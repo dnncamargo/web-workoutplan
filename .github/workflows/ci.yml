@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workoutplan-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate application
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java for Firestore Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tooling/firestore-emulator/package-lock.json
+
+      - name: Use the repository npm version
+        run: npm install --global npm@10.9.2
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Test domain contracts
+        run: npm run test:domain
+
+      - name: Test Firestore repositories and Security Rules
+        run: npm run test:firestore
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_FIREBASE_API_KEY: ci-placeholder
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-workoutplan-ci.firebaseapp.com
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-workoutplan-ci
+          NEXT_PUBLIC_FIREBASE_APP_ID: 1:000000000000:web:0000000000000000

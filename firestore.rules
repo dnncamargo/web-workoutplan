@@ -2,28 +2,240 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isConfiguredOwner() {
+    function isConfiguredOwner(uid) {
+      let ownerPath = /databases/$(database)/documents/appConfig/owner;
       return request.auth != null
-        && exists(/databases/$(database)/documents/appConfig/owner)
-        && get(/databases/$(database)/documents/appConfig/owner).data.uid is string
-        && get(/databases/$(database)/documents/appConfig/owner).data.uid == request.auth.uid;
+        && request.auth.uid == uid
+        && exists(ownerPath)
+        && get(ownerPath).data.uid is string
+        && get(ownerPath).data.uid == uid;
     }
 
+    function validPublicPlanRoot(sheetId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'name', 'revisionId'])
+        && data.keys().hasOnly(['id', 'name', 'revisionId'])
+        && data.id == sheetId
+        && data.name is string
+        && data.revisionId is string
+        && data.revisionId.size() > 0;
+    }
+
+    function validPublicRevision(revisionId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'status'])
+        && data.keys().hasOnly(['id', 'status'])
+        && data.id == revisionId
+        && data.status in ['pending', 'published'];
+    }
+
+    function isPublicWorkoutSheetAvailable(sheetId) {
+      let rootPath = /databases/$(database)/documents/workoutPlans/$(sheetId);
+      return exists(rootPath);
+    }
+
+    function canReadPublicRevision(sheetId, revisionId) {
+      let revisionPath = /databases/$(database)/documents/workoutPlans/$(sheetId)/revisions/$(revisionId);
+      return (request.auth != null && isConfiguredOwner(request.auth.uid))
+        || (
+          isPublicWorkoutSheetAvailable(sheetId)
+          && exists(revisionPath)
+          && get(revisionPath).data.keys().hasAll(['status'])
+          && get(revisionPath).data.status == 'published'
+        );
+    }
+
+    function validPublicCircuit(circuitId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'order'])
+        && data.keys().hasOnly(['id', 'order', 'name'])
+        && data.id == circuitId
+        && data.order is int
+        && data.order >= 0
+        && (!data.keys().hasAny(['name']) || data.name is string);
+    }
+
+    function validFlatPrescriptionFields(data) {
+      let keys = data.keys();
+      return (!keys.hasAny(['sets']) || (data.sets is int && data.sets > 0))
+        && (
+          !keys.hasAny(['loadKind', 'loadKg'])
+          || (
+            keys.hasAll(['loadKind', 'loadKg'])
+            && data.loadKind in ['fixed', 'drop-set']
+            && data.loadKg is number
+            && data.loadKg > 0
+          )
+        )
+        && (
+          !keys.hasAny(['targetKind', 'targetValue'])
+          || (
+            keys.hasAll(['targetKind'])
+            && (
+              (data.targetKind == 'failure' && !keys.hasAny(['targetValue']))
+              || (
+                data.targetKind in ['repetitions', 'duration']
+                && keys.hasAll(['targetValue'])
+                && data.targetValue is int
+                && data.targetValue > 0
+              )
+            )
+          )
+        );
+    }
+
+    function validPublicPlacement(placementId) {
+      let data = request.resource.data;
+      let keys = data.keys();
+      let prescriptionFields = ['prescriptionKind', 'sets', 'loadKind', 'loadKg', 'targetKind', 'targetValue'];
+      return keys.hasAll([
+          'id', 'circuitId', 'order', 'exerciseId', 'exerciseName',
+          'executionKind', 'hasPrescription'
+        ])
+        && keys.hasOnly([
+          'id', 'circuitId', 'order', 'exerciseId', 'exerciseName',
+          'executionKind', 'hasPrescription', 'baseExerciseId',
+          'baseExerciseName', 'prescriptionKind', 'sets', 'loadKind',
+          'loadKg', 'targetKind', 'targetValue'
+        ])
+        && data.id == placementId
+        && data.circuitId is string
+        && data.order is int
+        && data.order >= 0
+        && data.exerciseId is string
+        && data.exerciseName is string
+        && data.executionKind in ['single', 'conjugated']
+        && data.hasPrescription is bool
+        && (
+          !keys.hasAny(['baseExerciseId', 'baseExerciseName'])
+          || (
+            keys.hasAll(['baseExerciseId', 'baseExerciseName'])
+            && data.baseExerciseId is string
+            && data.baseExerciseName is string
+            && data.baseExerciseId != data.exerciseId
+          )
+        )
+        && (
+          (!data.hasPrescription && !keys.hasAny(prescriptionFields))
+          || (
+            data.hasPrescription
+            && keys.hasAll(['prescriptionKind'])
+            && (
+              (
+                data.prescriptionKind == 'single'
+                && data.executionKind == 'single'
+                && validFlatPrescriptionFields(data)
+              )
+              || (
+                data.prescriptionKind == 'conjugated'
+                && data.executionKind == 'conjugated'
+                && !keys.hasAny(['sets', 'loadKind', 'loadKg', 'targetKind', 'targetValue'])
+              )
+            )
+          )
+        );
+    }
+
+    function validPublicExerciseStep(stepId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'order', 'name'])
+        && data.keys().hasOnly(['id', 'order', 'name', 'instruction'])
+        && data.id == stepId
+        && data.order is int
+        && data.order >= 0
+        && data.name is string
+        && (!data.keys().hasAny(['instruction']) || data.instruction is string);
+    }
+
+    function validPublicPrescriptionStep(stepId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['stepId', 'order'])
+        && data.keys().hasOnly([
+          'stepId', 'order', 'sets', 'loadKind', 'loadKg', 'targetKind', 'targetValue'
+        ])
+        && data.stepId == stepId
+        && data.order is int
+        && data.order >= 0
+        && validFlatPrescriptionFields(data);
+    }
+
+    // System-curated catalog only. Personal exercises live under users/{uid}/exercises.
     match /exerciseLibrary/{exerciseId} {
       allow read: if true;
-      allow create, update, delete: if isConfiguredOwner();
+      allow write: if false;
     }
 
-    match /workoutPlans/{planId} {
+    // Public documents contain scalar fields only; ordered content lives in allowlisted documents.
+    match /workoutPlans/{sheetId} {
       allow read: if true;
-      allow create, update, delete: if isConfiguredOwner();
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && validPublicPlanRoot(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
+
+      match /revisions/{revisionId} {
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
+        allow create: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
+        allow delete: if request.auth != null
+          && isConfiguredOwner(request.auth.uid);
+
+        match /circuits/{circuitId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicCircuit(circuitId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+        }
+
+        match /placements/{placementId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicPlacement(placementId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+
+          match /steps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicExerciseStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+
+          match /prescriptionSteps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicPrescriptionStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+        }
+      }
     }
 
     match /users/{uid} {
-      allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+      allow read, write: if isConfiguredOwner(uid);
 
       match /{document=**} {
-        allow read, write: if isConfiguredOwner() && request.auth.uid == uid;
+        allow read, write: if isConfiguredOwner(uid);
       }
     }
 
