@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/ui/empty-state";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import { Icon } from "@/components/ui/icon";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import {
@@ -293,8 +294,8 @@ export function ExerciseLibrary() {
         ) : undefined}
       />
 
-      {error && <p className={styles.feedbackError} role="alert">{error}</p>}
-      {feedback && <p className={styles.feedbackSuccess} role="status">{feedback}</p>}
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
+      {feedback && <InlineNotice tone="success">{feedback}</InlineNotice>}
 
       <section className={styles.library} aria-label="Biblioteca de exercícios">
         <label className={styles.search}>

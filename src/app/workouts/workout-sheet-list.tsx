@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import { deleteWorkoutSheet, listPublicWorkoutSheets, listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
 import type { PublicWorkoutSheetView, WorkoutSheet, WorkoutSheetId } from "@/features/workouts/domain/model";
@@ -116,8 +117,8 @@ export function WorkoutSheetList() {
         ) : undefined}
       />
 
-      {error && <p className={styles.feedbackError} role="alert">{error}</p>}
-      {feedback && <p className={styles.feedbackSuccess} role="status">{feedback}</p>}
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
+      {feedback && <InlineNotice tone="success">{feedback}</InlineNotice>}
 
       <label className={styles.search}>
         <Icon name="search" size={19} />

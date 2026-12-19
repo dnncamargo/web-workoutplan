@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/components/layout/page-heading";
 import { Icon } from "@/components/ui/icon";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import { listExercises } from "@/features/exercises/data/firestore-repository";
 import type { Exercise, ExerciseId, OwnerId } from "@/features/exercises/domain/model";
@@ -390,7 +391,7 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
     return (
       <div className={styles.page}>
         <PageHeading title={sheetId ? "Editar ficha" : "Nova ficha"} description="Organize circuitos, exercícios e prescrições." />
-        <p className={styles.feedbackError} role="alert">A edição de fichas está disponível somente para a conta proprietária.</p>
+        <InlineNotice tone="error">A edição de fichas está disponível somente para a conta proprietária.</InlineNotice>
         <Link href="/workouts" className={styles.secondaryButton}>Voltar às fichas</Link>
       </div>
     );
@@ -399,7 +400,7 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
     return (
       <div className={styles.page}>
         <PageHeading title={sheetId ? "Editar ficha" : "Nova ficha"} description="Organize circuitos, exercícios e prescrições." />
-        {error && <p className={styles.feedbackError} role="alert">{error}</p>}
+        {error && <InlineNotice tone="error">{error}</InlineNotice>}
         <Link href="/workouts" className={styles.secondaryButton}>Voltar às fichas</Link>
       </div>
     );
@@ -411,7 +412,7 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
         title={sheetId ? "Editar ficha" : "Nova ficha"}
         description="Organize circuitos, ordem dos exercícios e prescrições de execução."
       />
-      {error && <p className={styles.feedbackError} role="alert">{error}</p>}
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
       {!ownerMatches ? (
         <p className={styles.stateMessage}>Entre com a conta proprietária para editar fichas.</p>
       ) : sheetId && error === "A ficha solicitada não foi encontrada." ? (

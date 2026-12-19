@@ -1,0 +1,33 @@
+.notice {
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid;
+  border-radius: var(--radius-control);
+  font-size: var(--font-secondary);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.notice strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.error {
+  border-color: #f4c7c3;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.success {
+  border-color: #c4e2d0;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.warning {
+  border-color: #f0d5ad;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.info {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+}
