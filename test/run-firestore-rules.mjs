@@ -59,8 +59,9 @@ const testCommand = [
 ].join(" ");
 
 const test = spawnSync(
-  firebaseCliPath,
+  process.execPath,
   [
+    firebaseCliPath,
     "emulators:exec",
     "--only",
     "firestore",
