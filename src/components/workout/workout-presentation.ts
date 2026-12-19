@@ -1,20 +1,36 @@
-import type { HistoricalRecord, TrainingOccurrence } from "../../features/occurrences/domain/model.ts";
+import type { HistoricalRecord, TrainingOccurrence, CompletionSource } from "../../features/occurrences/domain/model.ts";
 import type { ExercisePrescription, WorkoutSnapshot } from "../../features/workouts/domain/model.ts";
 
 export type ExerciseMarker = "completed" | "partial";
 export type ExerciseMarkerChange = ExerciseMarker | null;
 export type ExerciseStepPresentation = { id: string; name: string; instruction?: string; prescription?: string };
-type ExercisePresentationBase = { placementId: string; exerciseId: string; name: string; relationship?: { baseExerciseId: string; baseName: string; variationId?: string; variationName?: string }; preview?: { src: string; alt: string }; marker?: ExerciseMarker };
-export type ExercisePresentation = ExercisePresentationBase & (
-  | { execution: { kind: "single"; instruction?: string; prescription?: string } }
-  | { execution: { kind: "conjugated"; steps: readonly [ExerciseStepPresentation, ExerciseStepPresentation, ...ExerciseStepPresentation[]] } }
-);
+type ExercisePresentationBase = {
+  placementId: string;
+  exerciseId: string;
+  name: string;
+  relationship?: { baseExerciseId: string; baseName: string; variationId?: string; variationName?: string };
+  preview?: { src: string; alt: string };
+  marker?: ExerciseMarker;
+};
+export type ExercisePresentation = ExercisePresentationBase &
+  (
+    | { execution: { kind: "single"; instruction?: string; prescription?: string } }
+    | { execution: { kind: "conjugated"; steps: readonly [ExerciseStepPresentation, ExerciseStepPresentation, ...ExerciseStepPresentation[]] } }
+  );
 export type CircuitPresentation = { id: string; name?: string; exercises: readonly ExercisePresentation[] };
 export type WorkoutViewMode = "focus" | "board";
 export type WorkoutProgressPresentation = { completed: number; total: number };
 export type HistoricalCircuitPresentation = { id: string; name?: string; exercises: readonly ExercisePresentation[] };
-export type HistoricalWorkoutSnapshotPresentation = { workoutName: string; selectedOn: string; circuits: readonly HistoricalCircuitPresentation[] };
-export type WorkoutSnapshotPresentation = Omit<HistoricalWorkoutSnapshotPresentation, "selectedOn">;
+export type HistoricalWorkoutSnapshotPresentation =
+  WorkoutSnapshotPresentation & {
+    selectedOn: string;
+    completedOn: string;
+    completionSource: CompletionSource;
+  };
+export type WorkoutSnapshotPresentation = {
+  workoutName: string;
+  circuits: readonly CircuitPresentation[];
+};
 
 export function formatPrescription(prescription: ExercisePrescription | undefined, stepId?: string): string | undefined {
   if (!prescription) return undefined;
@@ -53,12 +69,17 @@ export function snapshotToPresentation(snapshot: WorkoutSnapshot, occurrence?: P
           ...(step.instruction === undefined ? {} : { instruction: step.instruction }),
           ...(formatPrescription(placement.prescription, step.id) ? { prescription: formatPrescription(placement.prescription, step.id) } : {}),
         }));
-        return { ...common, execution: { kind: "conjugated" as const, steps: steps as [typeof steps[number], typeof steps[number], ...typeof steps[number][]] } };
+        return { ...common, execution: { kind: "conjugated" as const, steps: steps as [(typeof steps)[number], (typeof steps)[number], ...(typeof steps)[number][]] } };
       }),
     })),
   };
 }
 
 export function occurrenceToHistoryPresentation(record: HistoricalRecord): HistoricalWorkoutSnapshotPresentation {
-  return { ...snapshotToPresentation(record.snapshot, record), selectedOn: record.selectedOn };
+  return {
+    ...snapshotToPresentation(record.snapshot, record),
+    selectedOn: record.selectedOn,
+    completedOn: record.completedOn,
+    completionSource: record.completionSource,
+  };
 }

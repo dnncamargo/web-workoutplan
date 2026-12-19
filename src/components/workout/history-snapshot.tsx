@@ -4,7 +4,11 @@ import { ExerciseCard } from "./exercise-card";
 import type { HistoricalWorkoutSnapshotPresentation } from "./workout-presentation";
 import styles from "./history-snapshot.module.css";
 
-export function HistorySnapshot({ snapshot, onMarkerChange, disabled = false }: Readonly<{ snapshot: HistoricalWorkoutSnapshotPresentation; onMarkerChange?: (placementId: string, marker: import("./workout-presentation").ExerciseMarkerChange) => void; disabled?: boolean }>) {
+export function HistorySnapshot({
+  snapshot,
+  onMarkerChange,
+  disabled = false,
+}: Readonly<{ snapshot: HistoricalWorkoutSnapshotPresentation; onMarkerChange?: (placementId: string, marker: import("./workout-presentation").ExerciseMarkerChange) => void; disabled?: boolean }>) {
   const titleId = useId();
 
   return (
@@ -12,6 +16,14 @@ export function HistorySnapshot({ snapshot, onMarkerChange, disabled = false }: 
       <header className={styles.header}>
         <span className={styles.label}>Snapshot histórico</span>
         <h2 id={titleId}>{snapshot.workoutName}</h2>
+        <div className={styles.completion}>
+          <strong>Treino finalizado</strong>
+          <p>
+            Finalização {snapshot.completionSource === "manual" ? "manual" : "automática"}
+            {" · "}
+            <time dateTime={snapshot.completedOn}>{formatCivilDate(snapshot.completedOn)}</time>
+          </p>
+        </div>
         <p className={styles.date}>
           <Icon name="calendar" size={18} />
           <time dateTime={snapshot.selectedOn}>{formatCivilDate(snapshot.selectedOn)}</time>
@@ -29,12 +41,13 @@ export function HistorySnapshot({ snapshot, onMarkerChange, disabled = false }: 
               </div>
               <span className={styles.count}>{circuit.exercises.length} exercícios</span>
             </div>
+
             {circuit.exercises.length ? (
               <ol className={styles.exerciseList}>
                 {circuit.exercises.map((exercise, exerciseIndex) => (
                   <li key={exercise.placementId}>
                     <span className={styles.exerciseOrder}>{exerciseIndex + 1}</span>
-                    <ExerciseCard exercise={exercise} compact disabled={disabled} onMarkerChange={onMarkerChange} />
+                    <ExerciseCard exercise={exercise} compact historical disabled={disabled} onMarkerChange={onMarkerChange} />
                   </li>
                 ))}
               </ol>
