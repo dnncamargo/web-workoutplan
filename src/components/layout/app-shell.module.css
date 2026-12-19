@@ -76,6 +76,10 @@
 .mobileNavLinkActive { color: var(--color-primary); font-weight: 600; }
 .mobileNavLinkActive::after { content: ""; width: 16px; height: 2px; order: -1; border-radius: 1px; background: var(--color-primary); }
 .accessState { display: grid; min-height: 100vh; place-items: center; padding: 24px 16px; }
+:global(html[data-workout-active="true"]) .topbar { display: none; }
+:global(html[data-workout-active="true"]) .mobileNavigation,
+:global(html[data-workout-active="true"]) .desktopNavigation { display: none; }
+:global(html[data-workout-active="true"]) .main { width: 100%; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
 .loadingState { color: var(--color-text-secondary); }
 .denied { width: min(100%, 560px); padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
 .denied > span { color: var(--color-warning); font-size: var(--font-caption); font-weight: 600; }

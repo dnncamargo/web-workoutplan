@@ -4,6 +4,9 @@ import { validateExercise, validateExerciseCollection, type Exercise } from "../
 import { createPublicWorkoutSheetView, createWorkoutSnapshot, validatePrescription, validatePublicWorkoutSheetView, validateWorkoutSheet, validateWorkoutSnapshot, type WorkoutSheet } from "../src/features/workouts/domain/model.ts";
 import { addCivilDays, completeManually, parseCivilDate, parseISOInstant, reconcileAutomaticCompletion, selectWorkout, setExerciseMarker, validateActiveOccurrences, validateOccurrence } from "../src/features/occurrences/domain/model.ts";
 import type { ExerciseStepId } from "../src/features/exercises/domain/model.ts";
+import { snapshotToPresentation, formatPrescription } from "../src/components/workout/workout-presentation.ts";
+import { getLocalCivilDate } from "../src/features/occurrences/domain/local-date.ts";
+import { groupOccurrencesBySelectedOn } from "../src/features/occurrences/domain/history.ts";
 
 const base: Exercise = { id: "base" as Exercise["id"], name: "Squat", relationship: { kind: "base" }, execution: { kind: "single" } };
 const variation: Exercise = { id: "variation" as Exercise["id"], name: "Goblet squat", relationship: { kind: "variation", baseExerciseId: base.id }, execution: { kind: "single" } };
@@ -27,6 +30,50 @@ test("exercise accepts the approved base, variation, single and optional detail 
   assert.deepEqual(validateExercise(conjugated), []);
   assert.deepEqual(validateExerciseCollection(exercises), []);
   assert.deepEqual(validateExercise({ ...base, anatomy: { muscleGroups: [{ kind: "muscle-group", source: "catalog", id: "g", name: "Legs" }], muscles: [{ muscle: { kind: "specific-muscle", source: "custom", ownerId: "owner", id: "m", name: "Quad" }, role: "primary" }] }, biomechanics: [{ attribute: "tempo", value: true }] }), []);
+});
+
+test("local civil date uses device calendar fields rather than UTC", () => {
+  const localMorning = new Date(2025, 0, 2, 0, 30);
+  assert.equal(getLocalCivilDate(localMorning), "2025-01-02");
+});
+
+test("snapshot presentation preserves variations, conjugated steps, prescriptions and markers", () => {
+  const snapshot = createWorkoutSnapshot(makeSheet(), exercises);
+  const presentation = snapshotToPresentation(snapshot, { exerciseMarkers: { p1: "completed", p3: "partial" } as never });
+  assert.equal(presentation.circuits[0].exercises[1].name, "Goblet squat");
+  assert.equal(presentation.circuits[0].exercises[1].exerciseId, "variation");
+  assert.equal(presentation.circuits[0].exercises[1].relationship?.baseName, "Squat");
+  assert.equal(presentation.circuits[0].exercises[0].execution.kind, "single");
+  assert.equal(presentation.circuits[0].exercises[0].execution.kind === "single" && presentation.circuits[0].exercises[0].execution.prescription, "3 séries · 8 repetições");
+  const conjugate = presentation.circuits[0].exercises[2];
+  assert.equal(conjugate.marker, "partial");
+  assert.equal(conjugate.execution.kind, "conjugated");
+  if (conjugate.execution.kind === "conjugated") {
+    assert.equal(conjugate.execution.steps[1].instruction, "Alternar");
+    assert.equal(conjugate.execution.steps[0].prescription, "20 kg (drop set)");
+  }
+  assert.equal(formatPrescription({ kind: "single", target: { kind: "duration", seconds: 35 } }), "35 s");
+});
+
+test("history groups multiple completed activities by selectedOn", () => {
+  const first = activeFor();
+  const second = activeFor(makeSheet("sheet-2"), "occ-2");
+  const records = [completeManually(first, civil("2024-02-29")), completeManually(second, civil("2024-02-29"))];
+  const grouped = groupOccurrencesBySelectedOn(records);
+  assert.equal(grouped.get("2024-02-28")?.length, 2);
+  assert.equal(grouped.get("2024-02-29"), undefined);
+});
+
+test("correcting a completed marker preserves completion and snapshot fields", () => {
+  const completed = completeManually(activeFor(), civil("2024-02-29"));
+  const corrected = setExerciseMarker(completed, "p1" as never, "partial");
+  assert.equal(corrected.state, "completed");
+  if (corrected.state === "completed") {
+    assert.equal(corrected.completedOn, "2024-02-29");
+    assert.equal(corrected.completionSource, "manual");
+  }
+  assert.deepEqual(corrected.snapshot, completed.snapshot);
+  assert.equal(corrected.exerciseMarkers["p1" as never], "partial");
 });
 test("exercise rejects malformed steps and unknown fields", () => {
   for (const steps of [[conjugated.execution.kind === "conjugated" ? conjugated.execution.steps[0] : null], [{ id: "same", name: "a" }, { id: "same", name: "b" }], [{ id: "a", name: "" }, { id: "b", name: "b" }], [{ id: "a", name: "a", instruction: 1 }, { id: "b", name: "b" }], [{ id: "a", name: "a", email: "private" }, { id: "b", name: "b" }]]) {

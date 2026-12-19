@@ -3,6 +3,8 @@
 import { FocusCarousel } from "./focus-carousel";
 import { WorkoutBoard } from "./workout-board";
 import { Icon } from "@/components/ui/icon";
+import { InlineNotice } from "@/components/ui/inline-notice";
+import type { RefObject } from "react";
 import type {
   CircuitPresentation,
   ExerciseMarkerChange,
@@ -21,6 +23,10 @@ export type ActiveWorkoutViewProps = {
   onViewModeChange: (mode: WorkoutViewMode) => void;
   onMarkerChange: (placementId: string, marker: ExerciseMarkerChange) => void;
   onFinish: () => void;
+  onChangeWorkout: () => void;
+  feedback?: { tone: "error" | "success"; message: string } | null;
+  busy?: boolean;
+  titleRef: RefObject<HTMLHeadingElement | null>;
 };
 
 export function ActiveWorkoutView({
@@ -33,6 +39,10 @@ export function ActiveWorkoutView({
   onViewModeChange,
   onMarkerChange,
   onFinish,
+  onChangeWorkout,
+  feedback,
+  busy = false,
+  titleRef,
 }: ActiveWorkoutViewProps) {
   const activeCircuit = circuits.find((circuit) => circuit.id === activeCircuitId);
   const safeTotal = Math.max(progress.total, 0);
@@ -45,8 +55,9 @@ export function ActiveWorkoutView({
         <div className={styles.headerInner}>
           <div className={styles.workoutHeading}>
             <span className={styles.status}><span aria-hidden="true" />Em andamento</span>
-            <h1>{workoutName}</h1>
+            <h1 ref={titleRef} tabIndex={-1}>{workoutName}</h1>
           </div>
+          <button className={styles.changeButton} type="button" onClick={onChangeWorkout} disabled={busy}>Trocar ficha</button>
           <p className={styles.progressText}>
             <strong>{completed} de {safeTotal}</strong> exercícios realizados
           </p>
@@ -65,6 +76,8 @@ export function ActiveWorkoutView({
       </header>
 
       <div className={styles.content}>
+        {feedback && <InlineNotice tone={feedback.tone}>{feedback.message}</InlineNotice>}
+        {busy && <p role="status">Salvando…</p>}
         <section className={styles.circuits} aria-label="Circuitos do treino">
           <div className={styles.circuitTabs} role="group" aria-label="Selecionar circuito">
             {circuits.map((circuit, index) => {
@@ -114,9 +127,10 @@ export function ActiveWorkoutView({
                 circuitName={activeCircuit.name || "circuito atual"}
                 exercises={activeCircuit.exercises}
                 onMarkerChange={onMarkerChange}
+                disabled={busy}
               />
             ) : (
-              <WorkoutBoard exercises={activeCircuit.exercises} onMarkerChange={onMarkerChange} />
+              <WorkoutBoard exercises={activeCircuit.exercises} onMarkerChange={onMarkerChange} disabled={busy} />
             )}
           </section>
         ) : (
@@ -127,7 +141,7 @@ export function ActiveWorkoutView({
       <footer className={styles.finishBar}>
         <div className={styles.finishInner}>
           <p>Você pode finalizar o treino mesmo com exercícios sem marcação.</p>
-          <button className={styles.finishButton} type="button" onClick={onFinish}>
+          <button className={styles.finishButton} type="button" onClick={onFinish} disabled={busy}>
             Finalizar treino
           </button>
         </div>

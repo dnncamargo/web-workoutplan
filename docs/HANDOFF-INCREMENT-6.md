@@ -1,0 +1,150 @@
+# Handoff — Continuação do Incremento 6
+
+## Objetivo deste handoff
+
+Dar continuidade ao projeto WorkoutPlan a partir da main sincronizada após a integração do Incremento 5. A próxima etapa funcional é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
+
+Este documento prepara a próxima sessão para começar pela auditoria e definição de escopo. Não autoriza implementar decisões técnicas ainda não aprovadas nem iniciar o Incremento 7, 8 ou 9.
+
+## Estado do repositório
+
+- Repositório: **dnncamargo/web-workoutplan**.
+- Branch que entregou o Incremento 5: **feat/increment-5-today-workout-history**.
+- Último commit de código/documentação antes desta atualização: **82b9adaee71ec57a5a6785da1b5d040f2fec8fcf**.
+- Base main antes da integração: **8c1c09f7e80d8ec59b283c8e229f996e27225f06** (Incremento 4).
+- CI do commit 82b9ada confirmado como concluído com sucesso.
+- O Incremento 5 foi integrado junto com a atualização do roadmap e este handoff.
+- A homologação manual do Incremento 5 continua pendente; consulte **docs/HANDOFF-INCREMENT-5.md**. Não afirmar que os cenários manuais foram validados.
+- Verificar o estado efetivo de main, PR, merge commit e workflows no GitHub antes de iniciar. Este handoff não substitui a conferência do estado remoto.
+
+## Primeiro passo obrigatório: sincronização local
+
+O usuário mantém uma única worktree em Windows/PowerShell, normalmente em D:\usr\dan\Repository\web-workoutplan. Não criar clone ou worktree auxiliar.
+
+Depois de confirmar no GitHub que a PR de integração do Incremento 5 foi mergeada, executar na worktree existente:
+
+~~~powershell
+git switch main
+git fetch origin
+git pull --ff-only origin main
+git status --short --branch
+git branch --show-current
+git rev-parse HEAD
+git rev-parse origin/main
+~~~
+
+Condições para prosseguir:
+- branch atual main;
+- HEAD igual a origin/main;
+- worktree limpa;
+- diretório corresponde à raiz do repositório esperado.
+
+Se houver mudanças locais, divergência, branch inesperada ou qualquer estado que possa sobrescrever trabalho do usuário, parar e relatar. Não descartar alterações nem improvisar outra worktree.
+
+## Instruções operacionais obrigatórias
+
+Leia antes de qualquer alteração:
+- AGENTS.md
+- docs/DEVELOPMENT-WORKFLOW.md
+- docs/PRODUCT-SPECIFICATION.md
+- docs/DOMAIN-DECISIONS.md
+- docs/DOMAIN-MODEL.md
+- docs/INCREMENT-2-CONTRACTS.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/DESIGN-SYSTEM.md
+- docs/HANDOFF-INCREMENT-5.md
+
+Fluxo obrigatório:
+
+**AUDIT → EVIDENCE → DECISION → PROMPT → IMPLEMENT → TEST → COMMIT → PUSH → REMOTE REVIEW → PR → REVIEW → MERGE → SYNC LOCAL MAIN**.
+
+- Abrir uma nova sessão Codex para um novo trabalho, sem reutilizar a sessão anterior salvo pedido expresso do usuário.
+- Não editar main diretamente. Criar branch de trabalho na mesma worktree, depois de main estar sincronizada.
+- Não executar git worktree add, não clonar outra cópia e não abrir checkout paralelo.
+- Agrupar as mudanças e fazer um único push final quando a branch estiver validada; evitar pushes intermediários por causa dos Previews da Vercel.
+- Não abrir PR nem fazer merge sem nova autorização explícita do usuário.
+- Não alterar Firebase de produção, Security Rules, projeto/variáveis da Vercel ou plano Firebase sem autorização explícita.
+- O plano permanece Firebase Spark. Não propor ou executar migração para Blaze como atalho.
+- O usuário pode executar comandos/testes locais para economizar uso do agente; os prompts devem ser texto simples, curtos e copiáveis.
+- O Codex fica limitado ao terminal e aos arquivos do repositório. É proibido assumir controle do computador, usar mouse/teclado/GUI, navegador autônomo, controle remoto ou explorador de arquivos.
+- Não reiniciar, encerrar, limpar, inspecionar ou modificar manualmente processos/instâncias do Firebase Emulator. Testes visuais e de navegador ficam para homologação manual do usuário.
+- Não afirmar sucesso de testes, CI, deploy, homologação ou merge sem evidência observável.
+
+## Incremento 6 — Inteligência e enriquecimento dos exercícios
+
+### Objetivo do produto
+
+Enriquecer a biblioteca de exercícios com informações complementares que ajudem o usuário a compreender como executar cada exercício, sem alterar silenciosamente os dados estruturais ou prescrições que ele cadastrou.
+
+### Conteúdos candidatos já registrados no roadmap
+
+1. Orientações do treinador: dicas de execução, postura, respiração, controle do movimento e erros comuns.
+2. Demonstrações em vídeo: referências audiovisuais para compreender a execução.
+3. Musculatura: músculos principais, secundários e estabilizadores envolvidos.
+4. Articulações: articulações e movimentos articulares envolvidos.
+5. Biomecânica e cuidados: explicações sobre mecânica do movimento e pontos de atenção.
+6. Fontes e rastreabilidade: referências quando aplicáveis, origem do conteúdo e informação sobre geração/atualização.
+
+### Regras de produto
+
+- Separar conteúdo complementar de IA dos dados estruturais e da identidade do exercício.
+- Não modificar automaticamente nome, exercício-base/variação, etapas conjugadas, prescrições ou dados revisados pelo usuário.
+- Distinguir claramente conteúdo sugerido/gerado de conteúdo revisado e aceito.
+- Preservar a possibilidade de revisão e correção pelo usuário. Definir o fluxo de aprovação antes de publicar conteúdo como orientação confiável.
+- Evitar afirmações médicas, diagnósticos ou promessas de prevenção/reabilitação. Orientações devem ser informativas, seguras e proporcionais à evidência disponível.
+- Referências anatômicas e biomecânicas exigem fontes confiáveis e revisão de qualidade; não apresentar texto gerado como evidência científica.
+- Vídeos devem ser referências externas ou integrações permitidas. Não baixar, copiar ou hospedar mídia de terceiros sem avaliar direitos e condições de uso.
+- O mesmo exercício pode aparecer em várias fichas/posições; definir como o conteúdo complementar é compartilhado sem duplicar entidades.
+- Não tornar todos os campos de enriquecimento obrigatórios para que um exercício exista ou seja usado em uma ficha.
+
+### Questões que exigem AUDIT / EVIDENCE / DECISION
+
+Antes de propor arquitetura ou implementação:
+
+1. Inspecionar a biblioteca e os modelos reais de exercício, variação, anatomia e biomecânica. Conferir src/features/exercises, os contratos, validações, repositórios e Security Rules existentes.
+2. Localizar integrações de IA já presentes, dependências, rotas server-side, variáveis de ambiente e eventuais padrões de geração. Não assumir que uma integração citada em conversas ou documentos está ativa.
+3. Identificar limites reais do Firebase Spark, da hospedagem e da arquitetura atual. Não introduzir Cloud Functions, tarefas agendadas, armazenamento de mídia ou serviços pagos sem decisão explícita.
+4. Comparar opções de geração e recuperação de informação: geração textual, busca de fontes, catálogo curado e referências de vídeo. Explicitar custos, latência, confiabilidade, disponibilidade e riscos.
+5. Decidir quais dados são armazenados, qual é a proveniência mínima, como registrar modelo/provedor/versão e quando o conteúdo fica desatualizado.
+6. Definir se o usuário pode editar o texto gerado, aprovar/rejeitar campos individualmente e solicitar nova geração; preservar o histórico necessário para auditoria.
+7. Definir comportamento quando não houver fonte confiável, quando fontes divergirem ou quando a geração falhar. Não inventar anatomia, músculos ou vídeos.
+8. Definir critérios de aceitação e testes antes de editar código.
+
+### Segurança técnica e privacidade
+
+- Qualquer segredo de provedor deve permanecer no servidor e nunca receber prefixo NEXT_PUBLIC_.
+- Verificar autenticação e autorização na fronteira server-side, sem confiar apenas em controles visuais.
+- Não expor dados privados ou chaves nas respostas públicas da biblioteca.
+- Avaliar limites de requisição, consumo, cache e proteção contra chamadas repetidas antes de habilitar geração.
+- Se a arquitetura depender de serviço pago além do plano Firebase atual, apresentar opções e pedir decisão em vez de migrar plano ou habilitar recurso por conta própria.
+
+### Critérios de aceite a definir no planejamento
+
+O incremento só deve ser especificado depois de decidir:
+- quais campos enriquecidos entram na primeira versão;
+- como o usuário distingue conteúdo gerado, revisado e aceito;
+- como são exibidas fontes e vídeos;
+- como o conteúdo fica vinculado ao exercício-base ou à variação;
+- como uma nova geração ou edição preserva rastreabilidade;
+- como funcionam estados vazios, falhas e ausência de fonte;
+- quais testes de domínio, integração, autorização e interface serão exigidos.
+
+Não expandir automaticamente para chatbot, planejamento de treino por IA, diagnóstico, prescrição personalizada, imagens geradas ou geração de vídeos. São funcionalidades distintas e exigem decisão própria.
+
+## Dependências e planejamento futuro
+
+- Incremento 7: estudar integração opcional com Apple Health; hipótese inicial de Atalhos iOS como ponte, ainda não validada.
+- Incremento 8: evolução e avaliações. O roadmap atualizado registra como requisito aprovado gráficos de linhas para progressão de carga, com eixo X na data da modificação, eixo Y em kg e preservação imutável dos pontos históricos. Identidade da série, origem do valor e regras de captura continuam para decisão no próprio Incremento 8.
+- Incremento 9: refinamento geral mobile.
+- Não iniciar essas etapas como parte do Incremento 6.
+
+## Entrega esperada da próxima sessão
+
+A próxima sessão deve começar confirmando o merge e a sincronização local de main, depois executar a auditoria do escopo do Incremento 6. Apresentar ao usuário:
+1. evidências do estado atual do código e dos serviços;
+2. componentes e contratos reutilizáveis;
+3. lacunas e riscos;
+4. decisões de produto/técnicas que realmente precisam de aprovação;
+5. proposta de primeira fatia de implementação e critérios de aceite.
+
+Só depois da decisão do usuário, preparar um prompt de implementação ou executar a modalidade explicitamente escolhida. Não iniciar alterações de código apenas com base na lista de possibilidades deste handoff.

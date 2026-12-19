@@ -66,6 +66,6 @@ Consulte [o fluxo operacional](docs/DEVELOPMENT-WORKFLOW.md) antes de publicar a
 
 ## Estado atual
 
-O scaffold Next.js e a estrutura visual responsiva estão no repositório. As telas de calendário, fichas, biblioteca e evolução são pontos de entrada ainda sem persistência.
+Os incrementos 0 a 4 estão integrados. O Incremento 5 conecta Hoje, execução, reconciliação automática, histórico e calendário à persistência Firestore; confira `docs/HANDOFF-INCREMENT-5.md` para validações e homologação manual pendente. A tela de `/calendar` redireciona para o calendário consultivo em `/history`.
 
 O Firebase Authentication usa Google. Consulte [o guia de configuração](docs/FIREBASE-SETUP.md) para preparar o ambiente, obter o UID do proprietário e habilitar o acesso privado. O arquivo `.env.local` contém a configuração local e não deve ser versionado. As Security Rules e os testes do Firestore Emulator estão versionados; a produção deve permanecer default-deny até revisão e implantação manual.

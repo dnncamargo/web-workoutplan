@@ -22,6 +22,7 @@
 .markerButton:hover { background: var(--color-surface-muted); }
 .markerButtonSelected { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary-pressed); font-weight: 600; }
 .clearButton { border-color: transparent; color: var(--color-text-secondary); text-decoration: underline; text-underline-offset: 2px; }
+.markerButton:disabled, .markerButtonSelected:disabled, .clearButton:disabled { opacity: .55; cursor: wait; }
 .compact .previewImage, .compact .previewPlaceholder { height: 104px; }
 .compact .content { gap: var(--space-2); padding: 12px; }
 .compact .markerActions { gap: var(--space-1); }
