@@ -6,12 +6,19 @@ type ExerciseCardProps = {
   exercise: ExercisePresentation;
   compact?: boolean;
   disabled?: boolean;
+  historical?: boolean;
   onMarkerChange?: (placementId: string, marker: ExerciseMarkerChange) => void;
 };
 
-export function ExerciseCard({ exercise, compact = false, disabled = false, onMarkerChange }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, compact = false, disabled = false, historical = false, onMarkerChange }: ExerciseCardProps) {
   const conjugated = exercise.execution.kind === "conjugated";
-  const markerLabel = exercise.marker === "completed"
+  const markerLabel = historical
+  ? exercise.marker === "completed"
+    ? "Exercício realizado"
+    : exercise.marker === "partial"
+      ? "Exercício parcialmente realizado"
+      : "Exercício não marcado"
+  : exercise.marker === "completed"
     ? "Realizado"
     : exercise.marker === "partial"
       ? "Parcialmente realizado"
