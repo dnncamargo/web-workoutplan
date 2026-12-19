@@ -1,5 +1,5 @@
 import { getFirebaseAdminAuth } from "@/lib/firebase/admin";
-import { verifyOwnerAuthorization, type OwnerVerificationResult } from "./owner-auth";
+import { verifyOwnerAuthorization, type OwnerVerificationResult } from "./owner-auth.ts";
 
 export async function authenticateOwnerRequest(request: Request): Promise<OwnerVerificationResult> {
   const ownerUid = process.env.FIREBASE_OWNER_UID?.trim();

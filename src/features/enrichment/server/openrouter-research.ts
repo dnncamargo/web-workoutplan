@@ -1,11 +1,12 @@
 import {
   createExerciseResearchDossier,
+  RESEARCH_PROMPT_VERSION,
   validateResearchAgentOutput,
   type ExerciseResearchDossier,
   type ExerciseResearchRequest,
   type ResearchAgentOutput,
   type ResearchSourceCitation,
-} from "../domain/model";
+} from "../domain/model.ts";
 
 const OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses";
 
@@ -239,7 +240,7 @@ export async function runExerciseResearch(args: {
     citations: extracted.citations,
     generation: {
       model: args.model,
-      promptVersion: "exercise-research-v1",
+      promptVersion: RESEARCH_PROMPT_VERSION,
       ...usage,
     },
     id: (args.createId ?? (() => crypto.randomUUID()))(),
