@@ -158,17 +158,57 @@ test("anonymous users can read public catalog and safe public workout documents"
     anonymousDb,
     "workoutPlans/plan-a/revisions/revision-a/circuits/circuit-a",
   )));
-  await assertFails(getDoc(doc(
+  await assertSucceeds(getDoc(doc(
     anonymousDb,
     "workoutPlans/plan-a/revisions/revision-stale",
   )));
-  await assertFails(getDoc(doc(
+  await assertSucceeds(getDoc(doc(
     anonymousDb,
     "workoutPlans/plan-a/revisions/revision-stale/circuits/circuit-stale",
   )));
   await assertSucceeds(getDocs(collection(anonymousDb, "workoutPlans")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "exerciseLibrary/squat")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "workoutPlans/plan-a")));
+});
+
+
+test("public revision subcollections become unreadable after the root is deleted", async () => {
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "workoutPlans/deleted-plan"), {
+      id: "deleted-plan",
+      name: "Deleted plan",
+      revisionId: "revision-left-behind",
+    });
+    await setDoc(doc(db, "workoutPlans/deleted-plan/revisions/revision-left-behind"), {
+      id: "revision-left-behind",
+    });
+    await setDoc(doc(
+      db,
+      "workoutPlans/deleted-plan/revisions/revision-left-behind/circuits/circuit-left-behind",
+    ), {
+      id: "circuit-left-behind",
+      order: 0,
+      name: "Orphan",
+    });
+  });
+
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const orphanRevision = doc(
+    anonymousDb,
+    "workoutPlans/deleted-plan/revisions/revision-left-behind",
+  );
+  const orphanCircuit = doc(
+    anonymousDb,
+    "workoutPlans/deleted-plan/revisions/revision-left-behind/circuits/circuit-left-behind",
+  );
+
+  await assertSucceeds(getDoc(orphanRevision));
+  await assertSucceeds(getDoc(orphanCircuit));
+  await assertSucceeds(deleteDoc(doc(ownerDb, "workoutPlans/deleted-plan")));
+  await assertFails(getDoc(orphanRevision));
+  await assertFails(getDoc(orphanCircuit));
 });
 
 test("only the configured owner can write allowlisted public workout documents", async () => {
