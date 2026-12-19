@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { OwnerAccessNotice } from "@/components/auth/owner-access-notice";
 import { Icon, type IconName } from "@/components/ui/icon";
+import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import styles from "./app-shell.module.css";
 
@@ -59,7 +60,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       return (
         <main className={styles.accessState}>
           <section className={styles.denied}>
-            <p className={styles.accessError} role="alert">{error}</p>
+            <InlineNotice tone="error">{error}</InlineNotice>
             <Link className={styles.signInLink} href={loginHref}>Ir para o acesso</Link>
           </section>
         </main>
@@ -81,7 +82,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             <h1>Esta conta não tem acesso ao espaço privado.</h1>
             <p>Entre com a conta Google identificada como proprietária deste aplicativo.</p>
             <button type="button" onClick={() => void signOut()}>Sair desta conta</button>
-            {error && <p className={styles.accessError} role="alert">{error}</p>}
+            {error && <InlineNotice tone="error">{error}</InlineNotice>}
           </section>
         </main>
       );
