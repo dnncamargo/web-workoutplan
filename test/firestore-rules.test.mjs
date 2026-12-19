@@ -139,6 +139,14 @@ test("anonymous users can read public catalog and safe public workout documents"
       order: 0,
       name: "Principal",
     });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-stale"), {
+      id: "revision-stale",
+    });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-stale/circuits/circuit-stale"), {
+      id: "circuit-stale",
+      order: 0,
+      name: "Obsolete",
+    });
   });
 
   const anonymousDb = environment.unauthenticatedContext().firestore();
@@ -149,6 +157,14 @@ test("anonymous users can read public catalog and safe public workout documents"
   await assertSucceeds(getDoc(doc(
     anonymousDb,
     "workoutPlans/plan-a/revisions/revision-a/circuits/circuit-a",
+  )));
+  await assertFails(getDoc(doc(
+    anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-stale",
+  )));
+  await assertFails(getDoc(doc(
+    anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-stale/circuits/circuit-stale",
   )));
   await assertSucceeds(getDocs(collection(anonymousDb, "workoutPlans")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "exerciseLibrary/squat")));
@@ -429,6 +445,36 @@ test("saving sheets writes private source and flat public projection for simple 
     ownerDb,
     "workoutPlans/sheet-a/revisions",
   ))).size, 0);
+});
+
+
+test("concurrent saves preserve the revision selected by the public root", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const original = workoutSheet("sheet-concurrent", "placement-original");
+  await saveWorkoutSheet(ownerDb, ownerUid, original);
+
+  const nextA = { ...original, name: "Treino concorrente A" };
+  const nextB = { ...original, name: "Treino concorrente B" };
+  await Promise.all([
+    saveWorkoutSheet(ownerDb, ownerUid, nextA),
+    saveWorkoutSheet(ownerDb, ownerUid, nextB),
+  ]);
+
+  const root = await getDoc(doc(ownerDb, "workoutPlans/sheet-concurrent"));
+  const revisionId = root.data()?.revisionId;
+  assert.equal(typeof revisionId, "string");
+  assert.equal(
+    (await getDoc(doc(ownerDb, "workoutPlans/sheet-concurrent/revisions/" + revisionId))).exists(),
+    true,
+  );
+
+  const publicSheet = await getPublicWorkoutSheet(ownerDb, "sheet-concurrent");
+  assert.equal(publicSheet?.name, root.data()?.name);
+
+  const revisions = await getDocs(collection(ownerDb, "workoutPlans/sheet-concurrent/revisions"));
+  assert.deepEqual(revisions.docs.map((item) => item.id), [revisionId]);
 });
 
 test("occurrence transactions serialize the active workout and preserve completion history", async () => {
