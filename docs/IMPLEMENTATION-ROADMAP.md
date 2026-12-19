@@ -1,73 +1,158 @@
 # Roteiro de implementação — WorkoutPlan
 
-Este roteiro organiza o trabalho conforme as decisões aprovadas em DOMAIN-DECISIONS.md. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
+Este roteiro organiza o trabalho conforme as decisões aprovadas em `DOMAIN-DECISIONS.md`. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
+
+Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. As etapas posteriores registram direções futuras de planejamento: seus escopos, critérios de aceitação e decisões técnicas ainda precisam ser detalhados antes da implementação.
 
 ## Estado da base
 
 - Scaffold Next.js, TypeScript, React e CSS Modules; Firebase Authentication com Google.
-- Firebase Firestore client SDK, Security Rules e testes do Emulator fazem parte da implementação do Incremento 3.
-- Modelo de domínio e validadores de exercícios, fichas, snapshots e ocorrências estão implementados em src/features/*/domain/model.ts.
-- Telas estruturais continuam sendo pontos de entrada; biblioteca, edição de fichas, execução, calendário e histórico ainda precisam da interface funcional.
-- Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte do modelo aprovado. O produto permanece no Firebase Spark.
+- Firebase Firestore client SDK, repositórios, Security Rules e testes do Emulator implementados no Incremento 3.
+- Modelos de domínio e validadores de exercícios, fichas, snapshots e ocorrências implementados em `src/features/*/domain/model.ts`.
+- Biblioteca pessoal de exercícios, consulta ao catálogo público, CRUD de fichas, circuitos e prescrições implementados no Incremento 4.
+- A próxima etapa funcional é conectar a estrutura existente à experiência de Hoje, execução, histórico e calendário.
+- O produto permanece no Firebase Spark. Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte da arquitetura aprovada até aqui; qualquer necessidade futura depende de decisão específica.
+- A configuração e a implantação das Security Rules em produção permanecem uma etapa operacional separada, sujeita a revisão e autorização explícita.
 
 ## Incrementos concluídos
 
 ### Incremento 0 — Auditoria e estabilização do scaffold
 
-Concluído. Estabilizou a configuração local e verificações do projeto.
+Concluído. Estabilizou a configuração local e as verificações do projeto.
 
 ### Incremento 1 — Firebase e autenticação inicial
 
-Concluído. Login Google, persistência local da sessão e configuração inicial do Firebase estão versionados. Regras de produção permanecem default-deny até revisão e implantação manual.
+Concluído. Login Google, persistência local da sessão, recuperação da autenticação e configuração inicial do Firebase estão versionados. As regras de produção permanecem default-deny até revisão e implantação manual autorizada.
 
 ### Incremento 2 — Fundação do domínio e contratos de dados
 
-Concluído. Os contratos aprovados estão implementados em:
-- src/features/exercises/domain/model.ts
-- src/features/workouts/domain/model.ts
-- src/features/occurrences/domain/model.ts
+Concluído e integrado. Os contratos aprovados estão implementados em:
 
-Os testes de domínio verificam validação estrita, relações base/variação, anatomia, prescrições, projeção pública, snapshots, datas civis e transições de ocorrência.
+- `src/features/exercises/domain/model.ts`
+- `src/features/workouts/domain/model.ts`
+- `src/features/occurrences/domain/model.ts`
 
-## Incremento 3 — Persistência Firestore e segurança
+Os testes de domínio verificam validação estrita, relações base/variação, anatomia, prescrições, projeção pública, snapshots, datas civis e transições de ocorrência. A implementação foi integrada pela [PR #7](https://github.com/dnncamargo/web-workoutplan/pull/7).
 
-Objetivo: persistir as entidades de domínio com isolamento por UID, manter uma projeção pública segura das fichas e serializar as transições da ocorrência ativa entre abas e dispositivos.
+### Incremento 3 — Persistência Firestore e segurança
 
-Escopo:
-- inicialização reutilizável do Firestore no cliente, com opção explícita e local para conectar ao Emulator;
-- repositório privado de exercícios, com validação da coleção e proteção de referências usadas por variações ou fichas;
-- repositório de fichas com revisão pública normalizada: documentos separados para circuitos, placements e etapas, publicados pela troca atômica do ponteiro da raiz junto à ficha privada;
-- repositório de ocorrências com snapshot, marcações, conclusão manual, reconciliação automática e histórico;
-- documento users/{uid}/activeWorkout/current como ponto único de serialização transacional da ocorrência ativa;
-- Security Rules com allowlists de campos e tipos para cada documento público, catálogo do sistema somente leitura e todos os documentos pessoais protegidos por UID;
-- testes do Emulator para autorização, persistência, projeção, transições, idempotência e seleção concorrente.
+Concluído e integrado pela [PR #8](https://github.com/dnncamargo/web-workoutplan/pull/8).
 
-Fora do escopo: interface CRUD, implantação de Security Rules na produção, configuração de appConfig/owner em produção, IA, Storage, Cloud Functions, Cloud Scheduler ou dependências novas.
+- Inicialização reutilizável do Firestore no cliente, com opção local para conexão ao Emulator.
+- Repositório privado de exercícios, com validação da coleção e proteção de referências usadas por variações ou fichas.
+- Repositório de fichas com revisão pública normalizada e publicação por troca atômica do ponteiro da raiz.
+- Repositório de ocorrências com snapshot, marcações, conclusão manual, reconciliação automática e histórico.
+- Documento `users/{uid}/activeWorkout/current` como ponto único de serialização transacional da ocorrência ativa.
+- Security Rules com allowlists de campos e tipos, catálogo do sistema somente leitura e documentos pessoais protegidos por UID.
+- Testes do Emulator para autorização, persistência, projeção, transições, idempotência e seleção concorrente.
 
-Critério de conclusão:
-- todas as verificações locais passarem (test:domain, test:firestore, lint, typecheck e build);
-- confirmar que a gravação e leitura privada/publica funcionam no Emulator;
-- confirmar que duas seleções concorrentes mantêm exatamente uma ocorrência ativa;
-- revisar o diff completo e a documentação;
-- manter regras não implantadas na produção até a etapa manual autorizada.
+A implantação das regras e a configuração do proprietário em produção não são consideradas concluídas por esta etapa.
 
-## Incremento 4 — Biblioteca de exercícios e fichas
+### Incremento 4 — Biblioteca de exercícios e fichas
 
-Implementar a interface de cadastro/edição e organização dos exercícios pessoais, fichas e circuitos, usando os repositórios do Incremento 3 e os contratos do Incremento 2. Não duplicar validação de domínio nem introduzir estados ou campos não aprovados.
+Concluído e integrado pela [PR #9](https://github.com/dnncamargo/web-workoutplan/pull/9), no commit `8c1c09f7e80d8ec59b283c8e229f996e27225f06`.
 
-**Implementação remota na branch `feat/increment-4-library-sheets`; validação local pendente.**
+**Biblioteca de exercícios:**
 
-- Biblioteca com busca, consulta do catálogo público, CRUD dos exercícios pessoais, relações base/variação e definição de etapas conjugadas.
-- A estrutura de execução de exercícios referenciados por fichas fica protegida contra alterações que invalidariam prescrições existentes.
-- Lista pública de fichas com identificação das fichas próprias e ações privadas de edição/exclusão.
-- Editor de fichas com circuitos e exercícios ordenáveis, prescrições simples e por etapa, carga fixa, drop-set, repetições, duração e execução até a falha.
-- A persistência utiliza exclusivamente os repositórios existentes e a projeção pública allowlisted.
-- Lint, typecheck, testes do Emulator e build ainda precisam ser executados na worktree local antes da abertura de PR.
+- Busca e consulta ao catálogo público.
+- CRUD dos exercícios pessoais.
+- Relações entre exercício-base e variações.
+- Definição de exercícios conjugados com etapas ordenadas.
+- Proteção contra exclusão ou alteração estrutural que invalide referências usadas por fichas.
 
-## Incremento 5 — Hoje, execução e histórico
+**Fichas de treinamento:**
 
-Implementar a experiência mobile-first do treino ativo: selecionar ficha, pedir confirmação ao substituir, exibir circuitos, marcar exercícios, concluir manualmente, reconciliar conclusão automática ao retomar e consultar histórico de snapshots. Preservar os contratos de ocorrência e os limites de registro já aprovados.
+- Consulta pública de fichas e identificação das fichas próprias.
+- Criação, edição e exclusão das próprias fichas.
+- Organização em circuitos e ordenação de exercícios.
+- Prescrições simples e por etapa de exercício conjugado.
+- Carga fixa, drop-set, repetições, duração e execução até a falha.
+
+A PR teve CI aprovado, incluindo testes de domínio, testes do Firestore Emulator, lint, typecheck e build. O Incremento 4 está integrado; uma rodada ampla de refinamento da experiência mobile permanece adiada para uma etapa posterior.
+
+## Incremento 5 — Hoje, execução, histórico e calendário
+
+Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizando os contratos e repositórios existentes.
+
+- **Hoje sem treino ativo:** apresentar as fichas disponíveis e permitir selecionar uma ficha para iniciar.
+- **Substituição:** solicitar confirmação antes de trocar uma ocorrência ativa por outra.
+- **Treino ativo:** exibir os circuitos e exercícios da ficha selecionada, com navegação adequada ao celular.
+- **Marcação:** permitir marcar cada posição de exercício como realizada ou parcialmente realizada. Em exercícios conjugados, a marcação continua sendo única para o exercício completo.
+- **Conclusão manual:** permitir finalizar o treino independentemente das marcações individuais.
+- **Conclusão automática:** reconciliar a ocorrência quando a aplicação for retomada após a mudança da data civil, preservando as regras de data já aprovadas.
+- **Histórico:** consultar ocorrências concluídas e seus snapshots, preservando a versão da ficha utilizada em cada treino.
+- **Calendário:** consultar o histórico por data, usando a data da atividade (`selectedOn`). O calendário é para consulta, não para agendamento futuro.
+
+Preservar os contratos de ocorrência e os limites de registro aprovados. Não adicionar registro individual de séries, repetições ou alterações de carga, cronômetro obrigatório, automação de circuitos ou marcações independentes para etapas de conjugados.
+
+## Planejamento futuro — etapas a detalhar
+
+As etapas abaixo registram objetivos considerados para a evolução do produto. Não são especificações fechadas nem autorização para ampliar o escopo dos incrementos 0 a 5. Cada etapa deverá ter seu próprio levantamento, decisões de produto, critérios de aceitação e avaliação técnica.
+
+### Incremento 6 — Inteligência e enriquecimento dos exercícios
+
+Enriquecer a biblioteca com informações complementares produzidas ou selecionadas com auxílio de IA, associadas a cada exercício.
+
+Possíveis conteúdos:
+
+- **Orientações do treinador:** dicas de execução, postura, respiração, controle do movimento e erros comuns.
+- **Demonstrações em vídeo:** referências audiovisuais que ajudem a compreender a execução do exercício.
+- **Musculatura:** explicações sobre músculos principais, secundários e estabilizadores envolvidos.
+- **Articulações:** informações sobre articulações e movimentos articulares envolvidos.
+- **Biomecânica e cuidados:** explicações complementares sobre a mecânica do movimento e pontos de atenção.
+
+Diretrizes iniciais para o planejamento:
+
+- Manter separados os dados próprios e estruturais do exercício e o conteúdo complementar gerado por IA.
+- O enriquecimento não deve alterar silenciosamente a identidade, as prescrições ou os dados cadastrados e revisados pelo usuário.
+- Prever rastreabilidade e revisão do conteúdo, incluindo referências/fontes quando aplicáveis e informação sobre sua geração ou atualização.
+- Avaliar qualidade, confiabilidade e segurança das orientações, especialmente em informações anatômicas e de execução.
+- Definir posteriormente provedor/modelo, estratégia de geração e atualização, persistência, revisão pelo usuário, tratamento de vídeos e custos. Nenhuma dessas escolhas técnicas está aprovada ainda.
+
+### Incremento 7 — Integração opcional com Apple Health
+
+Estudar uma forma opcional de receber ou importar informações do Apple Health autorizadas pelo usuário.
+
+- A hipótese inicial é avaliar o aplicativo Atalhos (Shortcuts) do iOS como possível ponte para enviar informações ao WorkoutPlan.
+- A solução inicialmente considerada não exige desenvolver um aplicativo nativo para iOS nem depender de Apple Watch.
+- A viabilidade técnica, os tipos de dados suportados, permissões, fluxo de envio, sincronização, privacidade e tratamento de duplicidades precisam ser investigados antes de definir a implementação.
+- Não assumir acesso direto ao HealthKit por uma aplicação web/PWA nem tratar o uso de Atalhos como solução já validada.
+
+### Incremento 8 — Evolução e avaliações
+
+Planejar consultas e visualizações simples sobre a evolução do treinamento e avaliações registradas pelo usuário.
+
+- Utilizar dados que o WorkoutPlan efetivamente armazena e que tenham significado definido.
+- Definir quais avaliações serão registradas, sua periodicidade e como serão consultadas.
+- Evitar métricas ou indicadores que dependam de séries, cargas executadas, medidas ou outros dados que não façam parte do registro aprovado.
+- A relação com dados eventualmente importados do Apple Health deverá ser definida após a investigação do Incremento 7.
+
+### Incremento 9 — Refinamento geral da experiência mobile
+
+Realizar uma avaliação ponta a ponta da experiência depois que os principais fluxos estiverem funcionais. A expectativa é de uso predominantemente em celular (aproximadamente 95%).
+
+Pontos já identificados para orientar a avaliação:
+
+- Preferir ações diretas e botões claros a dropdowns em listas que podem crescer.
+- Preferir switches ou controles segmentados quando forem mais adequados que menus suspensos.
+- Buscar composições compactas, inclusive em três colunas quando houver legibilidade.
+- Reduzir rolagem vertical desnecessária e avaliar áreas de rolagem controlada.
+- Ao editar um artefato, manter a área de edição visível ou ancorar a navegação nela.
+- Revisar acessibilidade, hierarquia visual, estados vazios, mensagens, confirmações e consistência entre telas.
+
+O refinamento deverá preservar a identidade visual e os contratos de domínio aprovados. Não deve introduzir funcionalidades novas apenas como consequência de ajustes visuais.
+
+## Preparação operacional de produção — atividade separada
+
+A conclusão dos incrementos funcionais não significa que a configuração de produção esteja pronta. Antes de considerar a operação em produção concluída, será necessário:
+
+- Configurar `appConfig/owner` no projeto Firebase de produção.
+- Revisar e aprovar explicitamente a implantação das Security Rules.
+- Verificar autenticação, acesso privado e projeções públicas no ambiente de produção.
+- Conferir o estado dos deployments e a configuração da Vercel.
+
+Não executar essas ações sem autorização explícita. O plano Firebase permanece Spark; uma migração para Blaze não está autorizada.
 
 ## Critério de encerramento
 
-Para cada incremento, executar validações pertinentes ao escopo, revisar git diff --check e o diff completo, atualizar documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem DEVELOPMENT-WORKFLOW.md e AGENTS.md. A implantação de regras de produção é uma ação separada e exige aprovação explícita.
+Para cada incremento, executar as validações pertinentes ao escopo, revisar `git diff --check` e o diff completo, atualizar a documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem `DEVELOPMENT-WORKFLOW.md` e `AGENTS.md`. A implantação de regras de produção é uma ação separada e exige aprovação explícita.
