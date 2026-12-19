@@ -52,3 +52,78 @@
   .rowActions { flex-direction: column; align-items: stretch; }
   .rowActions button { min-height: 36px; }
 }
+
+.confirmDialog {
+  width: min(440px, calc(100% - 32px));
+  max-width: 440px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-modal);
+}
+.confirmDialog::backdrop {
+  background: rgb(24 32 51 / 44%);
+  backdrop-filter: blur(2px);
+}
+.confirmDialogContent {
+  display: grid;
+  gap: var(--space-3);
+  padding: 24px;
+}
+.confirmEyebrow {
+  color: var(--color-text-secondary);
+  font-size: var(--font-caption);
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.confirmDialogContent h2 {
+  margin: 0;
+  font-size: var(--font-section-title);
+  font-weight: 600;
+}
+.confirmDialogContent p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-secondary);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.confirmDialogContent p strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.confirmActions button {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: var(--font-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.confirmDeleteButton {
+  border: 1px solid var(--color-danger);
+  background: var(--color-danger);
+  color: var(--color-text-inverse);
+}
+.confirmDeleteButton:hover {
+  border-color: #941b13;
+  background: #941b13;
+}
+@media (max-width: 480px) {
+  .confirmDialogContent { padding: 20px; }
+  .confirmActions { display: grid; grid-template-columns: 1fr 1fr; }
+}
