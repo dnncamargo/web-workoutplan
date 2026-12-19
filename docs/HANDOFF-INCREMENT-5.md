@@ -4,7 +4,7 @@
 
 - Repositório: `dnncamargo/web-workoutplan`.
 - Branch: `feat/increment-5-today-workout-history`, criada sobre a branch documental `docs/update-implementation-roadmap` (base integrada `38ab3d97eed85f9b99db0b1c7bf51af6ba5028a3`).
-- Commit do Incremento 5: `775ed81` (SHA completo será fixado após o commit documental final).
+- Commit de implementação do Incremento 5: `dc0048599dc6cf33bfcaba8dd8f923ca9bd0e68b`.
 - O documento de roadmap recebido foi preservado e os Incrementos 6 a 9 permanecem futuros.
 
 ## Resumo
