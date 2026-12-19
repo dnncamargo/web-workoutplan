@@ -133,6 +133,7 @@ test("anonymous users can read public catalog and safe public workout documents"
     });
     await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-a"), {
       id: "revision-a",
+      status: "published",
     });
     await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-a/circuits/circuit-a"), {
       id: "circuit-a",
@@ -141,11 +142,21 @@ test("anonymous users can read public catalog and safe public workout documents"
     });
     await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-stale"), {
       id: "revision-stale",
+      status: "published",
     });
     await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-stale/circuits/circuit-stale"), {
       id: "circuit-stale",
       order: 0,
       name: "Obsolete",
+    });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-pending"), {
+      id: "revision-pending",
+      status: "pending",
+    });
+    await setDoc(doc(db, "workoutPlans/plan-a/revisions/revision-pending/circuits/circuit-pending"), {
+      id: "circuit-pending",
+      order: 0,
+      name: "Not yet published",
     });
   });
 
@@ -166,6 +177,14 @@ test("anonymous users can read public catalog and safe public workout documents"
     anonymousDb,
     "workoutPlans/plan-a/revisions/revision-stale/circuits/circuit-stale",
   )));
+  await assertFails(getDoc(doc(
+    anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-pending",
+  )));
+  await assertFails(getDoc(doc(
+    anonymousDb,
+    "workoutPlans/plan-a/revisions/revision-pending/circuits/circuit-pending",
+  )));
   await assertSucceeds(getDocs(collection(anonymousDb, "workoutPlans")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "exerciseLibrary/squat")));
   await assertSucceeds(getDoc(doc(otherAccountDb, "workoutPlans/plan-a")));
@@ -182,6 +201,7 @@ test("public revision subcollections become unreadable after the root is deleted
     });
     await setDoc(doc(db, "workoutPlans/deleted-plan/revisions/revision-left-behind"), {
       id: "revision-left-behind",
+      status: "published",
     });
     await setDoc(doc(
       db,
@@ -241,7 +261,13 @@ test("only the configured owner can write allowlisted public workout documents",
   await assertFails(setDoc(doc(ownerDb, "exerciseLibrary/owner-write"), baseExercise()));
 
   const revision = doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b");
-  await assertSucceeds(setDoc(revision, { id: "revision-b" }));
+  await assertSucceeds(setDoc(revision, { id: "revision-b", status: "pending" }));
+  await assertSucceeds(updateDoc(revision, { status: "published" }));
+  await assertFails(updateDoc(revision, { status: "pending" }));
+  await assertFails(setDoc(
+    doc(ownerDb, "workoutPlans/plan-b/revisions/revision-published-direct"),
+    { id: "revision-published-direct", status: "published" },
+  ));
   await assertFails(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/circuits/circuit-b"),
     { id: "circuit-b", order: 0, ownerId: ownerUid },
