@@ -173,3 +173,17 @@ Não executar essas ações sem autorização explícita. O plano Firebase perma
 ## Critério de encerramento
 
 Para cada incremento, executar as validações pertinentes ao escopo, revisar `git diff --check` e o diff completo, atualizar a documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem `DEVELOPMENT-WORKFLOW.md` e `AGENTS.md`. A implantação de regras de produção é uma ação separada e exige aprovação explícita.
+
+
+### Decisões de produto aprovadas para o Incremento 6
+
+- Cada exercício poderá ter nome original e nome em português brasileiro. O original será preservado; o português será o título principal e base da ordenação alfabética quando disponível.
+- Todo conteúdo produzido/enriquecido por IA será apresentado em português brasileiro, mesmo quando pesquisado em outros idiomas; termos técnicos originais podem acompanhar a tradução quando úteis.
+- O fluxo de enriquecimento terá dois agentes: Research Agent (pesquisa e estrutura evidências) e Validation Agent (revisão crítica independente). Nenhum publica diretamente.
+- O usuário mantém a autoridade de aprovação, podendo editar, rejeitar, solicitar correção/nova pesquisa ou consultar professores. Pareceres externos podem ser registrados sem contas próprias de professores na primeira versão.
+- A interface terá “Sinalizar como incorreta”, sem justificativa obrigatória, categorias de problema e observação opcional. A contestação será vinculada ao item específico e passará por nova pesquisa, validação e decisão humana, com histórico preservado.
+- Fontes, licenças, autoria, datas de verificação e proveniência devem ser rastreáveis. Preservar cópias somente quando permitido; indisponibilidade de fonte deve gerar busca de alternativa, sem substituição silenciosa.
+- Vercel Blob é candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria do uso no repositório dnncamargo/web-slideshow e a testes CRUD, MIME real, integridade, segurança e consistência.
+- GIFs são opcionais. YouTube e Instagram serão referências externas com incorporação oficial quando permitida e fallback para abertura na plataforma; não copiar vídeos de terceiros.
+- Separar conteúdo, fontes/metadados e arquivos. Firestore e Vercel Blob são candidatos para essas responsabilidades, sujeitos à auditoria. Firebase Spark permanece como restrição; não presumir serviços pagos, Storage ou tarefas agendadas.
+- Essas decisões são de produto. Modelos de dados, provedores, custos, periodicidade de verificação, armazenamento e contratos técnicos continuam sujeitos à AUDIT / EVIDENCE / DECISION antes da implementação.
