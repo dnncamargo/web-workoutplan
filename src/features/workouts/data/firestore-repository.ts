@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  runTransaction,
   writeBatch,
   type DocumentReference,
   type Firestore,
@@ -425,21 +426,32 @@ export async function saveWorkoutSheet(
 
   await commitPendingWrites(db, writes);
 
-  const finalBatch = writeBatch(db);
-  finalBatch.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
-  finalBatch.set(rootReference, {
-    id: sheet.id,
-    name: projection.name,
-    revisionId,
-  });
-  await finalBatch.commit();
-
-  // Publish the new immutable revision first, then remove obsolete public copies.
-  const revisions = await getDocs(collection(db, rootPath + "/revisions"));
-  for (const previousRevision of revisions.docs) {
-    if (previousRevision.id !== revisionId) {
-      await deletePublicRevision(db, sheet.id, previousRevision.id);
+  // Serialize publication through the root document. Only remove the revision
+  // that was current immediately before this transaction, never a concurrent writer's
+  // newly staged or newly published revision.
+  const previousRevisionId = await runTransaction(db, async (transaction) => {
+    const currentRoot = await transaction.get(rootReference);
+    let previousId: string | undefined;
+    if (currentRoot.exists()) {
+      const currentData = currentRoot.data();
+      if (typeof currentData.revisionId !== "string" || !currentData.revisionId) {
+        throw new Error("The existing public workout sheet root is malformed.");
+      }
+      assertFirestoreDocumentId(currentData.revisionId, "previous revisionId");
+      previousId = currentData.revisionId;
     }
+
+    transaction.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
+    transaction.set(rootReference, {
+      id: sheet.id,
+      name: projection.name,
+      revisionId,
+    });
+    return previousId && previousId !== revisionId ? previousId : undefined;
+  });
+
+  if (previousRevisionId) {
+    await deletePublicRevision(db, sheet.id, previousRevisionId);
   }
   return projection;
 }
