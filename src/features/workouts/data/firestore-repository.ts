@@ -313,7 +313,11 @@ async function readPublicRevision(
 ): Promise<PublicWorkoutSheetView["circuits"]> {
   const revision = revisionPath(sheetId, revisionId);
   const revisionSnapshot = await getDoc(doc(db, revision));
-  if (!revisionSnapshot.exists() || revisionSnapshot.data().id !== revisionId) {
+  if (
+    !revisionSnapshot.exists() ||
+    revisionSnapshot.data().id !== revisionId ||
+    revisionSnapshot.data().status !== "published"
+  ) {
     throw new Error("The public workout sheet revision is missing or malformed.");
   }
 
@@ -383,7 +387,7 @@ export async function saveWorkoutSheet(
   const revision = revisionPath(sheet.id, revisionId);
   const writes: PendingWrite[] = [{
     reference: doc(db, revision),
-    data: { id: revisionId },
+    data: { id: revisionId, status: "pending" },
   }];
 
   projection.circuits.forEach((circuit, circuitOrder) => {
@@ -441,7 +445,14 @@ export async function saveWorkoutSheet(
       previousId = currentData.revisionId;
     }
 
+    const revisionReference = doc(db, revision);
+    const revisionSnapshot = await transaction.get(revisionReference);
+    if (!revisionSnapshot.exists() || revisionSnapshot.data().status !== "pending") {
+      throw new Error("The staged public workout revision is missing or already published.");
+    }
+
     transaction.set(doc(db, sheetsPath(ownerId) + "/" + sheet.id), sheet);
+    transaction.update(revisionReference, { status: "published" });
     transaction.set(rootReference, {
       id: sheet.id,
       name: projection.name,
