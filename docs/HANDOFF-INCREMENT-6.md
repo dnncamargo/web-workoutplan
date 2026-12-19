@@ -140,14 +140,7 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 
 ## Entrega esperada da próxima sessão
 
-A próxima sessão deve começar confirmando o merge e a sincronização local de main, depois executar a auditoria do escopo do Incremento 6. Apresentar ao usuário:
-1. evidências do estado atual do código e dos serviços;
-2. componentes e contratos reutilizáveis;
-3. lacunas e riscos;
-4. decisões de produto/técnicas que realmente precisam de aprovação;
-5. proposta de primeira fatia de implementação e critérios de aceite.
-
-Só depois da decisão do usuário, preparar um prompt de implementação ou executar a modalidade explicitamente escolhida. Não iniciar alterações de código apenas com base na lista de possibilidades deste handoff.
+A auditoria inicial do Incremento 6 foi realizada em 19/12/2026 e as decisões técnicas já aprovadas estão consolidadas em `AI-ENRICHMENT-DECISIONS.md`. O próximo passo é definir a modalidade da primeira fatia de implementação (execução local pelo Codex ou implementação remota explicitamente delegada), confirmar novamente a base Git e então trabalhar somente em branch própria. A atualização documental não iniciou implementação de código nem alterou serviços externos.
 
 
 ## Decisões de produto aprovadas nesta sessão
@@ -162,7 +155,7 @@ Só depois da decisão do usuário, preparar um prompt de implementação ou exe
 
 ### Dois agentes especializados
 - Research Agent: pesquisa fontes confiáveis, reúne evidências, localiza recursos visuais/audiovisuais, registra origem e condições de uso e produz dossiê estruturado em português. Não publica nem aprova o próprio conteúdo.
-- Validation Agent: revisa textualmente as afirmações, fontes, coerência anatômica/biomecânica, traduções e lacunas de evidência. Pode consultar exclusivamente as URLs já fornecidas pelo Research Agent, usando `openrouter:web_fetch`, para conferir se as páginas originais sustentam as afirmações. Não usa `web_search`, não descobre novas fontes, não avalia imagens/vídeos, não aprova nem publica.
+- Validation Agent: revisa textualmente as afirmações, fontes, coerência anatômica/biomecânica, traduções e lacunas de evidência. Consulta páginas originais somente pela ferramenta server-side `fetch_dossier_source`, que aceita URLs exatas da allowlist construída a partir do dossiê do Research Agent. Não recebe `web_search` nem `web_fetch` nativos, não descobre novas fontes, não avalia imagens/vídeos, não aprova nem publica.
 - A validação é uma análise crítica separada, com consulta restrita às URLs reunidas pelo Research Agent; não equivale a uma nova pesquisa independente nem a uma revisão científica especializada. O parecer automatizado não substitui a revisão humana.
 - O usuário é o responsável pela aprovação editorial. Pode discordar, editar, rejeitar, solicitar nova pesquisa/correção ou consultar professores.
 - Professores podem contribuir com pareceres especializados, registrados pelo usuário; não é necessário implementar contas próprias para eles na primeira versão.
@@ -189,15 +182,15 @@ Só depois da decisão do usuário, preparar um prompt de implementação ou exe
 - Separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos. Firestore é candidato para registros/metadados/versões; Blob para binários, sujeito à auditoria.
 - Firebase Spark permanece como restrição. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviço pago adicional.
 
-### Auditoria obrigatória antes da implementação
-- Inspecionar modelos, contratos, validações, repositórios e Security Rules do WorkoutPlan.
-- Auditar no repositório dnncamargo/web-slideshow a implementação real de Vercel Blob, incluindo rotas, autenticação, autorização, upload, CRUD, MIME, integridade, limites e testes.
-- Auditar a integração real de IA/OpenRouter e a capacidade de pesquisa/recuperação de fontes; não assumir que está ativa.
-- Avaliar fontes, licenças, custos, limites e mecanismos oficiais de incorporação.
-- Definir contratos para dossiê, parecer, afirmações/fontes, estados, sinalizações, correções e versões.
-- Definir migração/compatibilidade dos dois títulos, busca, ordenação e exibição.
-- Definir comportamento para divergência, ausência de evidência, mídia indisponível e falha dos agentes.
-- Não iniciar implementação, contratar serviços, alterar Firebase/Vercel ou migrar plano sem as decisões e autorizações aplicáveis.
+### Auditoria e decisões técnicas registradas em 19/12/2026
+- Stack confirmada: Next.js 16.4.6, React 19.3.1, TypeScript e Firebase Client SDK. Não havia Route Handlers/API routes, Firebase Admin SDK ou integração server-side OpenRouter no código auditado.
+- `OPENROUTER_API_KEY` estava configurada como variável de ambiente, mas não era consumida pelo código. Nenhum segredo foi alterado ou revelado durante a auditoria.
+- O backend novo deverá usar Route Handler do App Router no runtime Node.js padrão.
+- Pesquisa: DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`). Validação textual: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`).
+- A consulta do Validation Agent será feita por ferramenta própria server-side com allowlist de URLs exatas e proteções SSRF; o `openrouter:web_fetch` nativo não será exposto ao validador.
+- Autenticação: Firebase Admin SDK `verifyIdToken` e comparação do UID verificado com `FIREBASE_OWNER_UID`; as credenciais administrativas serão provisionadas pelo usuário somente quando necessário.
+- Permanecem para as próximas decisões de implementação: persistência/versionamento, schemas completos, limites operacionais/custos, testes e eventual armazenamento de mídia. Auditar Vercel Blob apenas se essa opção entrar no escopo.
+- Não alterar Firebase/Vercel, provisionar credenciais, migrar para Blaze ou realizar deploy sem autorização específica.
 
 
 ## Histórico documental dos incrementos anteriores
@@ -217,12 +210,12 @@ Os registros de Incrementos 0, 1, 3 e 4 são reconstruções documentais retrosp
 
 Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro normativo das decisões desta etapa. Em resumo:
 
-- Research Agent: DeepSeek Flash via OpenRouter, com pesquisa web.
+- Research Agent: DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`) via OpenRouter, com pesquisa web.
 - Validation Agent: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) via OpenRouter, exclusivamente para validação textual.
 - Não haverá validação visual por IA. O usuário inspecionará imagens e vídeos na interface e decidirá aceitar/rejeitar cada recurso.
-- O validador recebe afirmações, fontes e trechos relevantes e pode consultar, via `openrouter:web_fetch`, somente as URLs presentes no dossiê do Research Agent. Não usa `web_search`, não descobre novas fontes e não avalia mídia visual.
+- O validador recebe afirmações, fontes e trechos relevantes e consulta páginas originais somente pela ferramenta própria server-side `fetch_dossier_source`, restrita a URLs exatas do dossiê. Não recebe `web_search` nem `web_fetch` nativos, não descobre novas fontes e não avalia mídia visual.
 - Uma chamada de validação por dossiê como padrão; revalidação apenas direcionada ao que mudou ou falhou.
 - Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
 - O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.
 
-A decisão dos modelos não elimina a auditoria técnica pendente: confirmar variantes/model IDs, preço e compatibilidade atuais; ler a documentação local do Next.js antes de criar rotas; definir autenticação server-side/Firebase Admin; persistência e regras; e auditar Vercel Blob antes de decidir se será usado. Nenhuma implementação, PR ou merge foi autorizada por estas decisões.
+Os modelos, a autenticação server-side e o mecanismo de consulta restrita do Validation Agent estão decididos. Permanecem pendentes a definição detalhada de persistência/versionamento, schemas, limites de custo/uso, testes e eventual auditoria de Vercel Blob caso armazenamento de mídia entre no escopo. A primeira fatia de implementação ainda precisa ser explicitamente autorizada e executada em branch própria.

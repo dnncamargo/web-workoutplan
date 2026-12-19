@@ -27,30 +27,32 @@ Ficam fora deste incremento: chatbot, criação automática de fichas ou prescri
 
 1. O proprietário solicita o enriquecimento de um exercício.
 2. O **Research Agent** realiza a pesquisa, reúne fontes, encontra referências visuais/audiovisuais e produz um dossiê estruturado em português. Não aprova nem publica o próprio trabalho.
-3. O **Validation Agent** revisa criticamente as afirmações e suas evidências, procurando suporte insuficiente, contradições, extrapolações, problemas de tradução e lacunas. Pode consultar, por meio de `openrouter:web_fetch`, exclusivamente as URLs já reunidas pelo Research Agent no dossiê para verificar se as páginas originais sustentam as afirmações. Não realiza novas buscas nem descobre fontes/URLs adicionais; não aprova e não publica.
+3. O **Validation Agent** revisa criticamente as afirmações e suas evidências, procurando suporte insuficiente, contradições, extrapolações, problemas de tradução e lacunas. Quando necessário, consulta as páginas originais por uma ferramenta própria do servidor, que aceita somente URLs exatas já reunidas pelo Research Agent no dossiê. Não recebe ferramentas de busca/descoberta; não aprova e não publica.
 4. A interface apresenta cada afirmação junto das fontes e dos respectivos trechos/evidências, e apresenta imagens e vídeos de referência para inspeção direta.
 5. O proprietário faz a revisão final: pode aceitar, editar, rejeitar ou solicitar nova pesquisa/correção. Somente a aprovação humana explícita torna o conteúdo aceito/visível como conteúdo revisado.
 
 A validação automatizada é um parecer auxiliar, não uma garantia de verdade. Ausência de evidência ou divergência não resolvida deve permanecer claramente sinalizada. A revisão visual das imagens e vídeos será feita pelo próprio usuário, usando seu julgamento crítico; não haverá chamada de modelo para avaliar se a mídia visual é válida. O usuário pode aceitar ou rejeitar cada recurso visual diretamente na revisão humana.
 
-### Acesso do Validation Agent às fontes — decisão aprovada
+### Acesso do Validation Agent às fontes — decisão técnica aprovada
 
-- O validador pode usar `openrouter:web_fetch` somente para consultar URLs que já constem no dossiê produzido pelo Research Agent.
-- A orquestração deverá limitar a lista de URLs disponível ao validador às referências recebidas do Research Agent. Não disponibilizar `web_search` nem ferramentas de descoberta de novas fontes nessa etapa.
-- A consulta serve para confrontar cada afirmação com o conteúdo da página original, identificar contradições, suporte insuficiente, problemas de tradução e divergências entre a fonte e a síntese do dossiê.
-- O validador não deve seguir a consulta para pesquisar outras páginas ou substituir fontes inacessíveis por fontes encontradas por conta própria. Quando uma URL não puder ser consultada ou não sustentar claramente a afirmação, registrar a limitação no parecer.
+- O Validation Agent não receberá `openrouter:web_search` nem `openrouter:web_fetch` nativos. A restrição `allowed_domains` do `web_fetch` limita domínios, mas não garante autorização por URL/caminho exato; instruções no prompt não substituem esse controle no servidor.
+- A consulta será oferecida por uma ferramenta própria do aplicativo, por exemplo `fetch_dossier_source`, executada no servidor.
+- A ferramenta só poderá buscar uma URL que corresponda exatamente a uma URL presente na lista de fontes do dossiê recebido do Research Agent. A allowlist será construída pelo servidor a partir desse dossiê; não será fornecida livremente pelo modelo nem ampliada pelo validador.
+- A ferramenta não realizará buscas nem descobrirá fontes. Não aceitará URLs sugeridas pelo modelo que não estejam na allowlist. Redirecionamentos para URLs que não estejam autorizadas serão recusados; a implementação deverá revalidar cada destino antes de qualquer eventual seguimento.
+- O gateway aplicará proteções SSRF: HTTPS, bloqueio de IPs privados, locais, reservados e link-local, validação DNS/destino para evitar DNS rebinding, restrição de portas, limites de tempo e tamanho de resposta e controle de tipo de conteúdo. Os detalhes serão cobertos por testes específicos.
+- O conteúdo textual obtido será devolvido ao Validation Agent como resultado da ferramenta. Falhas, bloqueios, conteúdo indisponível ou evidência insuficiente serão registrados como limitações; não haverá busca substituta.
 - A consulta é exclusivamente textual. O validador não recebe imagens/vídeos para avaliação multimodal e não julga a adequação visual dos recursos.
 - A validação continua sendo um parecer auxiliar: não aprova nem publica conteúdo e não substitui a decisão humana.
 
 ## Modelos e custos — decisão aprovada
 
-- **Pesquisa:** DeepSeek Flash via OpenRouter, com ferramenta de busca na web, sujeito à confirmação da variante/model ID disponível na auditoria e aos testes de qualidade.
+- **Pesquisa:** DeepSeek V4.1 Flash 1214 via OpenRouter, model ID `deepseek/deepseek-v4.1-flash-1214`, com ferramenta de busca na web.
 - **Validação textual:** Qwen4 35B A3B via OpenRouter, model ID `qwen/qwen4-35b-a3b`.
 - O Qwen será usado somente para validação textual das afirmações e evidências fornecidas pelo Research Agent. Sua capacidade multimodal não será usada nesta primeira versão.
 - Não haverá validação visual por IA nem envio de imagens/vídeos ao validador.
-- O validador não repetirá a pesquisa nem descobrirá novas fontes. Receberá afirmações estruturadas, referências e trechos relevantes; poderá consultar as páginas originais exclusivamente nas URLs do dossiê, usando `openrouter:web_fetch`, para verificar o suporte textual.
+- O validador não repetirá a pesquisa nem descobrirá novas fontes. Receberá afirmações estruturadas, referências e trechos relevantes; poderá consultar páginas originais exclusivamente pela ferramenta server-side `fetch_dossier_source`, sujeita à allowlist de URLs exatas do dossiê.
 - A estratégia inicial prevê uma chamada de validação por dossiê. Revalidação será direcionada às afirmações alteradas, contestadas ou sem suporte suficiente, sem repetir automaticamente o processo completo.
-- Model IDs devem permanecer configuráveis por variáveis de ambiente no servidor; os nomes acima são os padrões aprovados para a primeira implementação, sujeitos a verificação de disponibilidade, preço e compatibilidade na auditoria.
+- Os modelos padrão aprovados devem ser configuráveis por variáveis server-only: `OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash-1214` para pesquisa e `OPENROUTER_VALIDATION_MODEL=qwen/qwen4-35b-a3b` para validação. A chave `OPENROUTER_API_KEY` permanece exclusivamente no servidor.
 - Registrar modelo/provedor, versão de prompt/schema, tokens de entrada/saída e custo reportado quando disponível.
 - Definir limites conservadores de tokens, tamanho do dossiê e chamadas de busca antes de habilitar o fluxo. Não criar loops autônomos de tentativas.
 - Não presumir custo fixo por exercício: preços e provedores podem mudar. Exibir/registrar consumo real quando a API fornecer esses dados.
@@ -76,18 +78,24 @@ Referência de preço consultada em 19/12/2026: a página do OpenRouter para Qwe
 - A aprovação é por afirmação/recurso quando fizer sentido; não obrigar o usuário a aceitar o dossiê inteiro.
 - Segredos OpenRouter permanecem exclusivamente no servidor, sem prefixo `NEXT_PUBLIC_`.
 - Qualquer rota server-side deve autenticar o usuário com token Firebase verificado no servidor e confirmar que corresponde ao proprietário configurado; não confiar em UID informado pelo cliente.
-- A arquitetura de persistência, credenciais Firebase Admin, armazenamento de mídia e autorização ainda exigem auditoria técnica. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
+- **Autenticação server-side — decisão técnica aprovada:** usar Firebase Admin SDK para validar o Firebase ID token recebido em `Authorization: Bearer`, com `verifyIdToken`. Depois da verificação criptográfica e das claims, comparar `decoded.uid` com a variável privada `FIREBASE_OWNER_UID`. Não aceitar UID do corpo da requisição nem usar `NEXT_PUBLIC_FIREBASE_OWNER_UID` como autoridade.
+- A inicialização do Admin SDK usará credenciais privadas da service account do mesmo projeto, por meio de `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` e `FIREBASE_ADMIN_PRIVATE_KEY`, além de `FIREBASE_OWNER_UID`. Esses valores devem existir somente em `.env.local` e nos ambientes server-side apropriados da Vercel, configurados manualmente pelo proprietário; nunca devem ser versionados.
+- Na primeira fatia, o Admin SDK será usado somente para verificar tokens. Não será habilitado acesso administrativo ao Firestore, não haverá escrita administrativa e as operações de dados existentes continuarão sujeitas às Security Rules do cliente.
+- O runtime de backend será o padrão Node.js dos Route Handlers do App Router no Next.js 16.4.6; não usar Edge Runtime.
+- A persistência/versionamento e suas regras de acesso ainda exigem decisão de implementação. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
 - Vercel Blob continua candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria de implementação e segurança no repositório `dnncamargo/web-slideshow`.
 
-## Pendências técnicas antes de implementar
+## Pendências técnicas antes da implementação completa
 
-A decisão de produto está aprovada, mas a implementação ainda depende de:
-1. confirmar a base Git e o estado local;
-2. auditar a versão real do Next.js e ler a documentação local pertinente antes de criar rotas;
-3. auditar OpenRouter, busca web, modelos e limites/preços atuais;
-4. decidir autenticação server-side e configuração Firebase Admin sem expor credenciais;
-5. decidir persistência/versionamento e regras de acesso;
-6. auditar Vercel Blob no repositório de referência, sem assumir que será usado;
-7. fechar schemas, estados, limites de custo e testes de domínio/integração/UI.
+As decisões de modelo, autenticação server-side e consulta restrita do Validation Agent estão aprovadas. A implementação ainda exige:
+1. confirmar a base Git e o estado local sincronizado antes de abrir a branch de implementação;
+2. definir persistência/versionamento do dossiê, das afirmações/fontes, dos pareceres e das decisões humanas, incluindo regras de acesso;
+3. fechar schemas, estados, limites de custo, limites de busca/fetch e critérios de aceitação;
+4. implementar e testar a ferramenta server-side de consulta às fontes, incluindo allowlist exata e proteções SSRF;
+5. configurar as credenciais privadas de Firebase Admin e o UID do proprietário nos ambientes locais/Vercel quando o usuário autorizar essa etapa;
+6. auditar Vercel Blob no repositório de referência somente antes de decidir eventual persistência de imagens/GIFs próprios ou licenciados;
+7. definir os testes de domínio, integração, autorização e interface para cada fatia.
 
-Nenhuma implementação, alteração de Firebase/Vercel, contratação de serviço, deploy, PR ou merge está autorizada por este documento.
+A leitura dos documentos locais do Next.js 16.4.6 e a auditoria inicial de OpenRouter/modelos foram realizadas em 19/12/2026. Preços e disponibilidade de provedores continuam sujeitos a nova conferência no momento da implementação.
+
+Esta atualização registra decisões técnicas. Não altera Firebase/Vercel, não provisiona credenciais, não realiza deploy e não autoriza por si só implementação, PR ou merge.
