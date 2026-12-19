@@ -222,7 +222,7 @@ test("only the configured owner can write allowlisted public workout documents",
   ));
   await assertFails(setDoc(
     doc(ownerDb, "workoutPlans/plan-b/revisions/revision-b/placements/conjugated/prescriptionSteps/step-a"),
-    { stepId: "step-a", order: 0, sets: 3, ownerId },
+    { stepId: "step-a", order: 0, sets: 3, ownerId: ownerUid },
   ));
 });
 
