@@ -28,7 +28,6 @@ A PR não alterou dependências declaradas, scripts, componentes, rotas, estilos
 Executada com Node.js 22.23.4 e npm 10.9.2:
 
 - `npm ci` — aprovado após repetição por erro temporário `ENOTEMPTY` no Windows.
-- `npm audit` — aprovado conforme registro da PR.
 - `npm run lint` — aprovado.
 - `npm run typecheck` — aprovado.
 - `npm run build` — aprovado.
