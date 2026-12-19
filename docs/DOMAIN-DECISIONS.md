@@ -49,3 +49,18 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 Não fazem parte do modelo aprovado: cronômetro integrado obrigatório; botão “Change Side”; registro individual de cada série ou alteração de carga; escala de qualidade das repetições; tipos específicos de falha; etapas detalhadas de drop set; marcação individual das etapas de um exercício conjugado; automação da execução das etapas conjugadas; bi-sets/tri-sets como agrupamentos automatizados; rodadas, circuitos automatizados ou descansos com controle de execução; métricas que dependam de dados que o usuário não pretende registrar; agendamento futuro de fichas; e infraestrutura paga de tarefas agendadas.
 
 Esses itens não devem reaparecer como requisito em contratos ou roadmap sem nova decisão explícita do produto.
+
+
+## Decisões aprovadas para o Incremento 6 — enriquecimento por IA
+
+As decisões específicas de IA e governança do conteúdo estão detalhadas em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). Ficam aprovados:
+
+- Pesquisa sob demanda pelo Research Agent usando DeepSeek Flash via OpenRouter e busca web.
+- Validação textual pelo Validation Agent usando Qwen4 35B A3B (`qwen/qwen4-35b-a3b`), sem segunda pesquisa independente.
+- Ausência de validação visual automática por IA; o usuário inspeciona imagens e vídeos e decide sua aceitação.
+- Aprovação humana explícita de cada afirmação/recurso antes de ser tratado como conteúdo aceito.
+- Dossiê separado do agregado estrutural do exercício, com fontes, versões, pareceres, edições e decisões rastreáveis.
+- Controle de custo por limites de tokens e buscas, uma validação por dossiê como padrão e revalidação direcionada.
+- Modelos configuráveis no servidor; OpenRouter API key exclusivamente server-side.
+
+Essas decisões não autorizam por si só a implementação. Autenticação server-side, persistência, armazenamento de mídia, segurança, limites concretos e compatibilidade dos modelos permanecem sujeitos à auditoria técnica descrita no handoff do Incremento 6.

@@ -211,3 +211,18 @@ Para contexto histórico e continuidade, consulte também:
 - [Incremento 5 — Hoje, histórico e calendário](HANDOFF-INCREMENT-5.md).
 
 Os registros de Incrementos 0, 1, 3 e 4 são reconstruções documentais retrospectivas apoiadas nas PRs e nos documentos disponíveis. Eles registram decisões, entregas e verificações comprovadas, sem afirmar que a documentação retrospectiva tenha sido escrita durante a implementação original.
+
+
+## Decisões aprovadas após a auditoria inicial
+
+Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro normativo das decisões desta etapa. Em resumo:
+
+- Research Agent: DeepSeek Flash via OpenRouter, com pesquisa web.
+- Validation Agent: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`) via OpenRouter, exclusivamente para validação textual.
+- Não haverá validação visual por IA. O usuário inspecionará imagens e vídeos na interface e decidirá aceitar/rejeitar cada recurso.
+- O validador recebe apenas afirmações, fontes e trechos relevantes; não faz segunda pesquisa completa.
+- Uma chamada de validação por dossiê como padrão; revalidação apenas direcionada ao que mudou ou falhou.
+- Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
+- O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.
+
+A decisão dos modelos não elimina a auditoria técnica pendente: confirmar variantes/model IDs, preço e compatibilidade atuais; ler a documentação local do Next.js antes de criar rotas; definir autenticação server-side/Firebase Admin; persistência e regras; e auditar Vercel Blob antes de decidir se será usado. Nenhuma implementação, PR ou merge foi autorizada por estas decisões.

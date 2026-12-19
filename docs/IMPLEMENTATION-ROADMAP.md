@@ -109,7 +109,7 @@ Diretrizes iniciais para o planejamento:
 - O enriquecimento não deve alterar silenciosamente a identidade, as prescrições ou os dados cadastrados e revisados pelo usuário.
 - Prever rastreabilidade e revisão do conteúdo, incluindo referências/fontes quando aplicáveis e informação sobre sua geração ou atualização.
 - Avaliar qualidade, confiabilidade e segurança das orientações, especialmente em informações anatômicas e de execução.
-- Definir posteriormente provedor/modelo, estratégia de geração e atualização, persistência, revisão pelo usuário, tratamento de vídeos e custos. Nenhuma dessas escolhas técnicas está aprovada ainda.
+- As decisões de produto e os modelos-padrão de pesquisa/validação foram aprovados; consulte [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). A implementação continua condicionada à auditoria técnica, confirmação de disponibilidade/preços, segurança server-side, persistência e limites de custo.
 
 ### Incremento 7 — Integração opcional com Apple Health
 
@@ -201,6 +201,11 @@ Os registros históricos e handoffs específicos estão organizados por número:
 | 3 | Persistência Firestore e segurança | [HANDOFF-INCREMENT-3.md](HANDOFF-INCREMENT-3.md) |
 | 4 | Biblioteca de exercícios e fichas | [HANDOFF-INCREMENT-4.md](HANDOFF-INCREMENT-4.md) |
 | 5 | Hoje, execução, histórico e calendário | [HANDOFF-INCREMENT-5.md](HANDOFF-INCREMENT-5.md) |
-| 6 | Inteligência e enriquecimento dos exercícios | [HANDOFF-INCREMENT-6.md](HANDOFF-INCREMENT-6.md) |
+| 6 | Inteligência e enriquecimento dos exercícios | [HANDOFF-INCREMENT-6.md](HANDOFF-INCREMENT-6.md) e [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) |
 
 Os documentos dos Incrementos 0, 1, 3 e 4 foram organizados como registros retrospectivos a partir das PRs integradas e dos documentos versionados. Quando o detalhe exato de um teste, cenário ou arquivo não estava documentado nas evidências disponíveis, o registro mantém essa limitação explícita em vez de presumir cobertura.
+
+
+## Decisões aprovadas do Incremento 6
+
+O escopo, os dois agentes, os modelos-padrão, a revisão visual humana, os limites de custo e as regras de versionamento estão consolidados em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). Essas decisões não significam que a implementação esteja concluída. A auditoria técnica e os critérios de implementação continuam obrigatórios.
