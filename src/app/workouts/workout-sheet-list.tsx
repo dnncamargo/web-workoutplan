@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/layout/page-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -43,6 +43,16 @@ export function WorkoutSheetList() {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeletion, setPendingDeletion] = useState<PublicWorkoutSheetView | null>(null);
+  const deleteDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = deleteDialogRef.current;
+    if (!dialog) return;
+
+    if (pendingDeletion && !dialog.open) dialog.showModal();
+    else if (!pendingDeletion && dialog.open) dialog.close();
+  }, [pendingDeletion]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -79,8 +89,6 @@ export function WorkoutSheetList() {
 
   async function handleDelete(sheet: PublicWorkoutSheetView) {
     if (!user || !ownerMatches) return;
-    const confirmed = window.confirm("Excluir a ficha “" + sheet.name + "”? A projeção pública também será removida.");
-    if (!confirmed) return;
     setDeletingId(sheet.id);
     setError(null);
     setFeedback(null);
@@ -161,7 +169,7 @@ export function WorkoutSheetList() {
                 {isOwned && (
                   <div className={styles.cardActions}>
                     <Link className={styles.secondaryButton} href={"/workouts/" + sheet.id + "/edit"}>Editar ficha</Link>
-                    <button className={styles.deleteButton} type="button" onClick={() => void handleDelete(sheet)} disabled={deletingId === sheet.id}>
+                    <button className={styles.deleteButton} type="button" onClick={() => setPendingDeletion(sheet)} disabled={deletingId === sheet.id}>
                       {deletingId === sheet.id ? "Excluindo…" : "Excluir"}
                     </button>
                   </div>
@@ -174,6 +182,49 @@ export function WorkoutSheetList() {
       {!ownerMatches && !loading && (
         <p className={styles.publicNote}>A consulta é pública. Para cadastrar ou editar fichas, entre com a conta proprietária.</p>
       )}
+
+      <dialog
+        ref={deleteDialogRef}
+        className={styles.confirmDialog}
+        aria-labelledby="delete-sheet-title"
+        aria-describedby="delete-sheet-description"
+        onCancel={(event) => {
+          event.preventDefault();
+          setPendingDeletion(null);
+        }}
+      >
+        {pendingDeletion && (
+          <div className={styles.confirmDialogContent}>
+            <span className={styles.confirmEyebrow}>CONFIRMAÇÃO</span>
+            <h2 id="delete-sheet-title">Excluir ficha?</h2>
+            <p id="delete-sheet-description">
+              Excluir a ficha <strong>“{pendingDeletion.name}”</strong>? Esta ação também removerá sua projeção pública e não pode ser desfeita.
+            </p>
+            <div className={styles.confirmActions}>
+              <button
+                className={styles.secondaryButton}
+                type="button"
+                autoFocus
+                onClick={() => setPendingDeletion(null)}
+              >
+                Cancelar
+              </button>
+              <button
+                className={styles.confirmDeleteButton}
+                type="button"
+                onClick={() => {
+                  if (!pendingDeletion) return;
+                  const sheetToDelete = pendingDeletion;
+                  setPendingDeletion(null);
+                  void handleDelete(sheetToDelete);
+                }}
+              >
+                Excluir
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
