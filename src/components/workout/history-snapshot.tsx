@@ -4,7 +4,7 @@ import { ExerciseCard } from "./exercise-card";
 import type { HistoricalWorkoutSnapshotPresentation } from "./workout-presentation";
 import styles from "./history-snapshot.module.css";
 
-export function HistorySnapshot({ snapshot, onMarkerChange }: Readonly<{ snapshot: HistoricalWorkoutSnapshotPresentation; onMarkerChange?: (placementId: string, marker: import("./workout-presentation").ExerciseMarkerChange) => void }>) {
+export function HistorySnapshot({ snapshot, onMarkerChange, disabled = false }: Readonly<{ snapshot: HistoricalWorkoutSnapshotPresentation; onMarkerChange?: (placementId: string, marker: import("./workout-presentation").ExerciseMarkerChange) => void; disabled?: boolean }>) {
   const titleId = useId();
 
   return (
@@ -34,7 +34,7 @@ export function HistorySnapshot({ snapshot, onMarkerChange }: Readonly<{ snapsho
                 {circuit.exercises.map((exercise, exerciseIndex) => (
                   <li key={exercise.placementId}>
                     <span className={styles.exerciseOrder}>{exerciseIndex + 1}</span>
-                    <ExerciseCard exercise={exercise} compact onMarkerChange={onMarkerChange} />
+                    <ExerciseCard exercise={exercise} compact disabled={disabled} onMarkerChange={onMarkerChange} />
                   </li>
                 ))}
               </ol>

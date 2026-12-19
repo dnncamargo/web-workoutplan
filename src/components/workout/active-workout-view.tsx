@@ -54,7 +54,7 @@ export function ActiveWorkoutView({
             <span className={styles.status}><span aria-hidden="true" />Em andamento</span>
             <h1>{workoutName}</h1>
           </div>
-          <button className={styles.changeButton} type="button" onClick={onChangeWorkout}>Trocar ficha</button>
+          <button className={styles.changeButton} type="button" onClick={onChangeWorkout} disabled={busy}>Trocar ficha</button>
           <p className={styles.progressText}>
             <strong>{completed} de {safeTotal}</strong> exercícios realizados
           </p>
@@ -124,9 +124,10 @@ export function ActiveWorkoutView({
                 circuitName={activeCircuit.name || "circuito atual"}
                 exercises={activeCircuit.exercises}
                 onMarkerChange={onMarkerChange}
+                disabled={busy}
               />
             ) : (
-              <WorkoutBoard exercises={activeCircuit.exercises} onMarkerChange={onMarkerChange} />
+              <WorkoutBoard exercises={activeCircuit.exercises} onMarkerChange={onMarkerChange} disabled={busy} />
             )}
           </section>
         ) : (
@@ -137,7 +138,7 @@ export function ActiveWorkoutView({
       <footer className={styles.finishBar}>
         <div className={styles.finishInner}>
           <p>Você pode finalizar o treino mesmo com exercícios sem marcação.</p>
-          <button className={styles.finishButton} type="button" onClick={onFinish}>
+          <button className={styles.finishButton} type="button" onClick={onFinish} disabled={busy}>
             Finalizar treino
           </button>
         </div>

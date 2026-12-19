@@ -10,9 +10,10 @@ type FocusCarouselProps = {
   circuitName: string;
   exercises: readonly ExercisePresentation[];
   onMarkerChange: (placementId: string, marker: ExerciseMarkerChange) => void;
+  disabled?: boolean;
 };
 
-export function FocusCarousel({ circuitName, exercises, onMarkerChange }: FocusCarouselProps) {
+export function FocusCarousel({ circuitName, exercises, onMarkerChange, disabled = false }: FocusCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const currentPlacementRef = useRef<string | null>(null);
   const [currentPlacementId, setCurrentPlacementId] = useState<string | null>(null);
@@ -122,7 +123,7 @@ export function FocusCarousel({ circuitName, exercises, onMarkerChange }: FocusC
             aria-label={`${index + 1} de ${orderedExercises.length}: ${exercise.name}`}
             aria-current={index === currentIndex ? "true" : undefined}
           >
-            <ExerciseCard exercise={exercise} onMarkerChange={onMarkerChange} />
+            <ExerciseCard exercise={exercise} disabled={disabled} onMarkerChange={onMarkerChange} />
           </div>
         ))}
       </div>

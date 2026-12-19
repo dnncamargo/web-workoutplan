@@ -11,6 +11,13 @@
 
 Hoje lista fichas pessoais somente para a conta proprietária, inicia ou reabre ocorrências, pede confirmação para substituição, permite retomar o treino ativo, marcar exercícios e finalizar manualmente. A reconciliação automática usa a data civil local ao carregar e ao retornar o foco/visibilidade. Histórico consulta registros concluídos, agrupa por `selectedOn`, permite calendário mensal e correção de marcações em ocorrências concluídas. A interface histórica usa o snapshot guardado na ocorrência.
 
+## Correções pós-auditoria
+
+- A substituição agora usa `<dialog>.showModal()`, foco inicial explícito, foco restaurado ao acionador, Escape/cancelamento sem mutação e bloqueio do fechamento enquanto a confirmação está pendente. Erros permanecem visíveis dentro do diálogo.
+- Os slides do modo Foco alinham o início do cartão ao snap horizontal já existente.
+- Uma trava síncrona bloqueia solicitações concorrentes de marcação, finalização ou troca durante gravações do treino ativo; controles de marcação, finalização e troca também ficam desabilitados enquanto pendente. Atualizações em foco/visibilidade são ignoradas durante a mutação, e uma falha força nova leitura do estado persistido.
+- No histórico, as correções são serializadas por ocorrência. O snapshot inteiro fica indisponível para novas gravações nessa ocorrência enquanto a chamada está pendente, evitando respostas antigas sobrescreverem uma gravação mais recente. Os controles de marcação refletem esse estado.
+
 ## Arquivos principais
 
 - `src/app/page.tsx`, `src/app/today-workout.tsx`, `src/app/home.module.css`: metadados de rota e seleção privada de ficha, fluxo ativo, reconciliação e estado de substituição.
@@ -60,7 +67,7 @@ O agente não controlou navegador, mouse, teclado ou interface gráfica. Execute
 6. Marcar exercício como realizado e confirmar persistência ao recarregar.
 7. Marcar exercício como parcial e confirmar que não aumenta a contagem concluída.
 8. Remover marcação e confirmar a atualização em ambas as visualizações.
-9. Escolher outra ficha e cancelar a confirmação; retomar o treino anterior.
+9. Escolher outra ficha e cancelar a confirmação pelo botão e por Escape; conferir foco inicial/restaurado e retomar o treino anterior.
 10. Escolher outra ficha e confirmar; verificar que a anterior não aparece como concluída.
 11. Finalizar manualmente com exercícios sem marcação.
 12. Iniciar nova ocorrência, mudar a data civil do ambiente de teste e retomar o app; confirmar conclusão automática no dia imediatamente seguinte à seleção.
@@ -75,7 +82,7 @@ Resultado da homologação: **não executada pelo agente; aguarda validação ma
 
 ## Pendências e limitações
 
-- Conferir visualmente o fluxo em celular e a acessibilidade do diálogo de substituição; testes visuais foram deliberadamente deixados para execução manual.
+- Conferir visualmente o fluxo em celular e a operação do diálogo nativo com teclado/leitor de tela; testes visuais foram deliberadamente deixados para execução manual.
 - Revisar dados/erros do Emulator manual em sessão controlada pelo usuário se a homologação indicar problema.
 - Produção continua sujeita à configuração manual de proprietário e revisão/implantação autorizada das Security Rules. Não usar Cloud Functions/Scheduler; Firebase Spark permanece.
 

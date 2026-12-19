@@ -27,6 +27,7 @@
 .finishInner p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); }
 .finishButton { display: inline-flex; min-height: 48px; flex: 0 0 auto; align-items: center; justify-content: center; padding: 0 20px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-text-inverse); font-weight: 600; cursor: pointer; }
 .finishButton:hover { border-color: var(--color-primary-hover); background: var(--color-primary-hover); }
+.changeButton:disabled, .finishButton:disabled { opacity: .6; cursor: wait; }
 
 @media (min-width: 768px) {
   .headerInner { padding: 12px 24px; }

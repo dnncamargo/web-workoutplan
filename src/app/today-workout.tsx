@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent } from "react";
 import Link from "next/link";
 import { useAuth, getConfiguredOwnerUid } from "@/features/auth/auth-provider";
 import { getFirebaseFirestore } from "@/lib/firebase/client";
@@ -31,11 +31,25 @@ export function TodayWorkout() {
   const [circuitId, setCircuitId] = useState("");
   const [replacementId, setReplacementId] = useState<string | null>(null);
   const [choosingSheet, setChoosingSheet] = useState(false);
+  const operationLock = useRef(false);
+  const replacementDialogRef = useRef<HTMLDialogElement>(null);
+  const replacementTriggerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const dialog = replacementDialogRef.current;
+    if (!dialog) return;
+    if (replacementId && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector<HTMLButtonElement>("[data-replacement-cancel]")?.focus();
+    } else if (!replacementId && dialog.open) {
+      dialog.close();
+    }
+  }, [replacementId]);
   useEffect(() => {
     document.documentElement.dataset.workoutActive = active && !choosingSheet ? "true" : "false";
     return () => { document.documentElement.dataset.workoutActive = "false"; };
   }, [active, choosingSheet]);
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (force = false) => {
+    if (operationLock.current && !force) return;
     if (!user || !ownerUid || user.uid !== ownerUid) { setLoading(false); return; }
     try {
       setError(null);
@@ -58,7 +72,11 @@ export function TodayWorkout() {
   const total = circuits.reduce((count, circuit) => count + circuit.exercises.length, 0);
   const completed = active ? Object.values(active.exerciseMarkers).filter((marker) => marker === "completed").length : 0;
   async function start(sheetId: string, confirmReplacement = false) {
-    if (!user || !ownerUid || user.uid !== ownerUid) return;
+    if (!user || !ownerUid || user.uid !== ownerUid || operationLock.current) return;
+    if (!confirmReplacement && document.activeElement instanceof HTMLElement) {
+      replacementTriggerRef.current = document.activeElement;
+    }
+    operationLock.current = true;
     setBusy(true); setError(null); setNotice(null);
     try {
       const db = getFirebaseFirestore(); const ownerId = user.uid as OwnerId;
@@ -75,21 +93,34 @@ export function TodayWorkout() {
       setChoosingSheet(false);
       if (result.kind === "reused") setNotice("Treino em andamento reaberto.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível iniciar o treino."); }
-    finally { setBusy(false); }
+    finally { operationLock.current = false; setBusy(false); }
   }
   async function mark(placementId: string, marker: "completed" | "partial" | null) {
-    if (!user || !ownerUid || !active) return;
+    if (!user || !ownerUid || !active || operationLock.current) return;
+    operationLock.current = true;
     setBusy(true); setError(null);
     try { setActive(await setOccurrenceExerciseMarker(getFirebaseFirestore(), user.uid as OwnerId, active.id, placementId as never, marker ?? undefined)); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível salvar a marcação."); await reload(); }
-    finally { setBusy(false); }
+    catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Não foi possível salvar a marcação.";
+      await reload(true);
+      setError(message);
+    }
+    finally { operationLock.current = false; setBusy(false); }
   }
   async function finish() {
-    if (!user || !ownerUid) return;
+    if (!user || !ownerUid || operationLock.current) return;
+    operationLock.current = true;
     setBusy(true); setError(null);
     try { await completeActiveWorkoutManually(getFirebaseFirestore(), user.uid as OwnerId, getLocalCivilDate()); setActive(null); setNotice("Treino finalizado e salvo no histórico."); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível finalizar o treino."); }
-    finally { setBusy(false); }
+    finally { operationLock.current = false; setBusy(false); }
+  }
+  function handleReplacementClose() {
+    setReplacementId(null);
+    if (replacementTriggerRef.current?.isConnected) replacementTriggerRef.current.focus();
+  }
+  function handleReplacementCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    if (busy) event.preventDefault();
   }
   if (authLoading || loading) return <p role="status">Carregando seus treinos…</p>;
   if (authError) return <InlineNotice tone="error">{authError}</InlineNotice>;
@@ -105,6 +136,12 @@ export function TodayWorkout() {
     <section className={styles.section} aria-labelledby="available-workouts-title"><div className={styles.sectionHeading}><h2 id="available-workouts-title">Suas fichas</h2></div>
       {sheets.length ? <div className={styles.sheetGrid}>{sheets.map((sheet) => { const count = sheet.circuits.reduce((sum, circuit) => sum + circuit.placements.length, 0); return <article className={styles.sheetCard} key={sheet.id}><h3>{sheet.name}</h3><p>{sheet.circuits.length} circuitos · {count} exercícios</p><button type="button" disabled={busy} onClick={() => void start(sheet.id)}>Iniciar treino</button></article>; })}</div> : <p>Nenhuma ficha pessoal disponível. Crie uma ficha em Fichas para começar.</p>}
     </section>
-    {replacementId && <div className={styles.dialogBackdrop}><section className={styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby="replace-title"><h2 id="replace-title">Substituir treino em andamento?</h2><p>A ocorrência atual será substituída e não aparecerá no histórico.</p><button type="button" onClick={() => setReplacementId(null)}>Cancelar</button><button type="button" onClick={() => void start(replacementId, true)}>Confirmar substituição</button></section></div>}
+    <dialog ref={replacementDialogRef} className={styles.dialog} aria-labelledby="replace-title" aria-describedby="replace-description" aria-busy={busy} onCancel={handleReplacementCancel} onClose={handleReplacementClose}>
+      <h2 id="replace-title">Substituir treino em andamento?</h2>
+      <p id="replace-description">A ocorrência atual será substituída e não aparecerá no histórico.</p>
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
+      <button data-replacement-cancel type="button" disabled={busy} onClick={() => replacementDialogRef.current?.close()}>Cancelar</button>
+      <button type="button" disabled={busy || !replacementId} onClick={() => replacementId && void start(replacementId, true)}>{busy ? "Substituindo…" : "Confirmar substituição"}</button>
+    </dialog>
   </div>;
 }

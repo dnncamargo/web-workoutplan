@@ -5,10 +5,11 @@ import styles from "./exercise-card.module.css";
 type ExerciseCardProps = {
   exercise: ExercisePresentation;
   compact?: boolean;
+  disabled?: boolean;
   onMarkerChange?: (placementId: string, marker: ExerciseMarkerChange) => void;
 };
 
-export function ExerciseCard({ exercise, compact = false, onMarkerChange }: ExerciseCardProps) {
+export function ExerciseCard({ exercise, compact = false, disabled = false, onMarkerChange }: ExerciseCardProps) {
   const conjugated = exercise.execution.kind === "conjugated";
   const markerLabel = exercise.marker === "completed"
     ? "Realizado"
@@ -75,6 +76,7 @@ export function ExerciseCard({ exercise, compact = false, onMarkerChange }: Exer
               className={exercise.marker === "completed" ? styles.markerButtonSelected : styles.markerButton}
               type="button"
               aria-pressed={exercise.marker === "completed"}
+              disabled={disabled}
               onClick={() => onMarkerChange(exercise.placementId, exercise.marker === "completed" ? null : "completed")}
             >
               <Icon name="check" size={17} />
@@ -84,6 +86,7 @@ export function ExerciseCard({ exercise, compact = false, onMarkerChange }: Exer
               className={exercise.marker === "partial" ? styles.markerButtonSelected : styles.markerButton}
               type="button"
               aria-pressed={exercise.marker === "partial"}
+              disabled={disabled}
               onClick={() => onMarkerChange(exercise.placementId, exercise.marker === "partial" ? null : "partial")}
             >
               Parcial
@@ -92,6 +95,7 @@ export function ExerciseCard({ exercise, compact = false, onMarkerChange }: Exer
               <button
                 className={styles.clearButton}
                 type="button"
+                disabled={disabled}
                 onClick={() => onMarkerChange(exercise.placementId, null)}
               >
                 Remover marcação
