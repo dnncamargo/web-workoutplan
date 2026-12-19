@@ -23,14 +23,18 @@ service cloud.firestore {
 
     function validPublicRevision(revisionId) {
       let data = request.resource.data;
-      return data.keys().hasAll(['id'])
-        && data.keys().hasOnly(['id'])
-        && data.id == revisionId;
+      return data.keys().hasAll(['id', 'status'])
+        && data.keys().hasOnly(['id', 'status'])
+        && data.id == revisionId
+        && data.status in ['pending', 'published'];
     }
 
-    function isPublishedPublicWorkoutSheet(sheetId) {
+    function isPublishedPublicRevision(sheetId, revisionId) {
       let rootPath = /databases/$(database)/documents/workoutPlans/$(sheetId);
-      return exists(rootPath);
+      let revisionPath = /databases/$(database)/documents/workoutPlans/$(sheetId)/revisions/$(revisionId);
+      return exists(rootPath)
+        && exists(revisionPath)
+        && get(revisionPath).data.status == 'published';
     }
 
     function validPublicCircuit(circuitId) {
@@ -163,15 +167,21 @@ service cloud.firestore {
         && isConfiguredOwner(request.auth.uid);
 
       match /revisions/{revisionId} {
-        allow read: if isPublishedPublicWorkoutSheet(sheetId);
-        allow create, update: if request.auth != null
+        allow read: if isPublishedPublicRevision(sheetId, revisionId);
+        allow create: if request.auth != null
           && isConfiguredOwner(request.auth.uid)
-          && validPublicRevision(revisionId);
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
         allow delete: if request.auth != null
           && isConfiguredOwner(request.auth.uid);
 
         match /circuits/{circuitId} {
-          allow read: if isPublishedPublicWorkoutSheet(sheetId);
+          allow read: if isPublishedPublicRevision(sheetId, revisionId);
           allow create, update: if request.auth != null
             && isConfiguredOwner(request.auth.uid)
             && validPublicCircuit(circuitId);
@@ -180,7 +190,7 @@ service cloud.firestore {
         }
 
         match /placements/{placementId} {
-          allow read: if isPublishedPublicWorkoutSheet(sheetId);
+          allow read: if isPublishedPublicRevision(sheetId, revisionId);
           allow create, update: if request.auth != null
             && isConfiguredOwner(request.auth.uid)
             && validPublicPlacement(placementId);
@@ -188,7 +198,7 @@ service cloud.firestore {
             && isConfiguredOwner(request.auth.uid);
 
           match /steps/{stepId} {
-            allow read: if isPublishedPublicWorkoutSheet(sheetId);
+            allow read: if isPublishedPublicRevision(sheetId, revisionId);
             allow create, update: if request.auth != null
               && isConfiguredOwner(request.auth.uid)
               && validPublicExerciseStep(stepId);
@@ -197,7 +207,7 @@ service cloud.firestore {
           }
 
           match /prescriptionSteps/{stepId} {
-            allow read: if isPublishedPublicWorkoutSheet(sheetId);
+            allow read: if isPublishedPublicRevision(sheetId, revisionId);
             allow create, update: if request.auth != null
               && isConfiguredOwner(request.auth.uid)
               && validPublicPrescriptionStep(stepId);
