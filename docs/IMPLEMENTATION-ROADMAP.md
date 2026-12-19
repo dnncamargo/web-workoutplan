@@ -173,3 +173,34 @@ Não executar essas ações sem autorização explícita. O plano Firebase perma
 ## Critério de encerramento
 
 Para cada incremento, executar as validações pertinentes ao escopo, revisar `git diff --check` e o diff completo, atualizar a documentação afetada e relatar claramente verificações, riscos e pendências. Publicação, PR e merge seguem `DEVELOPMENT-WORKFLOW.md` e `AGENTS.md`. A implantação de regras de produção é uma ação separada e exige aprovação explícita.
+
+
+### Decisões de produto aprovadas para o Incremento 6
+
+- Cada exercício poderá ter nome original e nome em português brasileiro. O original será preservado; o português será o título principal e base da ordenação alfabética quando disponível.
+- Todo conteúdo produzido/enriquecido por IA será apresentado em português brasileiro, mesmo quando pesquisado em outros idiomas; termos técnicos originais podem acompanhar a tradução quando úteis.
+- O fluxo de enriquecimento terá dois agentes: Research Agent (pesquisa e estrutura evidências) e Validation Agent (revisão crítica independente). Nenhum publica diretamente.
+- O usuário mantém a autoridade de aprovação, podendo editar, rejeitar, solicitar correção/nova pesquisa ou consultar professores. Pareceres externos podem ser registrados sem contas próprias de professores na primeira versão.
+- A interface terá “Sinalizar como incorreta”, sem justificativa obrigatória, categorias de problema e observação opcional. A contestação será vinculada ao item específico e passará por nova pesquisa, validação e decisão humana, com histórico preservado.
+- Fontes, licenças, autoria, datas de verificação e proveniência devem ser rastreáveis. Preservar cópias somente quando permitido; indisponibilidade de fonte deve gerar busca de alternativa, sem substituição silenciosa.
+- Vercel Blob é candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria do uso no repositório dnncamargo/web-slideshow e a testes CRUD, MIME real, integridade, segurança e consistência.
+- GIFs são opcionais. YouTube e Instagram serão referências externas com incorporação oficial quando permitida e fallback para abertura na plataforma; não copiar vídeos de terceiros.
+- Separar conteúdo, fontes/metadados e arquivos. Firestore e Vercel Blob são candidatos para essas responsabilidades, sujeitos à auditoria. Firebase Spark permanece como restrição; não presumir serviços pagos, Storage ou tarefas agendadas.
+- Essas decisões são de produto. Modelos de dados, provedores, custos, periodicidade de verificação, armazenamento e contratos técnicos continuam sujeitos à AUDIT / EVIDENCE / DECISION antes da implementação.
+
+
+## Índice de registros por incremento
+
+Os registros históricos e handoffs específicos estão organizados por número:
+
+| Incremento | Tema | Documento |
+|---|---|---|
+| 0 | Auditoria e estabilização do scaffold | [HANDOFF-INCREMENT-0.md](HANDOFF-INCREMENT-0.md) |
+| 1 | Firebase e autenticação inicial; fundação de segurança preparatória | [HANDOFF-INCREMENT-1.md](HANDOFF-INCREMENT-1.md) |
+| 2 | Domínio e contratos de dados | [HANDOFF-INCREMENT-2.md](HANDOFF-INCREMENT-2.md) e [INCREMENT-2-CONTRACTS.md](INCREMENT-2-CONTRACTS.md) |
+| 3 | Persistência Firestore e segurança | [HANDOFF-INCREMENT-3.md](HANDOFF-INCREMENT-3.md) |
+| 4 | Biblioteca de exercícios e fichas | [HANDOFF-INCREMENT-4.md](HANDOFF-INCREMENT-4.md) |
+| 5 | Hoje, execução, histórico e calendário | [HANDOFF-INCREMENT-5.md](HANDOFF-INCREMENT-5.md) |
+| 6 | Inteligência e enriquecimento dos exercícios | [HANDOFF-INCREMENT-6.md](HANDOFF-INCREMENT-6.md) |
+
+Os documentos dos Incrementos 0, 1, 3 e 4 foram organizados como registros retrospectivos a partir das PRs integradas e dos documentos versionados. Quando o detalhe exato de um teste, cenário ou arquivo não estava documentado nas evidências disponíveis, o registro mantém essa limitação explícita em vez de presumir cobertura.
