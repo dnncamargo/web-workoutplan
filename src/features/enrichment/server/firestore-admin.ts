@@ -2,7 +2,7 @@ import type {
   Firestore,
   Transaction,
 } from "firebase-admin/firestore";
-import { getFirebaseAdminFirestore } from "../../../lib/firebase/admin";
+import { getFirebaseAdminFirestore } from "../../../lib/firebase/admin.ts";
 import {
   toFirestoreValue,
   type FirestoreDocument,
