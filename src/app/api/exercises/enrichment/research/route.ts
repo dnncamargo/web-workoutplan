@@ -78,7 +78,12 @@ export async function POST(request: Request): Promise<Response> {
       if (data.status === "succeeded") return json(data);
       if (data.status === "indeterminate") return json(data, 504);
       if (data.status === "failed") return json(data);
-      return accepted({ requestId, status: data.status });
+      if (data.status === "running") return accepted({ requestId, status: "running" });
+      if (data.status !== "reserved") {
+        return json({ error: "invalid_request_state", status: data.status }, 409);
+      }
+      // A persisted reservation has not dispatched OpenRouter yet. It is safe
+      // to resume its reserved -> running transaction after an ambiguous response.
     }
 
     const { exercise, exerciseSnapshotHash } = reserved;
@@ -115,8 +120,8 @@ export async function POST(request: Request): Promise<Response> {
       return json(data);
     }
 
-    let root = start.root;
-    let reservation = start.request;
+    const root = start.root;
+    const reservation = start.request;
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
     catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
