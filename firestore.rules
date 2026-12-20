@@ -448,6 +448,7 @@ service cloud.firestore {
       let root = rootPath(uid, after.lastExerciseId);
       return validUsageShape(after, periodId, periodType)
         && after.startedCount == before.startedCount + 1
+        && after.startedCount <= (periodType == 'day' ? 3 : 30)
         && after.periodType == before.periodType && after.periodKey == before.periodKey
         && exists(reqPath) && get(reqPath).data.status == 'reserved'
         && existsAfter(reqPath) && getAfter(reqPath).data.status == 'running'
