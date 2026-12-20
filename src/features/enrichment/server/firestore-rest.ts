@@ -52,13 +52,59 @@ export class FirestoreRestError extends Error {
 
 export class FirestoreRest {
   private readonly base: string;
+  private readonly documentResourceRoot: string;
   private readonly idToken: string;
   private readonly fetchImpl: FirestoreFetch;
 
   constructor(projectId: string, idToken: string, fetchImpl: FirestoreFetch = fetch) {
     this.idToken = idToken;
     this.fetchImpl = fetchImpl;
-    this.base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+    this.documentResourceRoot = `projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
+    this.base = `https://firestore.googleapis.com/v1/${this.documentResourceRoot}`;
+  }
+
+  private qualifyDocumentName(name: string): string {
+    const prefix = this.documentResourceRoot + "/";
+    if (name.startsWith(prefix)) return name;
+    return prefix + name.replace(/^\\/+/, "");
+  }
+
+  private qualifyWrites(writes: FirestoreWrite[]): FirestoreWrite[] {
+    return writes.map((write) => {
+      const update = write.update;
+      if (update && typeof update === "object" && !Array.isArray(update)) {
+        const document = update as Record<string, unknown>;
+        if (typeof document.name === "string") {
+          return {
+            ...write,
+            update: {
+              ...document,
+              name: this.qualifyDocumentName(document.name),
+            },
+          };
+        }
+      }
+
+      if (typeof write.delete === "string") {
+        return { ...write, delete: this.qualifyDocumentName(write.delete) };
+      }
+
+      const transform = write.transform;
+      if (transform && typeof transform === "object" && !Array.isArray(transform)) {
+        const document = transform as Record<string, unknown>;
+        if (typeof document.document === "string") {
+          return {
+            ...write,
+            transform: {
+              ...document,
+              document: this.qualifyDocumentName(document.document),
+            },
+          };
+        }
+      }
+
+      return write;
+    });
   }
 
   private async call(path: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
@@ -229,7 +275,7 @@ export class FirestoreRest {
         phase = "commit";
         await this.call(":commit", {
           method: "POST",
-          body: JSON.stringify({ transaction, writes }),
+          body: JSON.stringify({ transaction, writes: this.qualifyWrites(writes) }),
         });
         return result;
       } catch (error) {
@@ -259,12 +305,24 @@ export class FirestoreRest {
   }
 
   async commit(writes: Value[]): Promise<void> {
-    await this.call(":commit", { method: "POST", body: JSON.stringify({ writes }) });
+    await this.call(":commit", {
+      method: "POST",
+      body: JSON.stringify({ writes: this.qualifyWrites(writes) }),
+    });
   }
 }
 
 function documentName(path: string): string {
-  return path.split("/").map(encodeURIComponent).join("/");
+  const normalized = path.replace(/^\\/+|\\/+$/g, "");
+  const segments = normalized.split("/");
+  if (
+    !normalized ||
+    segments.length % 2 !== 0 ||
+    segments.some((segment) => segment.length === 0)
+  ) {
+    throw new TypeError("Firestore document paths must contain non-empty collection/document segments.");
+  }
+  return normalized;
 }
 
 export function writeDocument(path: string, data: Record<string, unknown>, updateMask?: string[]): Value {
