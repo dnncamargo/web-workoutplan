@@ -55,6 +55,10 @@ function canonicalExercise(exercise: DocumentData): DocumentData {
   };
 }
 
+export function hashCanonicalExerciseSnapshot(exercise: DocumentData): string {
+  return hash(canonicalExercise(exercise));
+}
+
 function decodeOptional(doc: FirestoreDocument | null): DocumentData {
   return doc ? decodeDocument(doc) : {};
 }
@@ -135,7 +139,7 @@ export async function reserveExerciseResearch(
     }
 
     const root = decodeOptional(rootDoc);
-    const exerciseSnapshotHash = hash(canonicalExercise(exercise));
+    const exerciseSnapshotHash = hashCanonicalExerciseSnapshot(exercise);
 
     if (requestDoc) {
       const currentRequest = decodeDocument(requestDoc);
