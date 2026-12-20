@@ -48,6 +48,7 @@ Exercícios-base e variações possuem agregados de enriquecimento independentes
 | `activeRequestId` | string ou null | No máximo uma pesquisa ativa por exercício. |
 | `activeRequestLeaseExpiresAt` | timestamp ou null | Prazo da reserva/execução ativa. |
 | `lastDecisionSequence` | inteiro | Sequência monotônica de eventos humanos; inicia em `0`. |
+| `lastDecisionId` | string ou null | ID do último evento em `decisions`; inicia em `null` e acompanha a sequência. |
 | `reviewProjection` | mapa ou null | Resumo da revisão da versão atual, derivado dos eventos. |
 | `createdAt`, `updatedAt` | timestamp | Instantes do servidor. |
 
@@ -79,6 +80,7 @@ Os itens revisáveis são afirmações e candidatos de mídia. Pareceres automat
 | `model`, `promptVersion` | string | Modelo e versão do prompt realmente usados. |
 | `resultVersionId` | string ou null | Preenchido somente após persistência concluída. |
 | `usage` | mapa ou null | Tokens, buscas e custo reportado, quando disponível. |
+| `usageDayId`, `usageMonthId` | string ou null | IDs dos documentos diário e mensal; permanecem `null` em `reserved` e são preenchidos ao iniciar `running`, junto com a atualização dos contadores. |
 | `failure` | mapa ou null | Código interno, etapa e mensagem segura; nunca segredo. |
 
 O cliente gera uma chave UUID v4 no header `Idempotency-Key` e a reutiliza em qualquer repetição da mesma operação. O `requestId` será um SHA-256 determinístico de `uid + exerciseId + operation + Idempotency-Key`. A chave é escopada ao proprietário, exercício e operação; sua forma original não é persistida.
@@ -203,7 +205,9 @@ Editar texto ou evidência cria nova versão com novas identidades de itens e pr
 - Documentos diários: `day-YYYY-MM-DD`.
 - Documentos mensais: `month-YYYY-MM`.
 - Períodos calculados no servidor com o fuso IANA `America/Sao_Paulo`, sem depender do fuso configurado no navegador.
-- Campos: `periodType`, `periodKey`, `startedCount`, `updatedAt`.
+- Campos: `periodType`, `periodKey`, `startedCount`, `updatedAt`, `lastRequestId`, `lastExerciseId` e `lastStartedAt`.
+- `lastRequestId`, `lastExerciseId` e `lastStartedAt` vinculam cada incremento à solicitação e à transição que o originou; os dois documentos de período devem acompanhar a mesma transação.
+- Limites máximos: **3 pesquisas por dia** e **30 por mês**. As Security Rules também recusam incrementos que ultrapassem esses limites.
 
 O contador aumenta exatamente uma vez na transição `reserved → running`, na mesma transação que atualiza a solicitação e o lock da raiz. Solicitações expiradas ainda em `reserved` não consomem cota. Tentativas iniciadas contam mesmo se falharem ou ficarem indeterminadas; não há reembolso automático por incerteza de cobrança.
 
@@ -287,7 +291,7 @@ A busca Exa Fast/Instant tem preço documentado de US$ 0,007 por solicitação, 
 
 ## 5. Segurança e integridade das regras
 
-A regra recursiva atual `match /users/{uid}/{document=**}` concede permissões amplas e seria combinada por OR com regras específicas. Antes de persistir enriquecimentos, removê-la e declarar regras explícitas para preservar os caminhos existentes:
+A regra recursiva `match /users/{uid}/{document=**}` foi removida porque concedia permissões amplas que seriam combinadas por OR com regras específicas. O acesso privado agora é declarado explicitamente para preservar os caminhos existentes:
 - `users/{uid}`;
 - `users/{uid}/exercises/{exerciseId}`;
 - `users/{uid}/workoutSheets/{sheetId}`;
@@ -296,11 +300,11 @@ A regra recursiva atual `match /users/{uid}/{document=**}` concede permissões a
 
 Adicionar regras específicas para `exerciseEnrichments` e `exerciseEnrichmentUsage`:
 - leitura restrita ao proprietário;
-- raiz e requests mutáveis somente por allowlists e transições verificáveis;
-- a raiz não pode apontar para versão inexistente nem permitir que o cliente marque conteúdo como aprovado sem evento de decisão correspondente;
+- raiz e requests mutáveis somente por allowlists e transições verificáveis (`reserved → running|failed` e `running → succeeded|failed|indeterminate`);
+- a raiz só move `latestVersionId` junto com a criação da versão e a conclusão da request; não aceita aprovação sem evento de decisão correspondente;
 - versões, claims, sources, mediaCandidates, validations e decisions são create-only: permitir criação válida e negar update/delete;
-- `sequence` de decisão deve ser único/crescente e vinculado ao incremento da raiz;
-- updates dos contadores só podem aumentar exatamente uma vez e precisam estar ligados à transição válida da request;
+- `sequence` de decisão é único e crescente, ligado ao `lastDecisionId` e à atualização da projeção da raiz no mesmo commit;
+- os contadores diário e mensal só aumentam uma unidade, na mesma transação da transição `reserved → running`, vinculados a `requestId`, `exerciseId` e `startedAt`, respeitando os tetos de 3/dia e 30/mês;
 - negar acesso anônimo, por outro UID e a caminhos não explicitamente permitidos;
 - preservar as regras públicas existentes de `exerciseLibrary`, `workoutPlans` e `appConfig` sem ampliar permissões.
 
