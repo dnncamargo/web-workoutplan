@@ -122,9 +122,8 @@ function hasOnlyKeys(value: Record<string, unknown>, allowed: readonly string[])
 export function validateExerciseResearchRequest(value: unknown): string[] {
   if (!isRecord(value)) return ["request must be an object"];
   const errors: string[] = [];
-  if (!hasOnlyKeys(value, ["exerciseId", "exerciseName"])) errors.push("request contains unknown fields");
+  if (!hasOnlyKeys(value, ["exerciseId"])) errors.push("request contains unknown fields");
   if (!isNonEmptyString(value.exerciseId, 128)) errors.push("exerciseId must be a non-empty string up to 128 characters");
-  if (!isNonEmptyString(value.exerciseName, 120)) errors.push("exerciseName must be a non-empty string up to 120 characters");
   return errors;
 }
 
