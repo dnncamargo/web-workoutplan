@@ -2,8 +2,8 @@ import {
   decodeDocument,
   versionWrites,
   writeDocument,
-  type FirestoreRest,
 } from "./firestore-rest.ts";
+import type { FirestoreDataStore } from "./firestore-store.ts";
 import {
   hashCanonicalExerciseSnapshot,
 } from "./research-reservation.ts";
@@ -51,7 +51,7 @@ export type FinalizeExerciseResearchResult =
  * dossier before this function is called.
  */
 export async function finalizeExerciseResearch(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: FinalizeExerciseResearchInput,
 ): Promise<FinalizeExerciseResearchResult> {
   const {

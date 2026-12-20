@@ -2,8 +2,8 @@ import {
   decodeDocument,
   writeDocument,
   type FirestoreDocument,
-  type FirestoreRest,
 } from "./firestore-rest.ts";
+import type { FirestoreDataStore } from "./firestore-store.ts";
 
 type DocumentData = Record<string, unknown>;
 const DAY_LIMIT = 3;
@@ -70,7 +70,7 @@ function getCivilPeriods(now: Date): { day: string; month: string } {
  * quota counters. No provider/network work may happen inside this transaction.
  */
 export async function startExerciseResearch(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: StartExerciseResearchInput,
 ): Promise<StartExerciseResearchResult> {
   const { uid, exerciseId, requestId, now } = input;

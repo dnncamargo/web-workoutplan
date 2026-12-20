@@ -8,7 +8,7 @@ Complementa [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). O enriquec
 ## 1. Princípios invariantes
 
 1. A solicitação identifica o exercício por `exerciseId`; o servidor lê o documento canônico em `users/{uid}/exercises/{exerciseId}`. Não aceitar nome, anatomia, biomecânica ou outros dados do exercício como autoridade enviada pelo cliente.
-2. Firebase Admin SDK é usado somente para verificar o Firebase ID token. As operações de dados usam Firestore REST com o próprio Firebase ID token do proprietário, sujeitas às Security Rules.
+2. Firebase Admin Auth verifica o Firebase ID token e compara o UID com FIREBASE_OWNER_UID. As rotas server-side de pesquisa e validação usam Firebase Admin Firestore com IAM; o repositório administrativo é obrigatoriamente escopado ao UID autenticado. A interface continua usando Firebase Client SDK sob as Security Rules.
 3. Cada pesquisa concluída e cada edição humana de conteúdo criam uma nova versão. Versões, seus itens, pareceres e decisões históricas não são atualizados nem excluídos.
 4. Uma edição preserva a proveniência e cria nova versão pendente. Nenhuma decisão da versão anterior é herdada automaticamente.
 5. O Validation Agent emite pareceres; não aprova nem publica. Apenas decisões humanas explícitas determinam o estado editorial dos itens.
@@ -394,9 +394,11 @@ As regras específicas de `exerciseEnrichments` e `exerciseEnrichmentUsage` apli
 - negar acesso anônimo, por outro UID e a caminhos não explicitamente permitidos;
 - preservar as regras públicas existentes de `exerciseLibrary`, `workoutPlans` e `appConfig` sem ampliar permissões.
 
-Como o backend usa Firebase ID token do proprietário, as Security Rules não distinguem uma chamada legítima do Route Handler de uma chamada direta feita pelo próprio proprietário. Elas devem impor integridade de estrutura, transições e isolamento; não são prova criptográfica de que uma chamada OpenRouter aconteceu. A API do aplicativo é a superfície apresentada pela UI; o proprietário continua sendo a fronteira de confiança do produto pessoal.
+As rotas server-side de enriquecimento usam Firebase Admin Firestore e, portanto, ignoram as Security Rules. A autorização dessas rotas ocorre antes do acesso aos dados: Firebase Admin Auth verifica o ID token; o UID decodificado deve coincidir com FIREBASE_OWNER_UID; e a camada de persistência recebe somente esse UID e recusa qualquer leitura, listagem ou escrita fora de users/{uid}/.... O UID e os caminhos nunca são aceitos do corpo da requisição. A API do aplicativo é a superfície apresentada pela UI; o proprietário continua sendo a fronteira de confiança do produto pessoal.
 
-Operações dependentes de leituras e atualizações concorrentes devem usar transações Firestore REST. Ler todos os documentos necessários antes de enviar writes; commit transacional e precondições protegem root, request e usage. O commit aplica escritas atomicamente. Testar o comportamento real com Firebase ID token e Security Rules no Emulator antes de qualquer configuração de produção.
+Operações dependentes de leituras e atualizações concorrentes usam transações do Firebase Admin Firestore. Ler todos os documentos necessários antes de agendar writes; a transação aplica as escritas atomicamente e pode executar novamente sua função diante de contenção. Por isso, callbacks transacionais devem conter somente leituras e construção determinística de escritas, sem chamadas à OpenRouter, rede ou mutações externas.
+
+A service account usada por FIREBASE_ADMIN_PROJECT_ID/FIREBASE_ADMIN_CLIENT_EMAIL/FIREBASE_ADMIN_PRIVATE_KEY precisa de IAM no projeto correto. O conjunto mínimo esperado para este fluxo é datastore.databases.get, datastore.entities.get, datastore.entities.list, datastore.entities.create e datastore.entities.update. Não conceder datastore.entities.delete, Editor ou Owner para esse caso. Preferir papel personalizado de menor privilégio e validar as permissões exigidas no ambiente. O Admin SDK não modifica nem substitui as Security Rules: operações feitas pelo Client SDK continuam protegidas por elas.
 
 ## 6. Critérios de aceite da implementação
 
@@ -423,7 +425,11 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 - [ ] Manifestos de linhagem da versão correspondem aos IDs de afirmações/mídias e à lista de fontes vinculadas aos documentos-filhos.
 - [ ] Nova versão mantém autor e afirmação editada, não herda decisões/pareceres, reinicia os itens pendentes e preserva a sequência histórica de decisões.
 - [ ] Publicação de edição é atômica, rejeita versão obsoleta/pesquisa ativa e é protegida por Security Rules create-only.
-- [ ] Security Rules substituem o wildcard amplo sem quebrar exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
+- [ ] Security Rules substituem o wildcard amplo sem quebrar operações do Client SDK para exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
+- [ ] Rotas server-side de pesquisa e validação verificam o Firebase ID token, comparam o UID a FIREBASE_OWNER_UID e usam Firestore Admin SDK somente depois da autorização.
+- [ ] O repositório Admin rejeita qualquer caminho de documento/coleção fora de users/{uid} e qualquer nome de recurso de outro projeto.
+- [ ] IAM da service account permite iniciar transações, ler/listar, criar e atualizar os documentos necessários; não exige permissão de exclusão.
+- [ ] Testes cobrem o escopo obrigatório por UID para get, list e destinos de escrita, além da serialização de Timestamp e das transações Admin.
 - [ ] Testes do Emulator cobrem proprietário, outros UIDs, anônimo, caminhos desconhecidos, imutabilidade, limites e escritas concorrentes.
 - [ ] Limites de caracteres e bytes são testados com serialização UTF-8.
 - [ ] `npm run lint`, `npm run typecheck`, `npm run test:domain`, `npm run test:firestore`, `npm run build` e `git diff --check` passam conforme aplicável.
@@ -447,3 +453,38 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 - [Firestore — cotas e limites](https://firebase.google.com/docs/firestore/quotas#limits).
 - [OpenRouter — pesquisa web e uso](https://openrouter.ai/docs/api_reference/responses/web-search).
 - [OpenRouter — preços e uso da busca](https://github.com/OpenRouterTeam/docs/blob/main/guides/features/server-tools/web-search.mdx).
+
+
+## 9. Revisão arquitetural — Firestore Admin SDK nas rotas server-side (20/12/2026)
+
+A implementação inicial usava Firestore REST com Firebase ID token do proprietário. O teste manual da rota de pesquisa observou `PERMISSION_DENIED` em `POST documents:beginTransaction` (HTTP 403), antes de qualquer leitura de documento. Esse método exige `datastore.databases.get` por IAM; o Firebase ID token segue a autorização por Security Rules. O token de usuário no REST não é adequado para esse fluxo transacional server-side.
+
+### Decisão vigente
+
+- Firebase Admin Auth continua verificando o token enviado em `Authorization: Bearer` e comparando `decoded.uid` com `FIREBASE_OWNER_UID`.
+- Depois da autenticação, as rotas de pesquisa e validação usam Firebase Admin Firestore com a service account configurada no mesmo projeto.
+- O acesso administrativo fica encapsulado em um adaptador que exige UID do proprietário. Cada instância verifica o UID configurado e recusa caminhos fora de `users/{uid}/...` em leituras, listagens, leituras transacionais e destinos de escrita.
+- O cliente não informa UID nem caminhos de documentos. As rotas derivam os caminhos usando `auth.uid` e identificadores validados pelo contrato.
+- O SDK Admin ignora Security Rules; por isso, as validações de transição, os limites, os precondicionamentos de criação e a imutabilidade permanecem obrigatórios.
+- O Client SDK permanece responsável pelas leituras e gravações da interface e continua submetido às Security Rules explícitas.
+
+### IAM requerido
+
+A service account precisa de permissões no projeto Firestore. Para as operações presentes nesta fatia, o conjunto mínimo esperado é:
+- `datastore.databases.get` — iniciar/reverter transações;
+- `datastore.entities.get` — ler documentos;
+- `datastore.entities.list` — listar documentos-filhos;
+- `datastore.entities.create` — criar documentos imutáveis e reservas;
+- `datastore.entities.update` — atualizar raiz, solicitações e projeções.
+
+Não conceder `datastore.entities.delete` para esta implementação. Preferir uma função IAM personalizada com apenas as permissões acima, aplicada à service account e ao projeto corretos. `roles/datastore.user` é uma alternativa predefinida mais ampla e não é a escolha de menor privilégio. A atribuição IAM é uma etapa operacional separada; esta alteração não modifica IAM, regras de produção, dados ou configurações da Vercel.
+
+### Semântica transacional
+
+O adaptador usa `runTransaction` do Admin SDK, preservando os contratos de domínio atuais de `get` e `addWrite`. Ele serializa snapshots Admin para o formato consumido pelos decodificadores existentes, converte timestamps nativos e traduz writes para create/update/set/delete. Leituras precisam terminar antes das escritas. O SDK pode executar novamente o callback; nenhum callback pode realizar chamadas externas ou mutações fora da transação.
+
+### Testes e operação
+
+Os testes unitários do adaptador cobrem serialização de timestamps, listagem de filhos diretos, writes create-only, transações e recusa de caminhos de outro UID. Os testes de domínio continuam cobrindo reserva, cotas, finalização, falha, validação e versionamento. Os testes do Emulator continuam verificando Security Rules do Client SDK; eles não simulam nem concedem IAM ao Admin SDK. Antes de habilitar a rota no ambiente real, a service account deve receber as permissões mínimas e a operação deve ser homologada com uma pesquisa controlada.
+
+Referências oficiais: [autenticação do Firestore REST](https://firebase.google.com/docs/firestore/use-rest-api#authentication_and_authorization), [IAM do Firestore](https://firebase.google.com/docs/firestore/security/iam), [configuração do Firebase Admin SDK](https://firebase.google.com/docs/admin/setup) e [transações e gravações em lote](https://firebase.google.com/docs/firestore/manage-data/transactions).

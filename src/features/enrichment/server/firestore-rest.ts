@@ -19,6 +19,16 @@ export function toFirestoreValue(value: unknown): Value {
     if (!Number.isFinite(value.getTime())) throw new TypeError("Invalid Firestore timestamp.");
     return { timestampValue: value.toISOString() };
   }
+  if (
+    value &&
+    typeof value === "object" &&
+    "toDate" in value &&
+    typeof (value as { toDate?: unknown }).toDate === "function"
+  ) {
+    const date = (value as { toDate: () => Date }).toDate();
+    if (!Number.isFinite(date.getTime())) throw new TypeError("Invalid Firestore timestamp.");
+    return { timestampValue: date.toISOString() };
+  }
   if (typeof value === "string") return { stringValue: value };
   if (typeof value === "boolean") return { booleanValue: value };
   if (typeof value === "number") return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };

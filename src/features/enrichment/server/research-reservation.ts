@@ -3,8 +3,8 @@ import {
   decodeDocument,
   writeDocument,
   type FirestoreDocument,
-  type FirestoreRest,
 } from "./firestore-rest.ts";
+import type { FirestoreDataStore } from "./firestore-store.ts";
 
 type DocumentData = Record<string, unknown>;
 const ACTIVE_STATUSES = new Set(["reserved", "running"]);
@@ -96,7 +96,7 @@ function expireActiveRequest(
  * Firestore may rerun the callback after an ABORTED response.
  */
 export async function reserveExerciseResearch(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: ReserveExerciseResearchInput,
 ): Promise<ReserveExerciseResearchResult> {
   const {

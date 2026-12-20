@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
-import { FirestoreRest, decodeDocument } from "@/features/enrichment/server/firestore-rest";
+import { decodeDocument } from "@/features/enrichment/server/firestore-rest";
+import { createOwnerFirestoreStore } from "@/features/enrichment/server/firestore-admin";
 import {
   validateExerciseValidationRequest,
   VALIDATION_PROMPT_VERSION,
@@ -50,14 +51,8 @@ async function readBounded(request: Request): Promise<unknown> {
   }
 }
 
-function bearer(request: Request): string | null {
-  return /^Bearer\s+([^\s]+)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
-}
-
-function service(token: string): FirestoreRest {
-  const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID?.trim();
-  if (!projectId) throw new Error("configuration");
-  return new FirestoreRest(projectId, token);
+function service(uid: string) {
+  return createOwnerFirestoreStore(uid);
 }
 
 function readClaims(documents: Array<{ id: string; data: Record<string, unknown> }>, versionId: string): ResearchClaim[] {
@@ -118,7 +113,6 @@ function failureCode(error: unknown): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const token = bearer(request);
   const auth = await authenticateOwnerRequest(request);
   if (!auth.ok) return json({ error: "unauthorized" }, auth.status);
 
@@ -144,7 +138,7 @@ export async function POST(request: Request): Promise<Response> {
   const promptVersion = VALIDATION_PROMPT_VERSION;
 
   try {
-    const db = service(token!);
+    const db = service(auth.uid);
     const versionPath =
       "users/" + auth.uid + "/exerciseEnrichments/" + exerciseId + "/versions/" + versionId;
     const versionDoc = await db.get(versionPath);

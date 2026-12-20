@@ -2,8 +2,8 @@ import {
   assertDocumentBudget,
   decodeDocument,
   writeDocument,
-  type FirestoreRest,
 } from "./firestore-rest.ts";
+import type { FirestoreDataStore } from "./firestore-store.ts";
 import {
   createFailedValidationDocument,
   type ExerciseValidationDocument,
@@ -90,7 +90,7 @@ function validationData(
 }
 
 export async function reserveExerciseValidation(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: ReserveExerciseValidationInput,
 ): Promise<ReserveExerciseValidationResult> {
   if (
@@ -220,7 +220,7 @@ export async function reserveExerciseValidation(
 }
 
 export async function completeExerciseValidation(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: CompleteExerciseValidationInput,
 ): Promise<CompleteExerciseValidationResult> {
   if (

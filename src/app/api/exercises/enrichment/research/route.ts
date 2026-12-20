@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
-import { FirestoreRest, decodeDocument } from "@/features/enrichment/server/firestore-rest";
+import { decodeDocument } from "@/features/enrichment/server/firestore-rest";
+import { createOwnerFirestoreStore } from "@/features/enrichment/server/firestore-admin";
 import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
 import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
@@ -24,24 +25,21 @@ async function readBounded(request: Request): Promise<unknown> {
   catch { throw Object.assign(new Error("invalid"), { status: 400 }); }
 }
 
-function service(uid: string, token: string): FirestoreRest {
-  const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID?.trim();
-  if (!projectId) throw new Error("configuration");
-  return new FirestoreRest(projectId, token);
+function service(uid: string) {
+  return createOwnerFirestoreStore(uid);
 }
-function bearer(request: Request): string | null { return /^Bearer\s+([^\s]+)$/i.exec(request.headers.get("authorization") ?? "")?.[1] ?? null; }
 function validUuid(value: string | null): boolean { return Boolean(value && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)); }
 
 export async function GET(request: Request): Promise<Response> {
   const auth = await authenticateOwnerRequest(request); if (!auth.ok) return json({ error: "unauthorized" }, auth.status);
   const { searchParams } = new URL(request.url); const exerciseId = searchParams.get("exerciseId"); const requestId = searchParams.get("requestId");
   if (!exerciseId || !requestId) return json({ error: "invalid_query" }, 400);
-  try { const db = service(auth.uid, bearer(request)!); const doc = await db.get(`users/${auth.uid}/exerciseEnrichments/${exerciseId}/requests/${requestId}`); return doc ? json(decodeDocument(doc)) : json({ error: "not_found" }, 404); }
+  try { const db = service(auth.uid); const doc = await db.get(`users/${auth.uid}/exerciseEnrichments/${exerciseId}/requests/${requestId}`); return doc ? json(decodeDocument(doc)) : json({ error: "not_found" }, 404); }
   catch { return json({ error: "firestore_unavailable" }, 503); }
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const token = bearer(request); const auth = await authenticateOwnerRequest(request); if (!auth.ok) return json({ error: "unauthorized" }, auth.status);
+  const auth = await authenticateOwnerRequest(request); if (!auth.ok) return json({ error: "unauthorized" }, auth.status);
   const key = request.headers.get("idempotency-key"); if (!validUuid(key)) return json({ error: "invalid_idempotency_key" }, 400);
   let body: unknown; try { body = await readBounded(request); } catch (e) { return json({ error: "invalid_body" }, (e as { status?: number }).status ?? 400); }
   if (validateExerciseResearchRequest(body).length) return json({ error: "invalid_body" }, 400);
@@ -50,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
   const fingerprint = hash({ exerciseId });
 
   try {
-    const db = service(auth.uid, token!);
+    const db = service(auth.uid);
     const now = new Date();
     const model = process.env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4.1-flash-1214";
     const reserved = await reserveExerciseResearch(db, {

@@ -80,7 +80,7 @@ Referência de preço consultada em 19/12/2026: a página do OpenRouter para Qwe
 - Qualquer rota server-side deve autenticar o usuário com token Firebase verificado no servidor e confirmar que corresponde ao proprietário configurado; não confiar em UID informado pelo cliente.
 - **Autenticação server-side — decisão técnica aprovada:** usar Firebase Admin SDK para validar o Firebase ID token recebido em `Authorization: Bearer`, com `verifyIdToken`. Depois da verificação criptográfica e das claims, comparar `decoded.uid` com a variável privada `FIREBASE_OWNER_UID`. Não aceitar UID do corpo da requisição nem usar `NEXT_PUBLIC_FIREBASE_OWNER_UID` como autoridade.
 - A inicialização do Admin SDK usará credenciais privadas da service account do mesmo projeto, por meio de `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` e `FIREBASE_ADMIN_PRIVATE_KEY`, além de `FIREBASE_OWNER_UID`. Esses valores devem existir somente em `.env.local` e nos ambientes server-side apropriados da Vercel, configurados manualmente pelo proprietário; nunca devem ser versionados.
-- Na primeira fatia, o Admin SDK será usado somente para verificar tokens. Não será habilitado acesso administrativo ao Firestore, não haverá escrita administrativa e as operações de dados existentes continuarão sujeitas às Security Rules do cliente.
+- Na primeira fatia, o Admin SDK foi usado somente para verificar tokens. Decisão revisada em 20/12/2026: as rotas server-side de pesquisa e validação usam Firestore Admin SDK para operações transacionais, após autenticação e autorização do proprietário. O acesso administrativo fica restrito à camada server-side e ao namespace do UID validado; operações do cliente continuam sujeitas às Security Rules.
 - O runtime de backend será o padrão Node.js dos Route Handlers do App Router no Next.js 16.4.6; não usar Edge Runtime.
 - A estrutura lógica, schemas operacionais, estados, recuperação, limites e critérios de aceite estão especificados em [EXERCISE-ENRICHMENT-PERSISTENCE.md](EXERCISE-ENRICHMENT-PERSISTENCE.md). Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
 - A especificação usa períodos de cota no fuso `America/Sao_Paulo`, 3 pesquisas iniciadas por dia e 30 por mês; o orçamento de US$ 0,03/pesquisa é referência, não garantia nem hard cap.
@@ -116,8 +116,10 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 
 - O contrato-alvo da solicitação de pesquisa conterá somente `exerciseId`; não aceitar `exerciseName` como autoridade do cliente. A rota da primeira fatia ainda aceita `exerciseName` no corpo e deverá ser ajustada para consultar o nome canônico no Firestore.
 - Depois de verificar o Firebase ID token com Firebase Admin Auth e comparar o UID com `FIREBASE_OWNER_UID`, o servidor recuperará o exercício canônico e seu nome a partir do documento privado do proprietário.
-- As operações de leitura e escrita dos dados de enriquecimento usarão a API REST do Firestore com o próprio Firebase ID token do usuário. Assim, as operações continuam sujeitas às Security Rules. O Admin SDK permanece restrito à verificação do token; não será usado para ler ou gravar Firestore nesta arquitetura.
-- Não usar token OAuth de service account nas chamadas de dados do Firestore como substituto do token Firebase do usuário, pois isso mudaria o modelo de autorização e poderia contornar as Security Rules.
+- As rotas server-side de pesquisa e validação usam Firebase Admin Firestore com credenciais da service account do mesmo projeto. A autenticação continua usando o Firebase ID token enviado pelo cliente, verificado por Firebase Admin Auth; o UID decodificado precisa coincidir com FIREBASE_OWNER_UID antes de criar a camada de persistência.
+- O Firestore Admin SDK opera por IAM e ignora as Security Rules. A camada de persistência recebe exclusivamente o UID autenticado, rejeita caminhos fora de users/{uid}/ e não aceita UID, caminhos ou referências de documentos fornecidos pelo corpo da requisição.
+- O Firebase Client SDK continua sendo usado pela interface para leituras e gravações normais, que permanecem sujeitas às Security Rules. A mudança para Admin Firestore é limitada aos Route Handlers server-side de pesquisa e validação.
+- A service account precisa de permissões IAM de privilégio mínimo para iniciar transações, ler/listar documentos e criar/atualizar documentos. Não conceder Editor, Owner ou permissões de exclusão. Preferir papel personalizado com datastore.databases.get, datastore.entities.get, datastore.entities.list, datastore.entities.create e datastore.entities.update.
 - Respostas para exercício inexistente ou não pertencente ao proprietário não devem revelar dados de outra conta.
 
 **Idempotência, concorrência e custo:**
@@ -131,7 +133,7 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 
 - As versões, seus itens, pareceres e decisões históricas serão create-only: leitura pelo proprietário, criação validada e nenhuma atualização ou exclusão depois de gravados. Correções entram como nova versão ou novo evento.
 - O documento raiz e as solicitações são projeções operacionais mutáveis e terão transições/allowlists específicas. Não permitir que o cliente altere livremente `latestVersionId` ou marque conteúdo como aprovado.
-- As Security Rules atuais têm uma regra recursiva ampla para `users/{uid}/{document=**}`. Uma permissão específica adicionada para versões imutáveis não restringirá essa permissão ampla: regras `allow` coincidentes são combinadas com OR. Antes da persistência, substituir a regra abrangente por regras explícitas que preservem o comportamento atual de `exercises`, `workoutSheets`, `workoutOccurrences` e `activeWorkout`, e definam as novas coleções de enriquecimento.
+- As Security Rules removem o wildcard recursivo amplo de `users/{uid}/{document=**}` e mantêm regras explícitas para operações feitas pelo Client SDK. As rotas server-side que usam Admin Firestore não são protegidas por essas regras; sua autorização e seu escopo são impostos na camada de servidor e pelo IAM da service account.
 - O limite de documento do Firestore é 1 MiB (menos 4 bytes). Definir limites de caracteres e tamanho serializado; manter o documento de versão compacto e usar documentos-filhos para afirmações, fontes, mídia e pareceres quando necessário. Testar o tamanho máximo antes de gravar.
 - Nesta fase, persistir metadados, texto e URLs de referência. Não armazenar binários de imagens/GIFs. Qualquer Blob ou outro armazenamento de mídia depende de auditoria e decisão próprias.
 - Permanecem as restrições Firebase Spark: não introduzir Cloud Functions, Cloud Scheduler, Firebase Storage ou serviços pagos adicionais como dependências implícitas.
@@ -150,7 +152,7 @@ A especificação detalhada de persistência/versionamento está em [EXERCISE-EN
 - idempotência por hash de UID/exercício/operação/chave, uma pesquisa ativa por exercício e nenhuma repetição automática em resultado externo incerto;
 - revisão `not_started`, `in_progress` e `completed`, projeção derivada e precedência pelo maior número de sequência;
 - limites de 3 pesquisas iniciadas por dia e 30 por mês em `America/Sao_Paulo`, além de limites de tokens, buscas, caracteres e bytes;
-- contratos HTTP POST/GET, regras de integridade, uso de Firestore REST e critérios de aceite.
+- contratos HTTP POST/GET, regras de integridade, uso do Firestore Admin SDK nas rotas server-side e critérios de aceite.
 
 Os valores de custo são referências operacionais, não garantia de cobrança; preços devem ser revalidados antes de habilitar chamadas reais.
 
@@ -159,7 +161,7 @@ Os valores de custo são referências operacionais, não garantia de cobrança; 
 A primeira fatia server-side foi integrada à `main` pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`. Ela inclui verificação de Firebase ID tokens com Admin Auth, a rota de pesquisa DeepSeek/OpenRouter e o contrato de dossiê; ainda não persiste os resultados. O CI pós-merge terminou com sucesso.
 
 Permanecem para as próximas fatias:
-1. implementar o contrato aprovado em `EXERCISE-ENRICHMENT-PERSISTENCE.md`, incluindo Firestore REST, regras explícitas e testes de imutabilidade/isolamento;
+1. consolidar o contrato de persistência com Firestore Admin SDK server-side, escopo obrigatório por UID autenticado, papel IAM mínimo e testes de imutabilidade/isolamento;
 2. implementar e testar `fetch_dossier_source`, allowlist exata e proteções SSRF para o Validation Agent;
 3. configurar credenciais privadas de Firebase Admin e UID do proprietário em ambiente local/Vercel somente quando o usuário autorizar essa etapa;
 4. auditar Vercel Blob apenas se a persistência de imagens/GIFs próprios ou licenciados entrar no escopo;
@@ -169,3 +171,22 @@ Permanecem para as próximas fatias:
 A primeira fatia ainda não foi exercitada com uma chamada real autenticada ao OpenRouter nem validada visualmente na interface. A pesquisa atual retorna o dossiê na resposta da rota, sem persistência; não considerar a integração ativada em produção.
 
 Preços e disponibilidade de provedores devem ser conferidos novamente antes do uso real. Esta atualização é documental: não altera Firebase/Vercel, não provisiona credenciais e não realiza deploy.
+
+
+### Revisão arquitetural da persistência server-side — 20/12/2026
+
+A implementação inicial de persistência usava Firestore REST com o Firebase ID token do usuário para iniciar transações. O teste real identificou `PERMISSION_DENIED` em `documents:beginTransaction`: a operação exige `datastore.databases.get` por IAM, enquanto o Firebase ID token aplica Security Rules. A falha ocorria antes de qualquer leitura dos documentos de enriquecimento.
+
+Decisão aprovada: usar Firebase Admin Firestore nas rotas server-side de pesquisa e validação, mantendo Firebase Admin Auth como verificação do ID token e comparação obrigatória com `FIREBASE_OWNER_UID`. O Firestore Client SDK continua sendo a via de dados da interface.
+
+Controles obrigatórios:
+- Inicializar Auth e Firestore Admin no mesmo app nomeado, com projeto explicitamente configurado e verificado.
+- Construir a camada de dados somente depois da autenticação; validar novamente que o UID recebido coincide com `FIREBASE_OWNER_UID`.
+- Escopar cada instância do repositório ao UID autenticado. Leituras, listagens e todos os destinos de escrita devem pertencer a `users/{uid}/...`; negar caminhos fora do escopo e nomes de recurso completos de outro projeto.
+- Não aceitar UID, caminho Firestore ou referência de documento fornecidos pelo cliente.
+- Manter as funções transacionais sem chamadas externas e sem efeitos colaterais, pois o SDK pode repetir a função em caso de contenção.
+- Manter imutabilidade, transições, cotas, idempotência e limites no domínio; o Admin SDK não aplica as Security Rules.
+- Não conceder permissão IAM de exclusão. Preferir papel personalizado com `datastore.databases.get`, `datastore.entities.get`, `datastore.entities.list`, `datastore.entities.create` e `datastore.entities.update`. Validar as permissões efetivamente exigidas pelo projeto antes de habilitar o fluxo.
+- As regras do Firestore continuam relevantes para as operações feitas diretamente pelo Client SDK. Não publicar nem ampliar regras como tentativa de corrigir erros IAM do Admin SDK.
+
+Referências: [Firestore REST — autenticação/autorização](https://firebase.google.com/docs/firestore/use-rest-api#authentication_and_authorization), [Firestore IAM](https://firebase.google.com/docs/firestore/security/iam), [Firebase Admin SDK](https://firebase.google.com/docs/admin/setup) e [transações Firestore](https://firebase.google.com/docs/firestore/manage-data/transactions).

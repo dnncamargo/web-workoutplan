@@ -1,8 +1,8 @@
 import {
   decodeDocument,
   writeDocument,
-  type FirestoreRest,
 } from "./firestore-rest.ts";
+import type { FirestoreDataStore } from "./firestore-store.ts";
 
 type DocumentData = Record<string, unknown>;
 export type ResearchFailureStatus = "failed" | "indeterminate";
@@ -28,7 +28,7 @@ export type FailExerciseResearchResult =
  * the exercise lock only when this request still owns it.
  */
 export async function failExerciseResearch(
-  db: Pick<FirestoreRest, "transaction">,
+  db: Pick<FirestoreDataStore, "transaction">,
   input: FailExerciseResearchInput,
 ): Promise<FailExerciseResearchResult> {
   const { uid, exerciseId, requestId, status, failureCode, now } = input;
