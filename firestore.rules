@@ -460,15 +460,12 @@ service cloud.firestore {
         && rootBefore.latestVersionId == data.parentVersionId
         && rootBefore.latestVersionNumber + 1 == data.versionNumber
         && rootBefore.activeRequestId == null
-        && rootBefore.activeRequestLeaseExpiresAt == null
         && existsAfter(root)
         && rootAfter.latestVersionId == versionId
         && rootAfter.latestVersionNumber == data.versionNumber
-        && rootAfter.reviewProjection is map
         && rootAfter.reviewProjection.versionId == versionId
-        && rootAfter.reviewProjection.state == 'not_started'
         && rootAfter.reviewProjection.itemCount == data.claimCount + data.mediaCount
-        && rootAfter.reviewProjection.pendingCount == rootAfter.reviewProjection.itemCount
+        && rootAfter.reviewProjection.pendingCount == data.claimCount + data.mediaCount
         && rootAfter.reviewProjection.approvedCount == 0
         && rootAfter.reviewProjection.rejectedCount == 0
         && rootAfter.reviewProjection.flaggedCount == 0
@@ -657,10 +654,13 @@ service cloud.firestore {
     }
     function validHumanEditChild(uid, exerciseId, versionId) {
       let path = versionPath(uid, exerciseId, versionId);
+      let root = rootPath(uid, exerciseId);
       let data = getAfter(path).data;
+      let parent = get(root).data;
       return existsAfter(path)
         && data.origin == 'human-edit'
-        && validHumanEditPublication(uid, exerciseId, versionId, data);
+        && data.parentVersionId == parent.latestVersionId
+        && parent.activeRequestId == null;
     }
     function validHumanEditClaimCreate(uid, exerciseId, versionId, claimData) {
       let version = getAfter(versionPath(uid, exerciseId, versionId)).data;
