@@ -82,7 +82,8 @@ Referência de preço consultada em 19/12/2026: a página do OpenRouter para Qwe
 - A inicialização do Admin SDK usará credenciais privadas da service account do mesmo projeto, por meio de `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` e `FIREBASE_ADMIN_PRIVATE_KEY`, além de `FIREBASE_OWNER_UID`. Esses valores devem existir somente em `.env.local` e nos ambientes server-side apropriados da Vercel, configurados manualmente pelo proprietário; nunca devem ser versionados.
 - Na primeira fatia, o Admin SDK será usado somente para verificar tokens. Não será habilitado acesso administrativo ao Firestore, não haverá escrita administrativa e as operações de dados existentes continuarão sujeitas às Security Rules do cliente.
 - O runtime de backend será o padrão Node.js dos Route Handlers do App Router no Next.js 16.4.6; não usar Edge Runtime.
-- A persistência/versionamento seguem a estrutura lógica aprovada nesta seção; schemas detalhados, transições, regras e limites concretos ainda exigem contrato de implementação. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
+- A estrutura lógica, schemas operacionais, estados, recuperação, limites e critérios de aceite estão especificados em [EXERCISE-ENRICHMENT-PERSISTENCE.md](EXERCISE-ENRICHMENT-PERSISTENCE.md). Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
+- A especificação usa períodos de cota no fuso `America/Sao_Paulo`, 3 pesquisas iniciadas por dia e 30 por mês; o orçamento de US$ 0,03/pesquisa é referência, não garantia nem hard cap.
 - Vercel Blob continua candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria de implementação e segurança no repositório `dnncamargo/web-slideshow`.
 
 ### Persistência, identidade e histórico — decisões aprovadas após a primeira fatia (19/12/2026)
@@ -140,19 +141,30 @@ Referências técnicas:
 - [Firestore Security Rules — estrutura e correspondência de regras](https://firebase.google.com/docs/firestore/security/rules-structure).
 - [Firestore quotas e limites de documentos](https://firebase.google.com/docs/firestore/quotas#limits).
 
+### Contrato operacional aprovado — 19/12/2026
+
+A especificação detalhada de persistência/versionamento está em [EXERCISE-ENRICHMENT-PERSISTENCE.md](EXERCISE-ENRICHMENT-PERSISTENCE.md). Ela fecha:
+
+- schemas de raiz, requests, versões, claims, sources, candidatos de mídia, validations, decisions e usage;
+- estados `reserved`, `running`, `succeeded`, `failed` e `indeterminate`, com leases de 30/180 segundos e recuperação conservadora;
+- idempotência por hash de UID/exercício/operação/chave, uma pesquisa ativa por exercício e nenhuma repetição automática em resultado externo incerto;
+- revisão `not_started`, `in_progress` e `completed`, projeção derivada e precedência pelo maior número de sequência;
+- limites de 3 pesquisas iniciadas por dia e 30 por mês em `America/Sao_Paulo`, além de limites de tokens, buscas, caracteres e bytes;
+- contratos HTTP POST/GET, regras de integridade, uso de Firestore REST e critérios de aceite.
+
+Os valores de custo são referências operacionais, não garantia de cobrança; preços devem ser revalidados antes de habilitar chamadas reais.
+
 ## Pendências técnicas antes da implementação completa
 
 A primeira fatia server-side foi integrada à `main` pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`. Ela inclui verificação de Firebase ID tokens com Admin Auth, a rota de pesquisa DeepSeek/OpenRouter e o contrato de dossiê; ainda não persiste os resultados. O CI pós-merge terminou com sucesso.
 
 Permanecem para as próximas fatias:
-1. detalhar os schemas Firestore, transições de estado, projeção atual de revisão e recuperação de solicitações em execução, respeitando a estrutura lógica aprovada acima;
-2. implementar persistência via Firestore REST com Firebase ID token do usuário, regras explícitas e testes de imutabilidade/isolamento;
-3. fechar os valores concretos de limites operacionais e custos e os contratos de idempotência/concorrência;
-4. implementar e testar `fetch_dossier_source`, allowlist exata e proteções SSRF para o Validation Agent;
-5. configurar credenciais privadas de Firebase Admin e UID do proprietário em ambiente local/Vercel somente quando o usuário autorizar essa etapa;
-6. auditar Vercel Blob apenas se a persistência de imagens/GIFs próprios ou licenciados entrar no escopo;
-7. definir e executar testes de domínio, integração, autorização e interface para cada fatia;
-8. decidir a política de retenção/exclusão de enriquecimento quando o exercício associado for removido.
+1. implementar o contrato aprovado em `EXERCISE-ENRICHMENT-PERSISTENCE.md`, incluindo Firestore REST, regras explícitas e testes de imutabilidade/isolamento;
+2. implementar e testar `fetch_dossier_source`, allowlist exata e proteções SSRF para o Validation Agent;
+3. configurar credenciais privadas de Firebase Admin e UID do proprietário em ambiente local/Vercel somente quando o usuário autorizar essa etapa;
+4. auditar Vercel Blob apenas se a persistência de imagens/GIFs próprios ou licenciados entrar no escopo;
+5. definir e executar testes de domínio, integração, autorização, concorrência e interface;
+6. decidir a política de retenção/exclusão de enriquecimento quando o exercício associado for removido.
 
 A primeira fatia ainda não foi exercitada com uma chamada real autenticada ao OpenRouter nem validada visualmente na interface. A pesquisa atual retorna o dossiê na resposta da rota, sem persistência; não considerar a integração ativada em produção.
 

@@ -11,12 +11,12 @@ Este documento registra a auditoria concluída, as decisões aprovadas e a próx
 - Repositório: **dnncamargo/web-workoutplan**.
 - Incrementos 0 a 5 integrados; a homologação manual pendente do Incremento 5 continua descrita em **docs/HANDOFF-INCREMENT-5.md**.
 - A primeira fatia do Incremento 6 foi integrada pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), com Squash and merge.
-- Base confirmada em 19/12/2026: `main` no commit **fa250d7a80a89a54f1d8f4159c7805e87ca29a43**.
-- CI pós-merge da PR #17: execução **#70**, concluída com sucesso.
-- A implementação integrada adiciona Firebase Admin Auth para `verifyIdToken`, autenticação server-side do proprietário, contrato do dossiê e rota de pesquisa sob demanda com DeepSeek/OpenRouter.
+- Base remota confirmada em 19/12/2026 (America/Sao_Paulo): `main` no commit **e9f89acf3d4d1330eb3d870a139183de61fe216b**.
+- A PR #18 integrou as decisões gerais de persistência/versionamento por Squash and merge; CI da PR #18: execução **#71**, concluída com sucesso.
+- A implementação integrada pela PR #17 adiciona Firebase Admin Auth para `verifyIdToken`, autenticação server-side do proprietário, contrato do dossiê e rota de pesquisa sob demanda com DeepSeek/OpenRouter.
 - A rota ainda devolve o dossiê sem persistência. Não há Validation Agent implementado, interface de revisão humana, persistência/versionamento, nem teste de chamada real autenticada ao OpenRouter.
 - A PR #17 não configurou Firebase remoto, variáveis da Vercel, credenciais de produção nem realizou deploy manual.
-- As decisões adicionais de persistência e acesso a dados estão consolidadas em **docs/AI-ENRICHMENT-DECISIONS.md**. Este handoff orienta a próxima fatia; conferir novamente o estado remoto antes de trabalhar.
+- As decisões normativas estão em **docs/AI-ENRICHMENT-DECISIONS.md** e a especificação operacional aprovada está em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**. Conferir o estado remoto antes de implementar.
 
 ## Primeiro passo obrigatório: sincronização local
 
@@ -52,6 +52,7 @@ Leia antes de qualquer alteração:
 - docs/DOMAIN-MODEL.md
 - docs/INCREMENT-2-CONTRACTS.md
 - docs/IMPLEMENTATION-ROADMAP.md
+- docs/EXERCISE-ENRICHMENT-PERSISTENCE.md
 - docs/DESIGN-SYSTEM.md
 - docs/HANDOFF-INCREMENT-5.md
 
@@ -111,13 +112,13 @@ Decisões de arquitetura aprovadas:
 6. Usar requests persistidas e chave de idempotência para impedir chamadas pagas duplicadas e serializar pesquisas concorrentes do mesmo exercício.
 7. Substituir a regra recursiva ampla de `users/{uid}` por regras explícitas antes de persistir, pois regras coincidentes são combinadas com OR e a regra ampla impediria imutabilidade real.
 
-Pontos que ainda precisam de decisão/contrato antes da implementação:
-- Schema detalhado da projeção de estado atual, precedência de decisões e estados de solicitações.
-- Valores concretos de limites por período, concorrência, tokens, buscas e bytes; não habilitar chamadas reais sem esses limites.
-- Expiração e recuperação de solicitações interrompidas e tratamento HTTP de repetição/conflito.
+Contrato operacional aprovado em 19/12/2026: schemas, transições, projeção, idempotência, leases, recuperação, endpoints e limites estão detalhados em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**.
+
+Pendências que permanecem fora da próxima fatia:
 - Política de retenção/exclusão do enriquecimento quando o exercício é removido.
-- Se/como persistir binários de mídia; Vercel Blob depende de auditoria separada.
+- Persistência de binários de mídia; Vercel Blob depende de auditoria e decisão separadas.
 - Harmonização do modelo do exercício com a decisão já aprovada de nome original e nome em português.
+- Implementação e testes da ferramenta `fetch_dossier_source` e do Validation Agent.
 
 
 ### Segurança técnica e privacidade
@@ -130,13 +131,7 @@ Pontos que ainda precisam de decisão/contrato antes da implementação:
 
 ### Critérios de aceite pendentes para a implementação
 
-O conteúdo da primeira versão, a governança com dois agentes e a aprovação humana estão decididos. Antes de cada fatia de código, detalhar e testar:
-- schemas de persistência, estados, projeção de revisão e transições permitidas;
-- apresentação de afirmações, fontes, trechos, mídias e pareceres na interface;
-- comportamento de estados vazios, falhas, ausência de fonte e divergência entre evidências;
-- preservação da proveniência em edições, contestações e novas pesquisas;
-- autorização, imutabilidade, idempotência, concorrência e limites de tamanho/consumo;
-- testes de domínio, integração, Security Rules, rotas e interface.
+O conteúdo da primeira versão, a governança com dois agentes e a aprovação humana estão decididos. A especificação operacional está fechada em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**. A implementação deve cumprir seus critérios de aceite, incluindo apresentação de afirmações/fontes/mídias em fatia própria, estados vazios/falhas, proveniência, autorização, imutabilidade, idempotência, concorrência, limites e testes de domínio/integração/Security Rules/rotas/interface.
 
 Não expandir automaticamente para chatbot, planejamento de treino por IA, diagnóstico, prescrição personalizada, imagens geradas ou geração de vídeos. São funcionalidades distintas e exigem decisão própria.
 
@@ -149,13 +144,14 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 
 ## Próxima etapa de trabalho
 
-A próxima fatia do Incremento 6 é **persistência e versionamento dos dossiês**. Antes de implementar:
+A próxima fatia do Incremento 6 é **implementar persistência e versionamento conforme o contrato aprovado** em `EXERCISE-ENRICHMENT-PERSISTENCE.md`:
 1. Confirmar que a worktree local está na `main` sincronizada com `origin/main` e limpa.
-2. Escolher explicitamente a modalidade de implementação (Codex local ou delegação remota).
-3. Detalhar os schemas de raiz, solicitações, versões, afirmações, fontes, mídia, validações e decisões; definir estados e projeção atual de revisão.
-4. Desenhar as Security Rules específicas, preservando os caminhos existentes e garantindo que versões, pareceres e decisões históricas não possam ser alterados.
-5. Definir limites de tamanho e consumo, idempotência, serialização concorrente e recuperação de falhas.
-6. Preparar testes de domínio, Firestore Emulator e integração com Firestore REST autenticado por Firebase ID token.
+2. Criar branch própria na worktree existente; não criar clone ou worktree auxiliar.
+3. Implementar Firestore REST com Firebase ID token e transações para reserva, quotas, persistência e projeções.
+4. Ajustar a rota para receber somente `exerciseId`, ler o exercício canônico e impor 16 KiB durante a leitura do stream.
+5. Substituir o wildcard recursivo das Security Rules por regras explícitas, preservando caminhos atuais e protegendo os documentos históricos.
+6. Implementar estados, idempotência, leases de 30/180 segundos e recuperação conservadora.
+7. Testar domínio, Firestore Emulator, rotas, concorrência, lint, typecheck e build. Não alterar Firebase/Vercel de produção.
 
 Não iniciar ainda a interface completa de revisão, a integração Blob, o deploy ou a configuração de produção. Esses pontos dependem das decisões e autorizações específicas registradas neste handoff.
 
@@ -235,4 +231,4 @@ Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro
 - Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
 - O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.
 
-Os modelos e a autenticação server-side estão implementados na primeira fatia; o mecanismo restrito de consulta às fontes continua decidido, mas ainda precisa ser implementado e testado. A estrutura lógica de persistência, imutabilidade, idempotência e acesso via Firestore REST está aprovada e registrada em `AI-ENRICHMENT-DECISIONS.md`. Permanecem pendentes schemas detalhados, limites concretos, política de exclusão do exercício e testes de integração.
+Os modelos e a autenticação server-side estão implementados na primeira fatia; o mecanismo restrito de consulta às fontes continua decidido, mas ainda precisa ser implementado e testado. A especificação de persistência, versionamento, idempotência, recuperação e limites está aprovada em `EXERCISE-ENRICHMENT-PERSISTENCE.md`. Permanecem pendentes implementação/testes, política de exclusão, harmonização dos nomes original/pt-BR e auditoria condicional de armazenamento de mídia.

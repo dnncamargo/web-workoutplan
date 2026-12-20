@@ -2,7 +2,7 @@
 
 Este roteiro organiza o trabalho conforme as decisões aprovadas em `DOMAIN-DECISIONS.md`. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
 
-Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O Incremento 6 está em andamento: sua primeira fatia server-side foi integrada e as decisões de persistência/versionamento estão sendo consolidadas. Os incrementos 7 a 9 permanecem como direções futuras, com escopos e critérios próprios a detalhar.
+Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O Incremento 6 está em andamento: a primeira fatia server-side foi integrada e a especificação de persistência/versionamento foi aprovada em `EXERCISE-ENRICHMENT-PERSISTENCE.md`. A próxima etapa é sua implementação. Os incrementos 7 a 9 permanecem como direções futuras, com escopos e critérios próprios a detalhar.
 
 ## Estado da base
 
@@ -12,6 +12,7 @@ Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O 
 - Biblioteca pessoal de exercícios, consulta ao catálogo público, CRUD de fichas, circuitos e prescrições implementados no Incremento 4.
 - O fluxo Hoje, execução, histórico e calendário do Incremento 5 está implementado e integrado; a homologação manual permanece pendente.
 - A primeira fatia server-side do Incremento 6 foi integrada pela PR #17 no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`; ela inclui autenticação server-side do proprietário e rota de pesquisa sob demanda, mas ainda não persiste dossiês nem implementa validação/revisão humana.
+- A especificação detalhada de persistência, versionamento, estados, idempotência, recuperação e limites está nesta atualização documental; ainda não foi implementada em código.
 - O produto permanece no Firebase Spark. Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte da arquitetura aprovada até aqui; qualquer necessidade futura depende de decisão específica.
 - A configuração e a implantação das Security Rules em produção permanecem uma etapa operacional separada, sujeita a revisão e autorização explícita.
 
@@ -114,24 +115,25 @@ Enriquecer a biblioteca com informações complementares produzidas ou seleciona
 - O Admin SDK não lê nem grava Firestore nesta fatia.
 - O endpoint ainda devolve o dossiê sem persistência. Não há Validation Agent integrado nem interface de revisão humana. Não foi comprovada uma chamada real autenticada ao OpenRouter com credenciais provisionadas.
 
-**Próxima fatia: persistência e versionamento.**
+**Especificação aprovada — próxima fatia: persistência e versionamento.**
 
-As decisões aprovadas em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) estabelecem:
-- Agregado privado por exercício em `users/{uid}/exerciseEnrichments/{exerciseId}`, separado de `Exercise`.
-- Versões imutáveis de pesquisa/edição, pareceres imutáveis do Validation Agent e decisões humanas append-only.
-- Enriquecimento vinculado ao `exerciseId`; variações têm conteúdo independente e não herdam automaticamente o do exercício-base.
-- Leitura do exercício canônico pelo servidor usando o `exerciseId` recebido, sem confiar em nome enviado pelo cliente.
-- Operações de dados via Firestore REST com Firebase ID token do usuário; Admin SDK permanece restrito a verificar o token.
-- Idempotência e serialização de solicitações para evitar chamadas pagas duplicadas ou pesquisas concorrentes no mesmo exercício.
-- Security Rules explícitas para substituir a regra recursiva ampla de `users/{uid}`, permitindo proteger versões e eventos históricos contra atualização/exclusão.
+O contrato completo está em [EXERCISE-ENRICHMENT-PERSISTENCE.md](EXERCISE-ENRICHMENT-PERSISTENCE.md):
+- Agregado privado por exercício, separado de `Exercise`, com requests, versões, filhos e decisões append-only.
+- Schemas de raiz, requests, versões, claims, sources, mídia, validations, decisions e contadores de uso.
+- Estados `reserved`, `running`, `succeeded`, `failed` e `indeterminate`; leases de 30/180 segundos e recuperação que nunca repete automaticamente uma chamada externa incerta.
+- Chave de idempotência por proprietário/exercício/operação, uma pesquisa ativa por exercício e persistência atômica do estado.
+- Projeção de revisão `not_started`, `in_progress` e `completed`, com precedência pelo maior `sequence` da decisão por item/versão.
+- Limites de 3 pesquisas/dia e 30/mês no fuso `America/Sao_Paulo`; até 3 buscas Exa, 10 resultados, 4.500 tokens de saída, 24 claims, 20 fontes e 8 mídias.
+- Contrato POST/GET, limite de corpo de 16 KiB, limites internos por documento/versão e critérios de aceite.
+- Firestore REST autenticada pelo Firebase ID token, com transações e Security Rules explícitas. Remover a regra recursiva ampla sem quebrar os caminhos existentes.
 
-**Pendências antes de habilitar a integração:**
+**Pendências de implementação e decisões fora da fatia:**
 
-- Ajustar o contrato da rota da primeira fatia para receber somente `exerciseId`; hoje ela ainda aceita `exerciseName` e deve resolver o nome canônico no documento privado.
-- Detalhar schemas, estados, projeção do estado atual e recuperação de solicitações interrompidas.
-- Definir limites concretos de custo/uso, tamanho e concorrência.
-- Implementar `fetch_dossier_source` com allowlist de URLs exatas e proteções SSRF para o Validation Agent.
-- Definir a política de retenção/exclusão do enriquecimento quando o exercício for removido.
+- Ajustar a rota atual para receber somente `exerciseId`, consultar o exercício canônico e limitar o corpo durante leitura do stream.
+- Implementar persistência, idempotência, limites, leases e recuperação conforme o documento aprovado.
+- Substituir e testar as Security Rules; preservar caminhos de exercícios, fichas, ocorrências e ponteiro ativo.
+- Implementar `fetch_dossier_source` com allowlist de URLs exatas e proteções SSRF para o Validation Agent em fatia própria.
+- Decidir a política de retenção/exclusão do enriquecimento quando o exercício for removido.
 - Harmonizar o modelo do exercício com a decisão de nome original e nome em português.
 - Auditar Vercel Blob somente se arquivos próprios/licenciados forem armazenados. Não copiar mídia de terceiros.
 

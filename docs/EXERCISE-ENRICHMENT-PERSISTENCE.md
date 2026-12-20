@@ -1,0 +1,346 @@
+# Incremento 6 — contrato de persistência, versionamento e operações
+
+**Status:** especificação aprovada em 19/12/2026.
+**Escopo:** contrato normativo para a próxima fatia de implementação do Incremento 6. Este documento não afirma que a persistência esteja implementada ou habilitada.
+
+Complementa [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). O enriquecimento permanece privado, separado do agregado estrutural `Exercise`, associado ao `exerciseId` e sujeito à aprovação humana.
+
+## 1. Princípios invariantes
+
+1. A solicitação identifica o exercício por `exerciseId`; o servidor lê o documento canônico em `users/{uid}/exercises/{exerciseId}`. Não aceitar nome, anatomia, biomecânica ou outros dados do exercício como autoridade enviada pelo cliente.
+2. Firebase Admin SDK é usado somente para verificar o Firebase ID token. As operações de dados usam Firestore REST com o próprio Firebase ID token do proprietário, sujeitas às Security Rules.
+3. Cada pesquisa concluída e cada edição humana de conteúdo criam uma nova versão. Versões, seus itens, pareceres e decisões históricas não são atualizados nem excluídos.
+4. Uma edição preserva a proveniência e cria nova versão pendente. Nenhuma decisão da versão anterior é herdada automaticamente.
+5. O Validation Agent emite pareceres; não aprova nem publica. Apenas decisões humanas explícitas determinam o estado editorial dos itens.
+6. Nenhuma chamada externa é repetida automaticamente quando o resultado da chamada anterior pode ser desconhecido.
+7. Persistir somente texto, metadados e URLs de referência. Não persistir binários de imagens/GIFs nesta fatia.
+8. Firebase Spark permanece como restrição. Não introduzir Cloud Functions, Cloud Scheduler, Firebase Storage ou serviço pago adicional.
+
+## 2. Estrutura Firestore
+
+Caminhos privados, sempre sob o UID autenticado:
+
+```text
+users/{uid}/exerciseEnrichments/{exerciseId}
+  requests/{requestId}
+  versions/{versionId}
+    claims/{claimId}
+    sources/{sourceId}
+    mediaCandidates/{mediaCandidateId}
+    validations/{validationId}
+  decisions/{decisionId}
+
+users/{uid}/exerciseEnrichmentUsage/{periodId}
+```
+
+Exercícios-base e variações possuem agregados de enriquecimento independentes. Uma variação não herda automaticamente dados da base.
+
+### 2.1 Documento raiz do enriquecimento
+
+`users/{uid}/exerciseEnrichments/{exerciseId}`
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `schemaVersion` | inteiro | Inicia em `1`. |
+| `exerciseId` | string | Igual ao ID do documento e do exercício canônico. |
+| `latestVersionId` | string ou null | Ponteiro para a última versão concluída. |
+| `latestVersionNumber` | inteiro | Inicia em `0`; incrementa a cada versão concluída. |
+| `activeRequestId` | string ou null | No máximo uma pesquisa ativa por exercício. |
+| `activeRequestLeaseExpiresAt` | timestamp ou null | Prazo da reserva/execução ativa. |
+| `lastDecisionSequence` | inteiro | Sequência monotônica de eventos humanos; inicia em `0`. |
+| `reviewProjection` | mapa ou null | Resumo da revisão da versão atual, derivado dos eventos. |
+| `createdAt`, `updatedAt` | timestamp | Instantes do servidor. |
+
+A projeção `reviewProjection` contém `versionId`, `state`, `itemCount`, `pendingCount`, `approvedCount`, `rejectedCount`, `flaggedCount` e `computedAt`. Ela não duplica textos nem substitui a coleção de decisões.
+
+Estados da revisão:
+- `not_started`: nenhum item recebeu decisão humana;
+- `in_progress`: há pelo menos uma decisão e ainda existem itens pendentes;
+- `completed`: todos os itens revisáveis da versão receberam uma decisão.
+
+Os itens revisáveis são afirmações e candidatos de mídia. Pareceres automatizados não contam como decisões. A ação `flag` resulta em estado `flagged`, não em aprovação.
+
+### 2.2 Solicitações de pesquisa
+
+`users/{uid}/exerciseEnrichments/{exerciseId}/requests/{requestId}`
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `schemaVersion` | inteiro | `1`. |
+| `operation` | string | Nesta fatia: `research`. |
+| `exerciseId` | string | ID canônico do exercício. |
+| `status` | enum | Ver máquina de estados. |
+| `idempotencyKeyHash` | string | SHA-256; nunca armazenar a chave original. |
+| `requestFingerprint` | string | Hash do contrato normalizado recebido. |
+| `exerciseSnapshotHash` | string | Hash da representação canônica do exercício usada na pesquisa. |
+| `createdAt`, `updatedAt` | timestamp | Instantes do servidor. |
+| `reservedAt`, `startedAt`, `finishedAt` | timestamp ou null | Marco de cada fase. |
+| `leaseExpiresAt` | timestamp ou null | Prazo da reserva/execução. |
+| `model`, `promptVersion` | string | Modelo e versão do prompt realmente usados. |
+| `resultVersionId` | string ou null | Preenchido somente após persistência concluída. |
+| `usage` | mapa ou null | Tokens, buscas e custo reportado, quando disponível. |
+| `failure` | mapa ou null | Código interno, etapa e mensagem segura; nunca segredo. |
+
+O cliente gera uma chave UUID v4 no header `Idempotency-Key` e a reutiliza em qualquer repetição da mesma operação. O `requestId` será um SHA-256 determinístico de `uid + exerciseId + operation + Idempotency-Key`. A chave é escopada ao proprietário, exercício e operação; sua forma original não é persistida.
+
+`requestFingerprint` é calculado a partir do JSON normalizado da operação. Se o contrato receber novos campos no futuro, reutilizar uma chave com conteúdo diferente deve responder `409 Conflict`.
+
+Estados:
+
+| Estado | Significado | Terminal |
+|---|---|---|
+| `reserved` | Reserva criada; nenhuma chamada ao provedor foi iniciada. | Não |
+| `running` | Tentativa marcada como iniciada; a chamada externa pode ter sido enviada. | Não |
+| `succeeded` | Dossiê e nova versão persistidos atomicamente. | Sim |
+| `failed` | Falha conhecida; não há resultado válido para publicar. | Sim |
+| `indeterminate` | Não foi possível determinar se o provedor processou/cobrou a chamada. | Sim |
+
+Transições permitidas:
+- `reserved → running`;
+- `reserved → failed`, somente quando a reserva expirar antes do despacho;
+- `running → succeeded`;
+- `running → failed`, quando há resposta conclusiva de erro ou conteúdo inválido;
+- `running → indeterminate`, quando timeout, desconexão ou falha de transporte impede confirmar o resultado externo.
+
+Não permitir retorno de estado terminal a `reserved` ou `running`. Uma nova tentativa deliberada cria uma nova chave e um novo documento de solicitação.
+
+### 2.3 Reservas, concorrência e recuperação
+
+- No máximo uma solicitação `reserved` ou `running` por exercício.
+- A reserva inicial expira após **30 segundos**. Se expirar ainda em `reserved`, o servidor pode encerrá-la como `failed` com código `reservation_expired`; nenhuma cota é consumida e nenhuma chamada ao provedor foi iniciada.
+- Antes de chamar OpenRouter, uma transação muda `reserved → running`, grava `startedAt`/lease e consome as cotas diária e mensal. A chamada externa só pode ocorrer após a confirmação do commit dessa transação.
+- O lease de `running` é de **180 segundos**; o timeout atual da chamada OpenRouter é de 100 segundos. O lease não autoriza repetir a chamada.
+- Se `running` ultrapassar o lease, uma leitura/solicitação subsequente pode marcá-la como `indeterminate` e liberar o ponteiro ativo. Não há recuperação automática que reenvie a chamada.
+- Falha de transporte, timeout ou resposta ilegível depois do despacho é `indeterminate`, pois o provedor pode ter processado e cobrado.
+- Resposta conclusiva de rejeição do provedor ou saída inválida recebida é `failed`; registrar uso/custo quando fornecido. A tentativa continua contando na cota porque já entrou em `running`.
+- Se o exercício for alterado durante a pesquisa, o servidor compara o hash canônico antes de concluir. Se o exercício não existir mais ou seu conteúdo relevante tiver mudado, encerra sem criar versão, com falha conhecida `exercise_changed_during_research` ou `exercise_unavailable`. A tentativa já iniciada continua contabilizada.
+- A recuperação é *lazy*: ocorre quando chega nova solicitação ou consulta. Não usar TTL pago, Scheduler ou job em segundo plano.
+
+Uma solicitação com a mesma chave retorna estado/resultado persistido e nunca chama OpenRouter novamente. Outra chave enquanto existir uma operação ativa no mesmo exercício recebe `409 research_in_progress`, com o identificador da solicitação ativa.
+
+### 2.4 Versões
+
+`users/{uid}/exerciseEnrichments/{exerciseId}/versions/{versionId}`
+
+O documento de metadados da versão contém:
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `schemaVersion` | inteiro | `1`. |
+| `versionId`, `exerciseId` | string | Identidades da versão e do exercício. |
+| `versionNumber` | inteiro | Sequência crescente dentro do exercício. |
+| `origin` | enum | `research` ou `human-edit`. |
+| `parentVersionId` | string ou null | Versão de origem para edição. |
+| `exerciseNameAtGeneration` | string | Nome canônico capturado no início. |
+| `exerciseSnapshotHash` | string | Hash do exercício pesquisado. |
+| `locale` | string | `pt-BR`. |
+| `summary` | string | Até 3.000 caracteres. |
+| `limitations` | string[] | Até 16 itens, cada um até 500 caracteres. |
+| `generation` | mapa | Provedor/modelo, prompt/schema, tokens, buscas, custo reportado e requestId, quando aplicável. |
+| `contentHash` | string | Hash do conteúdo completo normalizado. |
+| `createdAt` | timestamp | Instante do servidor. |
+
+A versão não contém listas extensas embutidas. Afirmações, fontes, candidatos de mídia e pareceres ficam em documentos filhos. A criação do conjunto da versão e a atualização do ponteiro raiz devem fazer parte de uma operação atômica, respeitando os limites da API.
+
+### 2.5 Documentos-filhos da versão
+
+**Afirmação — `claims/{claimId}`**
+- `topic`: `execution`, `musculature`, `joints`, `biomechanics` ou `safety`;
+- `statement`: até 700 caracteres;
+- `evidenceSummary`: até 1.200 caracteres;
+- `agentConfidence`: `low`, `medium` ou `high`;
+- `sourceIds`: até 8 IDs de fontes da mesma versão;
+- `evidenceStatus`: `linked` ou `insufficient`.
+
+**Fonte — `sources/{sourceId}`**
+- `title`: até 300 caracteres;
+- `url`: HTTPS, até 2.048 caracteres;
+- `excerpt`: até 2.400 caracteres;
+- `accessedAt`: timestamp;
+- `authorOrInstitution`: opcional, até 300 caracteres;
+- `licenseStatus`: inicia como `not-assessed`; não inferir licença pela mera disponibilidade da URL.
+
+**Candidato de mídia — `mediaCandidates/{mediaCandidateId}`**
+- `kind`: `image` ou `video`;
+- `title`: até 180 caracteres;
+- `url` e `sourceUrl`: HTTPS, até 2.048 caracteres cada;
+- `reviewStatus`: inicia como `pending-human-review`;
+- `licenseStatus`: inicia como `not-assessed`.
+
+Nenhuma mídia é aprovada por IA. A aceitação editorial não substitui a avaliação de direitos/licença. Não copiar mídia de terceiros.
+
+**Parecer — `validations/{validationId}`**
+- `versionId` e `contentHash`: vinculam o parecer ao conteúdo avaliado;
+- `status`: `completed` ou `failed`;
+- `model`, `promptVersion`, `createdAt`;
+- `summary` e `limitations`;
+- `claimAssessments`: no máximo 24, cada um com `claimId`, resultado `supported`, `partially_supported`, `unsupported`, `contradicted` ou `not_assessable`, resumo e IDs das fontes consultadas;
+- uso/custo reportado, quando disponível.
+
+Um parecer nunca altera a projeção de aprovação. Revalidação cria outro documento; não substitui o anterior. O Validation Agent continua restrito às URLs exatas do dossiê e não recebe ferramenta de busca.
+
+### 2.6 Decisões humanas append-only
+
+`users/{uid}/exerciseEnrichments/{exerciseId}/decisions/{decisionId}`
+
+Campos:
+- `sequence`: inteiro único e crescente, atribuído por transação a partir de `lastDecisionSequence + 1`;
+- `versionId`, `itemType` (`claim` ou `media`) e `itemId`;
+- `action`: `approve`, `reject` ou `flag`;
+- `flagCategory`, obrigatório apenas para `flag`: `incorrect_information`, `anatomy_biomechanics`, `unsuitable_source`, `translation`, `media` ou `other`;
+- `note`, opcional, até 1.000 caracteres;
+- `actorUid`: UID do proprietário autenticado;
+- `createdAt`: timestamp do servidor.
+
+A decisão vigente de um item é o evento de maior `sequence` para a combinação `versionId + itemType + itemId`. A projeção da versão atual é recalculada na mesma transação que cria o evento e atualiza o documento raiz. Decisões de versões antigas permanecem consultáveis, mas não são herdadas por versões novas.
+
+Editar texto ou evidência cria nova versão com novas identidades de itens e proveniência preservada. Os itens da nova versão começam pendentes. Sinalizar não exige observação.
+
+### 2.7 Contadores de uso
+
+`users/{uid}/exerciseEnrichmentUsage/{periodId}`
+
+- Documentos diários: `day-YYYY-MM-DD`.
+- Documentos mensais: `month-YYYY-MM`.
+- Períodos calculados no servidor com o fuso IANA `America/Sao_Paulo`, sem depender do fuso configurado no navegador.
+- Campos: `periodType`, `periodKey`, `startedCount`, `updatedAt`.
+
+O contador aumenta exatamente uma vez na transição `reserved → running`, na mesma transação que atualiza a solicitação e o lock da raiz. Solicitações expiradas ainda em `reserved` não consomem cota. Tentativas iniciadas contam mesmo se falharem ou ficarem indeterminadas; não há reembolso automático por incerteza de cobrança.
+
+## 3. Contrato HTTP
+
+### Iniciar/repetir pesquisa
+
+`POST /api/exercises/enrichment/research`
+
+Headers:
+- `Authorization: Bearer <Firebase ID token>`;
+- `Idempotency-Key: <UUID v4>`;
+- `Content-Type: application/json`.
+
+Body estrito:
+
+```json
+{
+  "exerciseId": "..."
+}
+```
+
+Nenhum outro campo é aceito. O servidor autentica o UID, lê o exercício em `users/{uid}/exercises/{exerciseId}` e deriva nome/dados canônicos. Respostas para exercício inexistente ou não pertencente ao proprietário não devem revelar dados de outra conta.
+
+### Consultar estado
+
+`GET /api/exercises/enrichment/research?exerciseId=...&requestId=...`
+
+A consulta autentica o proprietário e retorna somente o estado e metadados da solicitação daquele exercício. Não chama modelos nem inicia buscas. Pode resolver leases expirados por transição controlada e auditável, sem repetir chamadas externas.
+
+### Códigos HTTP
+
+| Status | Uso |
+|---|---|
+| `200` | Consulta ou repetição de solicitação já existente em estado terminal. |
+| `201` | Nova pesquisa concluída e versão persistida. |
+| `202` | A mesma chave ainda está em execução; incluir `requestId` e `Retry-After`. |
+| `400` | JSON, `exerciseId` ou `Idempotency-Key` inválido/ausente. |
+| `401` / `403` | Token ausente/inválido ou UID diferente do proprietário configurado. |
+| `404` | Exercício/solicitação não disponível para o proprietário. |
+| `409` | Chave reutilizada com fingerprint diferente ou outra pesquisa ativa no mesmo exercício. |
+| `413` | Corpo acima de 16 KiB. |
+| `429` | Limite diário ou mensal alcançado. |
+| `502` | Falha conclusiva do provedor ou resposta recebida que não passou na validação do schema. |
+| `504` | Resultado externo indeterminado; informar `requestId` e não sugerir repetição com nova chave automaticamente. |
+
+O limite de corpo é **16 KiB** e deve ser imposto enquanto o stream é lido, antes de acumular o corpo completo em memória. `Content-Length` é apenas rejeição antecipada opcional, nunca a única proteção.
+
+Repetir o POST com a mesma chave devolve o estado persistido. O cliente mantém a chave durante a incerteza e só gera outra quando o usuário iniciar deliberadamente uma nova pesquisa.
+
+## 4. Limites aprovados
+
+| Controle | Limite |
+|---|---:|
+| Pesquisas iniciadas por dia | 3 |
+| Pesquisas iniciadas por mês | 30 |
+| Pesquisas ativas por exercício | 1 |
+| Buscas Exa por pesquisa | 3 |
+| Resultados totais de busca | 10 |
+| Tokens de saída por pesquisa | 4.500 |
+| Afirmações por versão | 24 |
+| Fontes por versão | 20 |
+| Fontes associadas por afirmação | 8 |
+| Candidatos de mídia por versão | 8 |
+| Pareceres automatizados por registro | 1 parecer/version |
+| Texto de uma afirmação | 700 caracteres |
+| Resumo de evidência | 1.200 caracteres |
+| Trecho de fonte | 2.400 caracteres |
+| Texto de resumo da versão | 3.000 caracteres |
+| Corpo HTTP | 16 KiB |
+| Documento Firestore individual — orçamento interno | 32 KiB |
+| Versão completa — orçamento agregado interno | 256 KiB |
+
+Os 32 KiB por documento e 256 KiB por versão são limites internos conservadores, não limites máximos do Firestore. O limite técnico documentado de um documento Firestore Standard é 1 MiB; validar o tamanho serializado UTF-8 antes de gravar e manter margem para metadados.
+
+### Referência de orçamento
+
+Usar **US$ 0,03 por pesquisa** como orçamento de referência e **US$ 0,90 por mês** no limite de 30 pesquisas. Não tratar esses valores como garantia nem como limite de cobrança tecnicamente imposto: o custo real depende dos preços vigentes do modelo, provedor e ferramentas de busca. Registrar `inputTokens`, `outputTokens`, `webSearchRequests` e `reportedCostUsd` quando disponibilizado. Antes de habilitar chamadas reais, reconfirmar preços e verificar se é possível aplicar limite de preço/provedor no OpenRouter; se o custo projetado superar a referência, parar e pedir nova decisão.
+
+A busca Exa Fast/Instant tem preço documentado de US$ 0,007 por solicitação, até 10 resultados incluídos; esse custo é adicional ao custo de tokens do modelo. Três buscas representam até US$ 0,021 apenas para a ferramenta, não o custo completo.
+
+## 5. Segurança e integridade das regras
+
+A regra recursiva atual `match /users/{uid}/{document=**}` concede permissões amplas e seria combinada por OR com regras específicas. Antes de persistir enriquecimentos, removê-la e declarar regras explícitas para preservar os caminhos existentes:
+- `users/{uid}`;
+- `users/{uid}/exercises/{exerciseId}`;
+- `users/{uid}/workoutSheets/{sheetId}`;
+- `users/{uid}/workoutOccurrences/{occurrenceId}`;
+- `users/{uid}/activeWorkout/{pointerId}`.
+
+Adicionar regras específicas para `exerciseEnrichments` e `exerciseEnrichmentUsage`:
+- leitura restrita ao proprietário;
+- raiz e requests mutáveis somente por allowlists e transições verificáveis;
+- a raiz não pode apontar para versão inexistente nem permitir que o cliente marque conteúdo como aprovado sem evento de decisão correspondente;
+- versões, claims, sources, mediaCandidates, validations e decisions são create-only: permitir criação válida e negar update/delete;
+- `sequence` de decisão deve ser único/crescente e vinculado ao incremento da raiz;
+- updates dos contadores só podem aumentar exatamente uma vez e precisam estar ligados à transição válida da request;
+- negar acesso anônimo, por outro UID e a caminhos não explicitamente permitidos;
+- preservar as regras públicas existentes de `exerciseLibrary`, `workoutPlans` e `appConfig` sem ampliar permissões.
+
+Como o backend usa Firebase ID token do proprietário, as Security Rules não distinguem uma chamada legítima do Route Handler de uma chamada direta feita pelo próprio proprietário. Elas devem impor integridade de estrutura, transições e isolamento; não são prova criptográfica de que uma chamada OpenRouter aconteceu. A API do aplicativo é a superfície apresentada pela UI; o proprietário continua sendo a fronteira de confiança do produto pessoal.
+
+Operações dependentes de leituras e atualizações concorrentes devem usar transações Firestore REST. Ler todos os documentos necessários antes de enviar writes; commit transacional e precondições protegem root, request e usage. O commit aplica escritas atomicamente. Testar o comportamento real com Firebase ID token e Security Rules no Emulator antes de qualquer configuração de produção.
+
+## 6. Critérios de aceite da implementação
+
+- [ ] POST aceita somente `exerciseId` e exige `Idempotency-Key`; o nome é sempre recuperado do documento canônico.
+- [ ] GET consulta estado sem disparar pesquisa.
+- [ ] Leitura do corpo interrompe o stream ao exceder 16 KiB.
+- [ ] Tokens, UID e dados privados são validados no servidor; nenhum segredo vai ao cliente.
+- [ ] Reserva, lock por exercício e limites diário/mensal são atômicos e concorrentes.
+- [ ] Repetição de chave não inicia segunda chamada nem cria outra versão.
+- [ ] Reserva expirada antes do despacho é recuperável sem consumo; lease de execução expirado vira `indeterminate` sem retry automático.
+- [ ] Sucesso persiste a versão e documentos-filhos, conclui request e move latestVersionId atomicamente.
+- [ ] Mudança do exercício durante pesquisa é detectada antes de concluir.
+- [ ] Falhas conhecidas e resultados indeterminados são distinguíveis e observáveis.
+- [ ] Versões e filhos são imutáveis; decisões são append-only e sua precedência é testada.
+- [ ] A projeção de revisão corresponde aos eventos e reinicia pendente em nova versão.
+- [ ] Security Rules substituem o wildcard amplo sem quebrar exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
+- [ ] Testes do Emulator cobrem proprietário, outros UIDs, anônimo, caminhos desconhecidos, imutabilidade, limites e escritas concorrentes.
+- [ ] Limites de caracteres e bytes são testados com serialização UTF-8.
+- [ ] `npm run lint`, `npm run typecheck`, `npm run test:domain`, `npm run test:firestore`, `npm run build` e `git diff --check` passam conforme aplicável.
+
+## 7. Pendências deliberadamente fora desta fatia
+
+- Política de retenção/exclusão do enriquecimento quando o exercício for removido. Não fazer cascata, orphan retention ou bloqueio de exclusão sem decisão específica.
+- Interface completa de revisão humana, integração do Validation Agent e ferramenta `fetch_dossier_source` com allowlist exata e proteções SSRF.
+- Persistência de binários, Vercel Blob ou Firebase Storage.
+- Harmonização do modelo do exercício para nome original e nome pt-BR.
+- Homologação visual manual e ativação de produção.
+- Configuração de credenciais privadas Firebase Admin, variáveis Vercel, implantação das Security Rules ou alteração remota de serviço exige autorização operacional específica.
+
+## 8. Referências técnicas
+
+- [Firestore REST API — autenticação e autorização](https://firebase.google.com/docs/firestore/use-rest-api#authentication_and_authorization).
+- [Firestore REST API — método documents:commit](https://firebase.google.com/docs/firestore/reference/rest/v1/projects.databases.documents/commit).
+- [Firestore — transações e gravações em lote](https://firebase.google.com/docs/firestore/manage-data/transactions).
+- [Firestore — cotas e limites](https://firebase.google.com/docs/firestore/quotas#limits).
+- [OpenRouter — pesquisa web e uso](https://openrouter.ai/docs/api_reference/responses/web-search).
+- [OpenRouter — preços e uso da busca](https://github.com/OpenRouterTeam/docs/blob/main/guides/features/server-tools/web-search.mdx).
