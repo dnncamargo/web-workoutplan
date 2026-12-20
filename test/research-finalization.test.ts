@@ -238,6 +238,10 @@ test("successful finalization creates immutable version children and updates req
 
   assert.equal(dataFromWrite(claimWrite).versionId, versionId);
   assert.equal(dataFromWrite(sourceWrite).url, dossier.sources[0].url);
+  assert.equal(
+    (sourceWrite?.update as { fields: Record<string, Record<string, unknown>> }).fields.accessedAt.timestampValue,
+    new Date(dossier.sources[0].accessedAt).toISOString(),
+  );
   assert.equal(dataFromWrite(mediaWrite).versionId, versionId);
 
   const requestWrite = writeForPath(mock, requestPath);
