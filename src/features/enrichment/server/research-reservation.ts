@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import {
-  FirestoreRest,
   decodeDocument,
   writeDocument,
   type FirestoreDocument,
+  type FirestoreRest,
 } from "./firestore-rest.ts";
 
 type DocumentData = Record<string, unknown>;
