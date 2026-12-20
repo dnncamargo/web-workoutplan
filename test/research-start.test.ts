@@ -155,7 +155,7 @@ test("reserved to running and both usage increments commit atomically", async ()
   assert.equal(mock.commits.length, 1);
   assert.equal(writes(mock).length, 4);
   assert.equal(dataFromWrite(writeForPath(mock, requestPath)).status, "running");
-  assert.equal(dataFromWrite(writeForPath(mock, rootPath)).activeRequestLeaseExpiresAt, result.request.leaseExpiresAt);
+  assert.equal(dataFromWrite(writeForPath(mock, rootPath)).activeRequestLeaseExpiresAt, (result.request.leaseExpiresAt as Date).toISOString());
   assert.equal(dataFromWrite(writeForPath(mock, dayPath)).startedCount, 2);
   assert.equal(dataFromWrite(writeForPath(mock, monthPath)).startedCount, 9);
   assert.equal(
