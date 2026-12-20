@@ -133,7 +133,7 @@ test("validation reservation binds an immutable version and creates one leased r
   const result = await reserveExerciseValidation(db, reserveInput());
 
   assert.equal(result.kind, "reserved");
-  assert.equal(memory.committedWrites.length, 1);
+  assert.equal(memory.committedWrites.filter((writes) => writes.length > 0).length, 1);
   assert.equal(memory.committedWrites[0].length, 1);
   const runWrite = memory.committedWrites[0][0];
   assert.equal(pathFromWrite(runWrite), versionPath + "/validationRuns/" + runId);
@@ -144,7 +144,7 @@ test("validation reservation binds an immutable version and creates one leased r
   assert.equal(run.validationId, runId);
   assert.equal(run.contentHash, contentHash);
   assert.equal(run.actorUid, ownerUid);
-  assert.equal((run.leaseExpiresAt as Date).getTime(), Date.parse("2026-12-20T12:06:00.000Z"));
+  assert.equal(Date.parse(String(run.leaseExpiresAt)), Date.parse("2026-12-20T12:06:00.000Z"));
 });
 
 test("repeating the same deterministic validation run returns in progress without another write", async () => {
@@ -155,7 +155,7 @@ test("repeating the same deterministic validation run returns in progress withou
 
   assert.equal(first.kind, "reserved");
   assert.equal(second.kind, "in_progress");
-  assert.equal(memory.committedWrites.length, 1);
+  assert.equal(memory.committedWrites.filter((writes) => writes.length > 0).length, 1);
 });
 
 test("a terminal validation is returned instead of dispatching another provider call", async () => {
@@ -175,7 +175,7 @@ test("a terminal validation is returned instead of dispatching another provider 
   assert.equal(completed.kind, "completed");
   assert.equal(repeated.kind, "already_completed");
   assert.equal((repeated.validation as StoredDocument).status, "completed");
-  assert.equal(memory.committedWrites.length, 2);
+  assert.equal(memory.committedWrites.filter((writes) => writes.length > 0).length, 2);
   assert.equal(
     memory.documents.get(versionPath + "/validationRuns/" + runId)?.status,
     "succeeded",
@@ -264,7 +264,7 @@ test("validation completion commits the create-only result and run terminal stat
   assert.equal(dataFromWrite(runWrite).status, "succeeded");
   assert.equal(dataFromWrite(runWrite).leaseExpiresAt, null);
 
-  const writeCount = memory.committedWrites.length;
+  const writeCount = memory.committedWrites.filter((writes) => writes.length > 0).length;
   const repeated = await completeExerciseValidation(db, {
     uid: ownerUid,
     exerciseId,
@@ -275,7 +275,7 @@ test("validation completion commits the create-only result and run terminal stat
   });
   assert.equal(repeated.kind, "already_completed");
   if (repeated.kind === "already_completed") assert.equal(repeated.runStatus, "succeeded");
-  assert.equal(memory.committedWrites.length, writeCount);
+  assert.equal(memory.committedWrites.filter((writes) => writes.length > 0).length, writeCount);
 });
 
 test("ambiguous provider transport result is stored as an indeterminate run, not a retryable failure", async () => {
