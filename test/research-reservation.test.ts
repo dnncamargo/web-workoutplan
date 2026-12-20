@@ -85,7 +85,6 @@ const exerciseId = "exercise-a";
 const requestId = "request-new";
 const rootPath = "users/owner/exerciseEnrichments/exercise-a";
 const exercisePath = "users/owner/exercises/exercise-a";
-const requestPath = rootPath + "/requests/" + requestId;
 const exercise = {
   id: exerciseId,
   name: "Agachamento",
