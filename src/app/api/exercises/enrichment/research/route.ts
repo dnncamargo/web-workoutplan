@@ -4,10 +4,12 @@ import { FirestoreRest, decodeDocument, writeDocument, versionWrites } from "@/f
 import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
 import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
+import { startExerciseResearch } from "@/features/enrichment/server/research-start";
 
 export const runtime = "nodejs";
 const LIMIT = 16 * 1024;
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+const accepted = (data: unknown) => Response.json(data, { status: 202, headers: { "Cache-Control": "no-store", "Retry-After": "2" } });
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 async function readBounded(request: Request): Promise<unknown> {
@@ -50,7 +52,6 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const db = service(auth.uid, token!);
     const now = new Date();
-    const nowIso = now.toISOString();
     const model = process.env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4.1-flash-1214";
     const reserved = await reserveExerciseResearch(db, {
       uid: auth.uid,
@@ -77,82 +78,52 @@ export async function POST(request: Request): Promise<Response> {
       if (data.status === "succeeded") return json(data);
       if (data.status === "indeterminate") return json(data, 504);
       if (data.status === "failed") return json(data);
-      return json({ requestId, status: data.status }, 202);
+      return accepted({ requestId, status: data.status });
     }
 
-    const { exercise, exerciseSnapshotHash, root, reservation } = reserved;
+    const { exercise, exerciseSnapshotHash } = reserved;
     if (typeof exercise.name !== "string") return json({ error: "exercise_unavailable" }, 404);
 
-    const dateFmt = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Sao_Paulo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
+    const start = await startExerciseResearch(db, {
+      uid: auth.uid,
+      exerciseId,
+      requestId,
+      now: new Date(),
     });
-    const day = dateFmt.format(now);
-    const month = day.slice(0, 7);
-    const dayPath = `users/${auth.uid}/exerciseEnrichmentUsage/day-${day}`;
-    const monthPath = `users/${auth.uid}/exerciseEnrichmentUsage/month-${month}`;
-    const dayDoc = await db.get(dayPath);
-    const monthDoc = await db.get(monthPath);
-    const dayCount = dayDoc ? Number(decodeDocument(dayDoc).startedCount ?? 0) : 0;
-    const monthCount = monthDoc ? Number(decodeDocument(monthDoc).startedCount ?? 0) : 0;
 
-    if (dayCount >= 3 || monthCount >= 30) {
-      await db.commit([
-        writeDocument(reqPath, {
-          ...reservation,
-          status: "failed",
-          failure: { code: "quota_exceeded" },
-          leaseExpiresAt: null,
-          finishedAt: nowIso,
-          updatedAt: nowIso,
-        }),
-        writeDocument(rootPath, {
-          ...root,
-          activeRequestId: null,
-          activeRequestLeaseExpiresAt: null,
-          updatedAt: nowIso,
-        }),
-      ]);
-      return json({ error: "quota_exceeded" }, 429);
+    if (start.kind === "not_found") return json({ error: "not_found" }, 404);
+    if (start.kind === "invalid_state") {
+      return json({ error: "invalid_request_state", status: start.status }, 409);
+    }
+    if (start.kind === "lock_lost") return json({ error: "research_lock_lost" }, 409);
+    if (start.kind === "reservation_expired") {
+      return json({ error: "reservation_expired", requestId }, 409);
+    }
+    if (start.kind === "quota_exceeded") {
+      return json({ error: "quota_exceeded", period: start.period }, 429);
+    }
+    if (start.kind === "usage_corrupt") {
+      return json({ error: "usage_unavailable", period: start.period }, 503);
+    }
+    if (start.kind === "already_running") {
+      return accepted({ requestId, status: "running" });
+    }
+    if (start.kind === "terminal") {
+      const data = start.request;
+      if (data.status === "succeeded") return json(data);
+      if (data.status === "indeterminate") return json(data, 504);
+      return json(data);
     }
 
-    const runningLeaseExpiresAt = new Date(now.getTime() + 180_000).toISOString();
-    await db.commit([
-      writeDocument(reqPath, {
-        ...reservation,
-        status: "running",
-        startedAt: nowIso,
-        updatedAt: nowIso,
-        leaseExpiresAt: runningLeaseExpiresAt,
-      }),
-      writeDocument(rootPath, {
-        ...root,
-        activeRequestId: requestId,
-        activeRequestLeaseExpiresAt: runningLeaseExpiresAt,
-        updatedAt: nowIso,
-      }),
-      writeDocument(dayPath, {
-        periodType: "day",
-        periodKey: day,
-        startedCount: dayCount + 1,
-        updatedAt: nowIso,
-      }),
-      writeDocument(monthPath, {
-        periodType: "month",
-        periodKey: month,
-        startedCount: monthCount + 1,
-        updatedAt: nowIso,
-      }),
-    ]);
+    let root = start.root;
+    let reservation = start.request;
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
-    catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", startedAt: nowIso, finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
+    catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
     const latestExerciseDoc = await db.get(`users/${auth.uid}/exercises/${exerciseId}`); if (!latestExerciseDoc || hash(decodeDocument(latestExerciseDoc)) !== exerciseSnapshotHash) { await db.commit([writeDocument(reqPath, { ...reservation, status: "failed", failure: { code: latestExerciseDoc ? "exercise_changed_during_research" : "exercise_unavailable" }, finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: "failed" }, 502); }
     const versionId = hash([requestId, dossier.id]); const versionNumber = Number(root.latestVersionNumber ?? 0) + 1; const finished = new Date().toISOString();
     const writes = versionWrites(rootPath, dossier, versionId, versionNumber, exerciseSnapshotHash, requestId, finished);
-    writes.push(writeDocument(reqPath, { ...reservation, status: "succeeded", startedAt: nowIso, finishedAt: finished, updatedAt: finished, resultVersionId: versionId, usage: dossier.generation }));
+    writes.push(writeDocument(reqPath, { ...reservation, status: "succeeded", finishedAt: finished, updatedAt: finished, resultVersionId: versionId, usage: dossier.generation }));
     writes.push(writeDocument(rootPath, { ...root, latestVersionId: versionId, latestVersionNumber: versionNumber, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: finished, reviewProjection: { versionId, state: "not_started", itemCount: dossier.claims.length + dossier.mediaCandidates.length, pendingCount: dossier.claims.length + dossier.mediaCandidates.length, approvedCount: 0, rejectedCount: 0, flaggedCount: 0, computedAt: finished } }));
     await db.commit(writes); return json({ requestId, status: "succeeded", resultVersionId: versionId }, 201);
   } catch (e) { return json({ error: e instanceof Error && e.message === "configuration" ? "server_not_configured" : "persistence_failed" }, e instanceof Error && e.message === "configuration" ? 503 : 502); }
