@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
-import { FirestoreRest, decodeDocument, writeDocument, versionWrites } from "@/features/enrichment/server/firestore-rest";
+import { FirestoreRest, decodeDocument, writeDocument } from "@/features/enrichment/server/firestore-rest";
 import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
-import { hashCanonicalExerciseSnapshot, reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
+import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
 import { startExerciseResearch } from "@/features/enrichment/server/research-start";
+import { finalizeExerciseResearch } from "@/features/enrichment/server/research-finalization";
 
 export const runtime = "nodejs";
 const LIMIT = 16 * 1024;
@@ -125,11 +126,43 @@ export async function POST(request: Request): Promise<Response> {
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
     catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
-    const latestExerciseDoc = await db.get(`users/${auth.uid}/exercises/${exerciseId}`); if (!latestExerciseDoc || hashCanonicalExerciseSnapshot(decodeDocument(latestExerciseDoc)) !== exerciseSnapshotHash) { await db.commit([writeDocument(reqPath, { ...reservation, status: "failed", failure: { code: latestExerciseDoc ? "exercise_changed_during_research" : "exercise_unavailable" }, finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: "failed" }, 502); }
-    const versionId = hash([requestId, dossier.id]); const versionNumber = Number(root.latestVersionNumber ?? 0) + 1; const finished = new Date().toISOString();
-    const writes = versionWrites(rootPath, dossier, versionId, versionNumber, exerciseSnapshotHash, requestId, finished);
-    writes.push(writeDocument(reqPath, { ...reservation, status: "succeeded", finishedAt: finished, updatedAt: finished, resultVersionId: versionId, usage: dossier.generation }));
-    writes.push(writeDocument(rootPath, { ...root, latestVersionId: versionId, latestVersionNumber: versionNumber, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: finished, reviewProjection: { versionId, state: "not_started", itemCount: dossier.claims.length + dossier.mediaCandidates.length, pendingCount: dossier.claims.length + dossier.mediaCandidates.length, approvedCount: 0, rejectedCount: 0, flaggedCount: 0, computedAt: finished } }));
-    await db.commit(writes); return json({ requestId, status: "succeeded", resultVersionId: versionId }, 201);
+    const versionId = hash([requestId, dossier.id]);
+    const finalized = await finalizeExerciseResearch(db, {
+      uid: auth.uid,
+      exerciseId,
+      requestId,
+      exerciseSnapshotHash,
+      versionId,
+      dossier,
+      now: new Date(),
+    });
+
+    if (finalized.kind === "succeeded") {
+      return json({
+        requestId,
+        status: "succeeded",
+        resultVersionId: finalized.versionId,
+        versionNumber: finalized.versionNumber,
+      }, 201);
+    }
+    if (finalized.kind === "already_succeeded") {
+      return json({
+        requestId,
+        status: "succeeded",
+        resultVersionId: finalized.versionId,
+      });
+    }
+    if (finalized.kind === "not_found") return json({ error: "not_found" }, 404);
+    if (finalized.kind === "exercise_unavailable") return json({ error: "exercise_unavailable" }, 404);
+    if (finalized.kind === "exercise_changed") {
+      return json({ error: "exercise_changed_during_research" }, 409);
+    }
+    if (finalized.kind === "lock_lost") return json({ error: "research_lock_lost" }, 409);
+    if (finalized.kind === "version_conflict") return json({ error: "version_conflict" }, 409);
+    if (finalized.kind === "root_corrupt") return json({ error: "enrichment_root_corrupt" }, 503);
+    if (finalized.kind === "invalid_dossier") {
+      return json({ error: finalized.code }, 502);
+    }
+    return json({ error: "invalid_request_state", status: finalized.status }, 409);
   } catch (e) { return json({ error: e instanceof Error && e.message === "configuration" ? "server_not_configured" : "persistence_failed" }, e instanceof Error && e.message === "configuration" ? 503 : 502); }
 }
