@@ -247,6 +247,8 @@ export async function reserveExerciseResearch(
       resultVersionId: null,
       usage: null,
       failure: null,
+      usageDayId: null,
+      usageMonthId: null,
     };
 
     const nextRoot: DocumentData = {
@@ -258,6 +260,7 @@ export async function reserveExerciseResearch(
       activeRequestId: requestId,
       activeRequestLeaseExpiresAt: leaseExpiresAt,
       lastDecisionSequence: root.lastDecisionSequence ?? 0,
+      lastDecisionId: root.lastDecisionId ?? null,
       reviewProjection: root.reviewProjection ?? null,
       createdAt: root.createdAt ?? now,
       updatedAt: now,
