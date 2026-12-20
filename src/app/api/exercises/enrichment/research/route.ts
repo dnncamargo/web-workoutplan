@@ -81,6 +81,8 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const { exercise, exerciseSnapshotHash, root, reservation } = reserved;
+    if (typeof exercise.name !== "string") return json({ error: "exercise_unavailable" }, 404);
+
     const dateFmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: "America/Sao_Paulo",
       year: "numeric",
