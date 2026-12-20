@@ -5,10 +5,11 @@ import { InlineNotice } from "@/components/ui/inline-notice";
 import { useAuth } from "@/features/auth/auth-provider";
 import {
   recordExerciseEnrichmentDecision,
+  createHumanEditVersion,
   getExerciseEnrichment,
   type ExerciseEnrichmentView,
 } from "@/features/enrichment/data/firestore-repository";
-import type { ResearchSource } from "@/features/enrichment/domain/model";
+import type { ResearchClaim, ResearchSource } from "@/features/enrichment/domain/model";
 import type { ValidationAssessment } from "@/features/enrichment/domain/validation-model";
 import {
   type ReviewDecisionAction,
@@ -144,6 +145,10 @@ export function ExerciseEnrichmentPanel({
   const [flagTarget, setFlagTarget] = useState<FlagTarget | null>(null);
   const [flagCategory, setFlagCategory] = useState<ReviewFlagCategory>("incorrect_information");
   const [flagNote, setFlagNote] = useState("");
+  const [editingClaimId, setEditingClaimId] = useState<string | null>(null);
+  const [editedStatement, setEditedStatement] = useState("");
+  const [editedEvidenceSummary, setEditedEvidenceSummary] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
   const idempotencyKey = useRef<string | null>(null);
 
   async function loadEnrichment(options: { preserveError?: boolean } = {}) {
@@ -306,6 +311,51 @@ export function ExerciseEnrichmentPanel({
     }
   }
 
+  function beginClaimEdit(claim: ResearchClaim) {
+    setError(null);
+    setFeedback(null);
+    setEditingClaimId(claim.id);
+    setEditedStatement(claim.statement);
+    setEditedEvidenceSummary(claim.evidenceSummary);
+  }
+
+  function cancelClaimEdit() {
+    if (savingEdit) return;
+    setEditingClaimId(null);
+    setEditedStatement("");
+    setEditedEvidenceSummary("");
+  }
+
+  async function saveClaimEdit(claimId: string) {
+    if (!user || user.uid !== ownerUid || !view?.latestVersionId || savingEdit) return;
+    if (!editedStatement.trim() || !editedEvidenceSummary.trim()) {
+      setError("Preencha a afirmação e a síntese de evidências.");
+      return;
+    }
+    setSavingEdit(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const result = await createHumanEditVersion(getFirebaseFirestore(), {
+        ownerUid,
+        exerciseId,
+        expectedVersionId: view.latestVersionId,
+        claimId,
+        statement: editedStatement,
+        evidenceSummary: editedEvidenceSummary,
+      });
+      setEditingClaimId(null);
+      setEditedStatement("");
+      setEditedEvidenceSummary("");
+      setFeedback("Edição publicada como versão " + result.versionNumber + ". A versão anterior foi preservada e os itens da nova versão aguardam revisão.");
+      await loadEnrichment();
+    } catch (saveError) {
+      setError(messageForError(saveError));
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
   async function saveDecision(
     itemType: ReviewItemType,
     itemId: string,
@@ -367,13 +417,13 @@ export function ExerciseEnrichmentPanel({
           <span className={statusClass(status)}>{statusLabel(status)}</span>
         </div>
         <div className={styles.actionRow}>
-          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem)} onClick={() => void saveDecision(itemType, itemId, "approve")}>
+          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "approve")}>
             {busy ? "Salvando…" : "Aprovar"}
           </button>
-          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem)} onClick={() => void saveDecision(itemType, itemId, "reject")}>
+          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "reject")}>
             Rejeitar
           </button>
-          <button type="button" className={styles.flagButton} disabled={Boolean(savingItem)} onClick={() => openFlagEditor(itemType, itemId)}>
+          <button type="button" className={styles.flagButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => openFlagEditor(itemType, itemId)}>
             Sinalizar
           </button>
         </div>
@@ -418,7 +468,7 @@ export function ExerciseEnrichmentPanel({
               <h3>Conteúdo complementar</h3>
               <p>Afirmações, fontes e referências para sua revisão. Nada é aprovado automaticamente.</p>
             </div>
-            <button className={styles.textButton} type="button" onClick={() => void loadEnrichment()} disabled={loading || researching}>
+            <button className={styles.textButton} type="button" onClick={() => void loadEnrichment()} disabled={loading || researching || validating || savingEdit}>
               Atualizar
             </button>
           </header>
@@ -458,8 +508,16 @@ export function ExerciseEnrichmentPanel({
             <>
               <div className={styles.versionHeading}>
                 <div>
-                  <span className={styles.eyebrow}>VERSÃO {view.version.versionNumber}</span>
+                  <span className={styles.eyebrow}>
+                    VERSÃO {view.version.versionNumber}
+                    {view.version.origin === "human-edit" ? " · EDIÇÃO HUMANA" : ""}
+                  </span>
                   <h4>{view.version.exerciseNameAtGeneration}</h4>
+                  {view.version.origin === "human-edit" && (
+                    <p className={styles.versionOrigin}>
+                      Editada por você em {formatAccessedAt(view.version.createdAt)} · derivada da versão {view.version.versionNumber - 1}.
+                    </p>
+                  )}
                 </div>
                 <span className={styles.versionState}>
                   {view.reviewProjection?.state === "completed" ? "Revisão concluída"
@@ -475,7 +533,7 @@ export function ExerciseEnrichmentPanel({
                     <span className={styles.eyebrow}>PARECER AUTOMATIZADO · INFORMATIVO</span>
                     <p className={styles.validationState}>{validationStateLabel(view.automatedValidation.state)}</p>
                   </div>
-                  <button type="button" className={styles.secondaryButton} onClick={() => void startValidation()} disabled={validating || view.automatedValidation.state === "running" || !user || user.uid !== ownerUid}>
+                  <button type="button" className={styles.secondaryButton} onClick={() => void startValidation()} disabled={validating || savingEdit || editingClaimId !== null || view.automatedValidation.state === "running" || !user || user.uid !== ownerUid}>
                     {validating ? "Solicitando…" : view.automatedValidation.state === "running" ? "Validação em andamento" : "Validar afirmações"}
                   </button>
                 </div>
@@ -539,6 +597,54 @@ export function ExerciseEnrichmentPanel({
                           </div>
                         ))}
                       </details>
+                      {editingClaimId === claim.id ? (
+                        <form
+                          className={styles.claimEditForm}
+                          onSubmit={(event) => {
+                            event.preventDefault();
+                            void saveClaimEdit(claim.id);
+                          }}
+                        >
+                          <label>
+                            <span>Afirmação corrigida</span>
+                            <textarea
+                              value={editedStatement}
+                              maxLength={700}
+                              rows={3}
+                              onChange={(event) => setEditedStatement(event.currentTarget.value)}
+                              required
+                            />
+                          </label>
+                          <label>
+                            <span>Síntese de evidências</span>
+                            <textarea
+                              value={editedEvidenceSummary}
+                              maxLength={1200}
+                              rows={3}
+                              onChange={(event) => setEditedEvidenceSummary(event.currentTarget.value)}
+                              required
+                            />
+                          </label>
+                          <p>Salvar cria uma nova versão; esta afirmação e suas decisões anteriores permanecem preservadas no histórico.</p>
+                          <div className={styles.claimEditActions}>
+                            <button type="button" className={styles.secondaryButton} onClick={cancelClaimEdit} disabled={savingEdit}>
+                              Cancelar
+                            </button>
+                            <button type="submit" className={styles.primaryButton} disabled={savingEdit || !editedStatement.trim() || !editedEvidenceSummary.trim()}>
+                              {savingEdit ? "Publicando versão…" : "Salvar nova versão"}
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.secondaryButton}
+                          onClick={() => beginClaimEdit(claim)}
+                          disabled={!user || user.uid !== ownerUid || savingEdit || Boolean(savingItem)}
+                        >
+                          Editar afirmação
+                        </button>
+                      )}
                       {renderDecisionControls("claim", claim.id)}
                     </article>
                   );
@@ -569,10 +675,14 @@ export function ExerciseEnrichmentPanel({
               </section>
 
               <div className={styles.researchFooter}>
-                <button type="button" className={styles.secondaryButton} onClick={() => void startResearch()} disabled={!canStartResearch || hasPendingRequest}>
+                <button type="button" className={styles.secondaryButton} onClick={() => void startResearch()} disabled={!canStartResearch || hasPendingRequest || savingEdit || editingClaimId !== null}>
                   {researching ? "Pesquisando…" : "Solicitar nova pesquisa"}
                 </button>
-                <span>Pesquisa sob demanda · {String(view.version.generation.model ?? "modelo não informado")}</span>
+                <span>
+                  {view.version.origin === "human-edit"
+                    ? "Versão editada manualmente · conteúdo original preservado na versão anterior."
+                    : "Pesquisa sob demanda · " + String(view.version.generation.model ?? "modelo não informado")}
+                </span>
               </div>
             </>
           )}

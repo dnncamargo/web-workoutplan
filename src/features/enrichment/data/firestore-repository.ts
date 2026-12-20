@@ -19,12 +19,17 @@ import {
   type ReviewItemType,
 } from "../domain/model.ts";
 import { selectAutomatedValidation, type AutomatedValidationView, type PersistedValidationRecord, type ValidationRunRecord } from "../domain/validation-read-model.ts";
+import { buildHumanEditVersion, type HumanEditSourceInput } from "../domain/human-edit-model.ts";
 
 type DocumentData = Record<string, unknown>;
 
 export interface PersistedResearchVersion {
   versionId: string;
   versionNumber: number;
+  origin: "research" | "human-edit";
+  parentVersionId: string | null;
+  createdByUid: string | null;
+  editedClaimId: string | null;
   exerciseId: string;
   exerciseNameAtGeneration: string;
   summary: string;
@@ -56,6 +61,20 @@ export interface RecordReviewDecisionInput {
   action: ReviewDecisionAction;
   flagCategory?: ReviewFlagCategory;
   note?: string;
+}
+
+export interface CreateHumanEditVersionInput {
+  ownerUid: string;
+  exerciseId: string;
+  expectedVersionId: string;
+  claimId: string;
+  statement: string;
+  evidenceSummary: string;
+}
+
+export interface CreateHumanEditVersionResult {
+  versionId: string;
+  versionNumber: number;
 }
 
 function assertPathSegment(value: string, label: string): void {
@@ -147,6 +166,10 @@ export async function getExerciseEnrichment(
   const version: PersistedResearchVersion = {
     versionId: latestVersionId,
     versionNumber: Number(versionData.versionNumber),
+    origin: versionData.origin === "human-edit" ? "human-edit" : "research",
+    parentVersionId: typeof versionData.parentVersionId === "string" ? versionData.parentVersionId : null,
+    createdByUid: typeof versionData.createdByUid === "string" ? versionData.createdByUid : null,
+    editedClaimId: typeof versionData.editedClaimId === "string" ? versionData.editedClaimId : null,
     exerciseId,
     exerciseNameAtGeneration: String(versionData.exerciseNameAtGeneration ?? ""),
     summary: String(versionData.summary ?? ""),
@@ -212,6 +235,176 @@ export async function getExerciseEnrichment(
     mediaCandidates,
     automatedValidation,
   };
+}
+
+/**
+ * Publishes a corrected claim as a new immutable version.
+ * The source and media provenance is copied from the immutable parent version;
+ * every claim/media receives a new identity linked to its parent item.
+ */
+export async function createHumanEditVersion(
+  db: Firestore,
+  input: CreateHumanEditVersionInput,
+): Promise<CreateHumanEditVersionResult> {
+  const { ownerUid, exerciseId, expectedVersionId, claimId, statement, evidenceSummary } = input;
+  assertPathSegment(ownerUid, "ownerUid");
+  assertPathSegment(exerciseId, "exerciseId");
+  assertPathSegment(expectedVersionId, "expectedVersionId");
+  assertPathSegment(claimId, "claimId");
+
+  const rootPath = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const versionPath = rootPath + "/versions/" + expectedVersionId;
+  const rootRef = doc(db, rootPath);
+  const parentVersionRef = doc(db, versionPath);
+  const [rootSnapshot, parentVersionSnapshot, claimSnapshot, sourceSnapshot, mediaSnapshot] = await Promise.all([
+    getDoc(rootRef),
+    getDoc(parentVersionRef),
+    getDocs(collection(db, versionPath + "/claims")),
+    getDocs(collection(db, versionPath + "/sources")),
+    getDocs(collection(db, versionPath + "/mediaCandidates")),
+  ]);
+  if (!rootSnapshot.exists() || !parentVersionSnapshot.exists()) {
+    throw new Error("A versão que você deseja editar não está mais disponível.");
+  }
+
+  const root = rootSnapshot.data();
+  const parentData = parentVersionSnapshot.data();
+  if (root.latestVersionId !== expectedVersionId) {
+    throw new Error("Esta versão deixou de ser a mais recente. Atualize o painel antes de editar.");
+  }
+  if (root.activeRequestId !== null) {
+    throw new Error("Há uma pesquisa em andamento para este exercício. Aguarde a conclusão antes de editar.");
+  }
+  if (Number(parentData.versionNumber) !== Number(root.latestVersionNumber)) {
+    throw new Error("A sequência da versão atual está inconsistente.");
+  }
+  const projection = readProjection(root.reviewProjection);
+  if (!projection || projection.versionId !== expectedVersionId) {
+    throw new Error("O estado de revisão da versão atual não está disponível.");
+  }
+
+  const claims = claimSnapshot.docs.map((snapshot) => {
+    const data = snapshot.data();
+    if (data.id !== snapshot.id || data.versionId !== expectedVersionId) {
+      throw new Error("Uma afirmação da versão atual está inconsistente.");
+    }
+    return data as ResearchClaim;
+  });
+  const sources: HumanEditSourceInput[] = sourceSnapshot.docs.map((snapshot) => {
+    const data = snapshot.data();
+    if (data.id !== snapshot.id || data.versionId !== expectedVersionId) {
+      throw new Error("Uma fonte da versão atual está inconsistente.");
+    }
+    return {
+      id: snapshot.id,
+      title: String(data.title ?? ""),
+      url: String(data.url ?? ""),
+      excerpt: String(data.excerpt ?? ""),
+      accessedAt: data.accessedAt,
+      ...(typeof data.authorOrInstitution === "string" ? { authorOrInstitution: data.authorOrInstitution } : {}),
+      licenseStatus: data.licenseStatus as "not-assessed",
+    };
+  });
+  const mediaCandidates = mediaSnapshot.docs.map((snapshot) => {
+    const data = snapshot.data();
+    if (data.id !== snapshot.id || data.versionId !== expectedVersionId) {
+      throw new Error("Uma referência de mídia da versão atual está inconsistente.");
+    }
+    return data as ResearchMediaCandidate;
+  });
+
+  const newVersionId = crypto.randomUUID().replaceAll("-", "");
+  // The read model sorts child documents by ID; numbered suffixes retain the
+  // parent's visible order while keeping every version's item identities new.
+  const newClaimIds = claims.map((_, index) =>
+    "claim-" + newVersionId + "-" + String(index + 1).padStart(2, "0"),
+  );
+  const newMediaIds = mediaCandidates.map((_, index) =>
+    "media-" + newVersionId + "-" + String(index + 1).padStart(2, "0"),
+  );
+  const bundle = await buildHumanEditVersion({
+    ownerUid,
+    parent: {
+      versionId: expectedVersionId,
+      exerciseId,
+      versionNumber: Number(parentData.versionNumber),
+      exerciseNameAtGeneration: String(parentData.exerciseNameAtGeneration ?? ""),
+      exerciseSnapshotHash: String(parentData.exerciseSnapshotHash ?? ""),
+      locale: "pt-BR",
+      summary: String(parentData.summary ?? ""),
+      limitations: Array.isArray(parentData.limitations)
+        ? parentData.limitations.filter((item): item is string => typeof item === "string")
+        : [],
+      generation: asRecord(parentData.generation, "Version generation metadata"),
+    },
+    versionId: newVersionId,
+    editedClaimId: claimId,
+    statement,
+    evidenceSummary,
+    claims,
+    sources,
+    mediaCandidates,
+    newClaimIds,
+    newMediaIds,
+    createdAt: new Date(),
+  });
+
+  const nextItemCount = bundle.claims.length + bundle.mediaCandidates.length;
+  if (nextItemCount > 32) throw new RangeError("A nova versão excede o limite de itens revisáveis.");
+  const newVersionRef = doc(db, rootPath + "/versions/" + newVersionId);
+
+  await runTransaction(db, async (transaction) => {
+    const [currentRootSnapshot, currentParentSnapshot] = await Promise.all([
+      transaction.get(rootRef),
+      transaction.get(parentVersionRef),
+    ]);
+    if (!currentRootSnapshot.exists() || !currentParentSnapshot.exists()) {
+      throw new Error("A versão que você deseja editar não está mais disponível.");
+    }
+    const currentRoot = currentRootSnapshot.data();
+    const currentParent = currentParentSnapshot.data();
+    if (currentRoot.latestVersionId !== expectedVersionId ||
+      Number(currentRoot.latestVersionNumber) !== bundle.version.versionNumber - 1) {
+      throw new Error("Outra alteração publicou uma versão mais recente. Atualize o painel antes de editar.");
+    }
+    if (currentRoot.activeRequestId !== null) {
+      throw new Error("Há uma pesquisa em andamento para este exercício. Aguarde a conclusão antes de editar.");
+    }
+    if (currentParent.versionId !== expectedVersionId ||
+      currentParent.contentHash !== parentData.contentHash ||
+      currentParent.versionNumber !== parentData.versionNumber) {
+      throw new Error("A versão de origem mudou durante a edição. Atualize o painel.");
+    }
+
+    transaction.set(newVersionRef, bundle.version);
+    for (const claim of bundle.claims) {
+      transaction.set(doc(db, rootPath + "/versions/" + newVersionId + "/claims/" + claim.id), claim);
+    }
+    for (const source of bundle.sources) {
+      transaction.set(doc(db, rootPath + "/versions/" + newVersionId + "/sources/" + source.id), source);
+    }
+    for (const media of bundle.mediaCandidates) {
+      transaction.set(doc(db, rootPath + "/versions/" + newVersionId + "/mediaCandidates/" + media.id), media);
+    }
+    transaction.update(rootRef, {
+      latestVersionId: newVersionId,
+      latestVersionNumber: bundle.version.versionNumber,
+      updatedAt: serverTimestamp(),
+      reviewProjection: {
+        versionId: newVersionId,
+        state: "not_started",
+        itemCount: nextItemCount,
+        pendingCount: nextItemCount,
+        approvedCount: 0,
+        rejectedCount: 0,
+        flaggedCount: 0,
+        itemStates: {},
+        computedAt: serverTimestamp(),
+      },
+    });
+  });
+
+  return { versionId: newVersionId, versionNumber: bundle.version.versionNumber };
 }
 
 /**

@@ -23,6 +23,10 @@ import {
   saveExercise,
 } from "../src/features/exercises/data/firestore-repository.ts";
 import {
+  createHumanEditVersion,
+  getExerciseEnrichment,
+} from "../src/features/enrichment/data/firestore-repository.ts";
+import {
   deleteWorkoutSheet,
   getPublicWorkoutSheet,
   listPublicWorkoutSheets,
@@ -1264,6 +1268,504 @@ test("successful research publishes immutable version documents atomically", asy
     limitations: ["validation_failed:provider_unavailable"],
     claimAssessments: [],
   }));
+});
+
+test("repository creates a human-edited version atomically and resets review without inheriting decisions", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const otherDb = environment.authenticatedContext(otherUid).firestore();
+  const exerciseId = "squat";
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const versionId = "version-parent";
+  const now = Timestamp.now();
+  const generation = {
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    inputTokens: 100,
+    outputTokens: 250,
+    webSearchRequests: 2,
+    requestId: "a".repeat(64),
+  };
+
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const seed = writeBatch(db);
+    seed.set(doc(db, base), {
+      schemaVersion: 1,
+      exerciseId,
+      latestVersionId: versionId,
+      latestVersionNumber: 1,
+      activeRequestId: null,
+      activeRequestLeaseExpiresAt: null,
+      lastDecisionSequence: 1,
+      lastDecisionId: "decision-before-edit",
+      reviewProjection: {
+        versionId,
+        state: "in_progress",
+        itemCount: 2,
+        pendingCount: 1,
+        approvedCount: 1,
+        rejectedCount: 0,
+        flaggedCount: 0,
+        itemStates: { "claim:claim-a": "approved" },
+        computedAt: now,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+    seed.set(doc(db, base + "/versions/" + versionId), {
+      schemaVersion: 1,
+      versionId,
+      exerciseId,
+      versionNumber: 1,
+      origin: "research",
+      parentVersionId: null,
+      exerciseNameAtGeneration: "Agachamento",
+      exerciseSnapshotHash: "b".repeat(64),
+      locale: "pt-BR",
+      summary: "Resumo original.",
+      limitations: ["Limitação original."],
+      generation,
+      contentHash: "c".repeat(64),
+      createdAt: now,
+    });
+    seed.set(doc(db, base + "/versions/" + versionId + "/claims/claim-a"), {
+      id: "claim-a",
+      versionId,
+      topic: "execution",
+      statement: "Manter a coluna neutra.",
+      evidenceSummary: "A fonte descreve a execução.",
+      agentConfidence: "medium",
+      sourceIds: ["source-a"],
+      evidenceStatus: "linked",
+    });
+    seed.set(doc(db, base + "/versions/" + versionId + "/sources/source-a"), {
+      id: "source-a",
+      versionId,
+      title: "Fonte acadêmica",
+      url: "https://example.org/source",
+      excerpt: "Trecho relevante.",
+      accessedAt: now,
+      licenseStatus: "not-assessed",
+    });
+    seed.set(doc(db, base + "/versions/" + versionId + "/mediaCandidates/media-a"), {
+      id: "media-a",
+      versionId,
+      kind: "video",
+      title: "Demonstração",
+      url: "https://example.org/video",
+      sourceId: "source-a",
+      reviewStatus: "pending-human-review",
+      licenseStatus: "not-assessed",
+    });
+    seed.set(doc(db, base + "/decisions/decision-before-edit"), {
+      sequence: 1,
+      versionId,
+      itemType: "claim",
+      itemId: "claim-a",
+      action: "approve",
+      actorUid: ownerUid,
+      createdAt: now,
+    });
+    await seed.commit();
+  });
+
+  const result = await createHumanEditVersion(ownerDb, {
+    ownerUid,
+    exerciseId,
+    expectedVersionId: versionId,
+    claimId: "claim-a",
+    statement: "Manter o tronco alinhado durante toda a descida.",
+    evidenceSummary: "A evidência descreve o alinhamento do tronco durante o movimento.",
+  });
+
+  assert.equal(result.versionNumber, 2);
+  const view = await getExerciseEnrichment(ownerDb, ownerUid, exerciseId);
+  assert.equal(view?.latestVersionId, result.versionId);
+  assert.equal(view?.version?.origin, "human-edit");
+  assert.equal(view?.version?.parentVersionId, versionId);
+  assert.equal(view?.version?.createdByUid, ownerUid);
+  assert.equal(view?.version?.editedClaimId, "claim-a");
+  assert.equal(view?.reviewProjection?.state, "not_started");
+  assert.equal(view?.reviewProjection?.pendingCount, 2);
+  assert.equal(view?.reviewProjection?.approvedCount, 0);
+  assert.equal(view?.reviewProjection?.itemStates && Object.keys(view.reviewProjection.itemStates).length, 0);
+
+  assert.equal(view?.claims.length, 1);
+  assert.notEqual(view?.claims[0]?.id, "claim-a");
+  assert.equal(view?.claims[0]?.parentClaimId, "claim-a");
+  assert.equal(view?.claims[0]?.statement, "Manter o tronco alinhado durante toda a descida.");
+  assert.equal(view?.claims[0]?.evidenceSummary, "A evidência descreve o alinhamento do tronco durante o movimento.");
+
+  assert.equal(view?.sources.length, 1);
+  assert.equal(view?.sources[0]?.id, "source-a");
+  assert.equal(view?.sources[0]?.url, "https://example.org/source");
+  assert.equal(view?.mediaCandidates.length, 1);
+  assert.notEqual(view?.mediaCandidates[0]?.id, "media-a");
+  assert.equal(view?.mediaCandidates[0]?.parentMediaId, "media-a");
+  assert.equal(view?.mediaCandidates[0]?.reviewStatus, "pending-human-review");
+
+  const root = (await getDoc(doc(ownerDb, base))).data();
+  assert.equal(root?.lastDecisionSequence, 1);
+  assert.equal(root?.lastDecisionId, "decision-before-edit");
+  assert.equal((await getDoc(doc(ownerDb, base + "/versions/" + versionId + "/claims/claim-a"))).data()?.statement, "Manter a coluna neutra.");
+  await assertSucceeds(getDoc(doc(ownerDb, base + "/decisions/decision-before-edit")));
+  await assertFails(getDoc(doc(otherDb, base + "/versions/" + result.versionId)));
+});
+
+test("concurrent human edits from the same parent cannot both publish", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const exerciseId = "squat";
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const versionId = "version-concurrent-parent";
+  const now = Timestamp.now();
+  const generation = {
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    inputTokens: 10,
+    outputTokens: 20,
+    webSearchRequests: 1,
+    requestId: "f".repeat(64),
+  };
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const seed = writeBatch(db);
+    seed.set(doc(db, base), {
+      schemaVersion: 1,
+      exerciseId,
+      latestVersionId: versionId,
+      latestVersionNumber: 1,
+      activeRequestId: null,
+      activeRequestLeaseExpiresAt: null,
+      lastDecisionSequence: 0,
+      lastDecisionId: null,
+      reviewProjection: {
+        versionId,
+        state: "not_started",
+        itemCount: 1,
+        pendingCount: 1,
+        approvedCount: 0,
+        rejectedCount: 0,
+        flaggedCount: 0,
+        itemStates: {},
+        computedAt: now,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+    seed.set(doc(db, base + "/versions/" + versionId), {
+      schemaVersion: 1,
+      versionId,
+      exerciseId,
+      versionNumber: 1,
+      origin: "research",
+      parentVersionId: null,
+      exerciseNameAtGeneration: "Agachamento",
+      exerciseSnapshotHash: "e".repeat(64),
+      locale: "pt-BR",
+      summary: "Resumo.",
+      limitations: [],
+      generation,
+      contentHash: "d".repeat(64),
+      createdAt: now,
+    });
+    seed.set(doc(db, base + "/versions/" + versionId + "/claims/claim-a"), {
+      id: "claim-a",
+      versionId,
+      topic: "execution",
+      statement: "Versão inicial.",
+      evidenceSummary: "Evidência inicial.",
+      agentConfidence: "medium",
+      sourceIds: [],
+      evidenceStatus: "insufficient",
+    });
+    await seed.commit();
+  });
+
+  const outcomes = await Promise.allSettled([
+    createHumanEditVersion(ownerDb, {
+      ownerUid, exerciseId, expectedVersionId: versionId, claimId: "claim-a",
+      statement: "Edição concorrente A.", evidenceSummary: "Evidência A.",
+    }),
+    createHumanEditVersion(ownerDb, {
+      ownerUid, exerciseId, expectedVersionId: versionId, claimId: "claim-a",
+      statement: "Edição concorrente B.", evidenceSummary: "Evidência B.",
+    }),
+  ]);
+  assert.equal(outcomes.filter((outcome) => outcome.status === "fulfilled").length, 1);
+  assert.equal(outcomes.filter((outcome) => outcome.status === "rejected").length, 1);
+  const root = (await getDoc(doc(ownerDb, base))).data();
+  assert.equal(root?.latestVersionNumber, 2);
+});
+
+test("owner publishes human-edited versions atomically while preserving immutable provenance", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const otherDb = environment.authenticatedContext(otherUid).firestore();
+  const exerciseId = "squat";
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const parentVersionId = "version-a";
+  const newVersionId = "version-b";
+  const now = Timestamp.now();
+  const generation = {
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    inputTokens: 100,
+    outputTokens: 250,
+    webSearchRequests: 2,
+    requestId: "a".repeat(64),
+  };
+
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const adminDb = context.firestore();
+    const seed = writeBatch(adminDb);
+    seed.set(doc(adminDb, base), {
+      schemaVersion: 1,
+      exerciseId,
+      latestVersionId: parentVersionId,
+      latestVersionNumber: 1,
+      activeRequestId: null,
+      activeRequestLeaseExpiresAt: null,
+      lastDecisionSequence: 0,
+      lastDecisionId: null,
+      reviewProjection: {
+        versionId: parentVersionId,
+        state: "not_started",
+        itemCount: 2,
+        pendingCount: 2,
+        approvedCount: 0,
+        rejectedCount: 0,
+        flaggedCount: 0,
+        itemStates: {},
+        computedAt: now,
+      },
+      createdAt: now,
+      updatedAt: now,
+    });
+    seed.set(doc(adminDb, base + "/versions/" + parentVersionId), {
+      schemaVersion: 1,
+      versionId: parentVersionId,
+      exerciseId,
+      versionNumber: 1,
+      origin: "research",
+      parentVersionId: null,
+      exerciseNameAtGeneration: "Agachamento",
+      exerciseSnapshotHash: "b".repeat(64),
+      locale: "pt-BR",
+      summary: "Resumo original.",
+      limitations: ["Limitação original."],
+      generation,
+      contentHash: "c".repeat(64),
+      createdAt: now,
+    });
+    seed.set(doc(adminDb, base + "/versions/" + parentVersionId + "/claims/claim-a"), {
+      id: "claim-a",
+      versionId: parentVersionId,
+      topic: "execution",
+      statement: "Manter a coluna neutra.",
+      evidenceSummary: "A fonte descreve a execução.",
+      agentConfidence: "medium",
+      sourceIds: ["source-a"],
+      evidenceStatus: "linked",
+    });
+    seed.set(doc(adminDb, base + "/versions/" + parentVersionId + "/sources/source-a"), {
+      id: "source-a",
+      versionId: parentVersionId,
+      title: "Fonte acadêmica",
+      url: "https://example.org/source",
+      excerpt: "Trecho relevante.",
+      accessedAt: now,
+      licenseStatus: "not-assessed",
+    });
+    seed.set(doc(adminDb, base + "/versions/" + parentVersionId + "/mediaCandidates/media-a"), {
+      id: "media-a",
+      versionId: parentVersionId,
+      kind: "video",
+      title: "Demonstração",
+      url: "https://example.org/video",
+      sourceId: "source-a",
+      reviewStatus: "pending-human-review",
+      licenseStatus: "not-assessed",
+    });
+    await seed.commit();
+  });
+
+  const newVersion = {
+    schemaVersion: 1,
+    versionId: newVersionId,
+    exerciseId,
+    versionNumber: 2,
+    origin: "human-edit",
+    parentVersionId,
+    createdByUid: ownerUid,
+    editedClaimId: "claim-a",
+    claimCount: 1,
+    mediaCount: 1,
+    claimLineage: { "claim-new": "claim-a" },
+    mediaLineage: { "media-new": "media-a" },
+    sourceIds: ["source-a"],
+    exerciseNameAtGeneration: "Agachamento",
+    exerciseSnapshotHash: "b".repeat(64),
+    locale: "pt-BR",
+    summary: "Resumo original.",
+    limitations: ["Limitação original."],
+    generation,
+    contentHash: "d".repeat(64),
+    createdAt: Timestamp.now(),
+  };
+
+  const publish = writeBatch(ownerDb);
+  publish.set(doc(ownerDb, base + "/versions/" + newVersionId), newVersion);
+  publish.set(doc(ownerDb, base + "/versions/" + newVersionId + "/claims/claim-new"), {
+    id: "claim-new",
+    parentClaimId: "claim-a",
+    versionId: newVersionId,
+    topic: "execution",
+    statement: "Manter a coluna alinhada durante a descida.",
+    evidenceSummary: "A fonte descreve o alinhamento do tronco durante a execução.",
+    agentConfidence: "medium",
+    sourceIds: ["source-a"],
+    evidenceStatus: "linked",
+  });
+  publish.set(doc(ownerDb, base + "/versions/" + newVersionId + "/sources/source-a"), {
+    id: "source-a",
+    versionId: newVersionId,
+    title: "Fonte acadêmica",
+    url: "https://example.org/source",
+    excerpt: "Trecho relevante.",
+    accessedAt: now,
+    licenseStatus: "not-assessed",
+  });
+  publish.set(doc(ownerDb, base + "/versions/" + newVersionId + "/mediaCandidates/media-new"), {
+    id: "media-new",
+    parentMediaId: "media-a",
+    versionId: newVersionId,
+    kind: "video",
+    title: "Demonstração",
+    url: "https://example.org/video",
+    sourceId: "source-a",
+    reviewStatus: "pending-human-review",
+    licenseStatus: "not-assessed",
+  });
+  publish.update(doc(ownerDb, base), {
+    latestVersionId: newVersionId,
+    latestVersionNumber: 2,
+    updatedAt: Timestamp.now(),
+    reviewProjection: {
+      versionId: newVersionId,
+      state: "not_started",
+      itemCount: 2,
+      pendingCount: 2,
+      approvedCount: 0,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      itemStates: {},
+      computedAt: Timestamp.now(),
+    },
+  });
+  await assertSucceeds(publish.commit());
+
+  const newVersionRef = doc(ownerDb, base + "/versions/" + newVersionId);
+  const newClaimRef = doc(ownerDb, base + "/versions/" + newVersionId + "/claims/claim-new");
+  const newSourceRef = doc(ownerDb, base + "/versions/" + newVersionId + "/sources/source-a");
+  const newMediaRef = doc(ownerDb, base + "/versions/" + newVersionId + "/mediaCandidates/media-new");
+  const oldClaimRef = doc(ownerDb, base + "/versions/" + parentVersionId + "/claims/claim-a");
+
+  await assertSucceeds(getDoc(newVersionRef));
+  await assertSucceeds(getDoc(newClaimRef));
+  await assertSucceeds(getDoc(newSourceRef));
+  await assertSucceeds(getDoc(newMediaRef));
+  await assertSucceeds(getDoc(oldClaimRef));
+  assert.equal((await getDoc(doc(ownerDb, base))).data()?.lastDecisionSequence, 0);
+  assert.equal((await getDoc(doc(ownerDb, base))).data()?.reviewProjection?.pendingCount, 2);
+  assert.equal((await getDoc(oldClaimRef)).data()?.statement, "Manter a coluna neutra.");
+
+  await assertFails(updateDoc(newVersionRef, { summary: "Versão adulterada." }));
+  await assertFails(deleteDoc(newVersionRef));
+  await assertFails(updateDoc(newClaimRef, { statement: "Afirmação adulterada." }));
+  await assertFails(deleteDoc(newClaimRef));
+  await assertFails(updateDoc(newSourceRef, { title: "Fonte adulterada." }));
+  await assertFails(deleteDoc(newSourceRef));
+  await assertFails(updateDoc(newMediaRef, { title: "Mídia adulterada." }));
+  await assertFails(deleteDoc(newMediaRef));
+  await assertFails(getDoc(doc(otherDb, base + "/versions/" + newVersionId)));
+
+  const mismatchedLineageBatch = writeBatch(ownerDb);
+  const mismatchedVersionId = "version-lineage-mismatch";
+  mismatchedLineageBatch.set(doc(ownerDb, base + "/versions/" + mismatchedVersionId), {
+    ...newVersion,
+    versionId: mismatchedVersionId,
+    versionNumber: 3,
+    parentVersionId: newVersionId,
+    editedClaimId: "claim-new",
+    claimCount: 1,
+    mediaCount: 0,
+    claimLineage: { "claim-bad": "not-the-parent-claim" },
+    mediaLineage: {},
+    sourceIds: [],
+    contentHash: "e".repeat(64),
+    createdAt: Timestamp.now(),
+  });
+  mismatchedLineageBatch.set(doc(ownerDb, base + "/versions/" + mismatchedVersionId + "/claims/claim-bad"), {
+    id: "claim-bad",
+    parentClaimId: "claim-new",
+    versionId: mismatchedVersionId,
+    topic: "execution",
+    statement: "Afirmação com linhagem forjada.",
+    evidenceSummary: "Síntese.",
+    agentConfidence: "medium",
+    sourceIds: [],
+    evidenceStatus: "insufficient",
+  });
+  mismatchedLineageBatch.update(doc(ownerDb, base), {
+    latestVersionId: mismatchedVersionId,
+    latestVersionNumber: 3,
+    updatedAt: Timestamp.now(),
+    reviewProjection: {
+      versionId: mismatchedVersionId,
+      state: "not_started",
+      itemCount: 1,
+      pendingCount: 1,
+      approvedCount: 0,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      itemStates: {},
+      computedAt: Timestamp.now(),
+    },
+  });
+  await assertFails(mismatchedLineageBatch.commit());
+
+  const staleVersionBatch = writeBatch(ownerDb);
+  staleVersionBatch.set(doc(ownerDb, base + "/versions/version-stale"), {
+    ...newVersion,
+    versionId: "version-stale",
+    versionNumber: 3,
+    parentVersionId,
+    editedClaimId: "claim-a",
+    contentHash: "e".repeat(64),
+    createdAt: Timestamp.now(),
+  });
+  staleVersionBatch.update(doc(ownerDb, base), {
+    latestVersionId: "version-stale",
+    latestVersionNumber: 3,
+    updatedAt: Timestamp.now(),
+    reviewProjection: {
+      versionId: "version-stale",
+      state: "not_started",
+      itemCount: 2,
+      pendingCount: 2,
+      approvedCount: 0,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      itemStates: {},
+      computedAt: Timestamp.now(),
+    },
+  });
+  await assertFails(staleVersionBatch.commit());
 });
 
 test("enrichment requests cannot skip lifecycle states or be deleted", async () => {

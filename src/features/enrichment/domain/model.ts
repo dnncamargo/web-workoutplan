@@ -55,6 +55,7 @@ export interface ResearchSource {
 
 export interface ResearchClaim {
   id: string;
+  parentClaimId?: string;
   topic: ResearchTopic;
   statement: string;
   evidenceSummary: string;
@@ -65,6 +66,7 @@ export interface ResearchClaim {
 
 export interface ResearchMediaCandidate {
   id: string;
+  parentMediaId?: string;
   kind: "image" | "video";
   title: string;
   url: string;

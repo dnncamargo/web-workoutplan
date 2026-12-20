@@ -450,6 +450,67 @@ service cloud.firestore {
         && after.reviewProjection.versionId == after.latestVersionId
         && validDecisionProjection(before.reviewProjection, after.reviewProjection, decision);
     }
+    function validHumanEditPublication(uid, exerciseId, versionId, data) {
+      let root = rootPath(uid, exerciseId);
+      let parentPath = versionPath(uid, exerciseId, data.parentVersionId);
+      let rootBefore = get(root).data;
+      let rootAfter = getAfter(root).data;
+      return exists(root)
+        && exists(parentPath)
+        && rootBefore.latestVersionId == data.parentVersionId
+        && rootBefore.latestVersionNumber + 1 == data.versionNumber
+        && rootBefore.activeRequestId == null
+        && rootBefore.activeRequestLeaseExpiresAt == null
+        && existsAfter(root)
+        && rootAfter.latestVersionId == versionId
+        && rootAfter.latestVersionNumber == data.versionNumber
+        && rootAfter.reviewProjection is map
+        && rootAfter.reviewProjection.versionId == versionId
+        && rootAfter.reviewProjection.state == 'not_started'
+        && rootAfter.reviewProjection.itemCount == data.claimCount + data.mediaCount
+        && rootAfter.reviewProjection.pendingCount == rootAfter.reviewProjection.itemCount
+        && rootAfter.reviewProjection.approvedCount == 0
+        && rootAfter.reviewProjection.rejectedCount == 0
+        && rootAfter.reviewProjection.flaggedCount == 0
+        && rootAfter.reviewProjection.itemStates.keys().size() == 0;
+    }
+
+    function validRootHumanEditUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let changedKeys = after.diff(before).affectedKeys();
+      let newVersionPath = versionPath(uid, exerciseId, after.latestVersionId);
+      let newVersion = getAfter(newVersionPath).data;
+      return before.latestVersionId is string
+        && before.activeRequestId == null
+        && before.activeRequestLeaseExpiresAt == null
+        && after.activeRequestId == null
+        && after.activeRequestLeaseExpiresAt == null
+        && after.latestVersionId is string
+        && after.latestVersionId != before.latestVersionId
+        && after.latestVersionNumber == before.latestVersionNumber + 1
+        && after.lastDecisionSequence == before.lastDecisionSequence
+        && after.lastDecisionId == before.lastDecisionId
+        && after.createdAt == before.createdAt
+        && after.updatedAt is timestamp
+        && changedKeys.hasOnly(['latestVersionId', 'latestVersionNumber', 'reviewProjection', 'updatedAt'])
+        && existsAfter(newVersionPath)
+        && newVersion.origin == 'human-edit'
+        && newVersion.parentVersionId == before.latestVersionId
+        && newVersion.createdByUid == uid
+        && newVersion.versionNumber == after.latestVersionNumber
+        && after.reviewProjection is map
+        && after.reviewProjection.versionId == after.latestVersionId
+        && after.reviewProjection.state == 'not_started'
+        && after.reviewProjection.itemCount == newVersion.claimCount + newVersion.mediaCount
+        && after.reviewProjection.pendingCount == after.reviewProjection.itemCount
+        && after.reviewProjection.approvedCount == 0
+        && after.reviewProjection.rejectedCount == 0
+        && after.reviewProjection.flaggedCount == 0
+        && after.reviewProjection.itemStates.keys().size() == 0
+        && validHumanEditPublication(uid, exerciseId, after.latestVersionId, newVersion);
+    }
+
     function validRootUpdate(uid, exerciseId) {
       let before = resource.data;
       let after = request.resource.data;
@@ -462,7 +523,8 @@ service cloud.firestore {
             && (validRootReservationUpdate(uid, exerciseId)
               || validRootStartUpdate(uid, exerciseId)
               || validRootReleaseUpdate(uid, exerciseId)
-              || validRootPublishUpdate(uid, exerciseId)));
+              || validRootPublishUpdate(uid, exerciseId)
+              || validRootHumanEditUpdate(uid, exerciseId)));
     }
     function validUsageShape(data, periodId, periodType) {
       return data.keys().hasAll(['periodType', 'periodKey', 'startedCount', 'updatedAt', 'lastRequestId', 'lastExerciseId', 'lastStartedAt'])
@@ -514,7 +576,7 @@ service cloud.firestore {
         && getAfter(reqPath).data.exerciseId == exerciseId
         && exists(reqPath) && get(reqPath).data.status == 'running';
     }
-    function validVersionCreate(uid, exerciseId, versionId) {
+    function validResearchVersionCreate(uid, exerciseId, versionId) {
       let data = request.resource.data;
       let root = rootPath(uid, exerciseId);
       return data.keys().hasAll(['schemaVersion', 'versionId', 'exerciseId', 'versionNumber', 'origin', 'parentVersionId', 'exerciseNameAtGeneration', 'exerciseSnapshotHash', 'locale', 'summary', 'limitations', 'generation', 'contentHash', 'createdAt'])
@@ -538,15 +600,113 @@ service cloud.firestore {
         && exists(root) && data.versionNumber == get(root).data.latestVersionNumber + 1
         && validVersionPublication(uid, exerciseId, versionId, data);
     }
+    function validHumanEditVersionCreate(uid, exerciseId, versionId) {
+      let data = request.resource.data;
+      let root = rootPath(uid, exerciseId);
+      let parentPath = versionPath(uid, exerciseId, data.get('parentVersionId', 'missing'));
+      let parent = get(parentPath).data;
+      let editedClaimPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(data.get('parentVersionId', 'missing'))/claims/$(data.get('editedClaimId', 'missing'));
+      return data.keys().hasAll(['schemaVersion', 'versionId', 'exerciseId', 'versionNumber', 'origin', 'parentVersionId', 'createdByUid', 'editedClaimId', 'claimCount', 'mediaCount', 'claimLineage', 'mediaLineage', 'sourceIds', 'exerciseNameAtGeneration', 'exerciseSnapshotHash', 'locale', 'summary', 'limitations', 'generation', 'contentHash', 'createdAt'])
+        && data.keys().hasOnly(['schemaVersion', 'versionId', 'exerciseId', 'versionNumber', 'origin', 'parentVersionId', 'createdByUid', 'editedClaimId', 'claimCount', 'mediaCount', 'claimLineage', 'mediaLineage', 'sourceIds', 'exerciseNameAtGeneration', 'exerciseSnapshotHash', 'locale', 'summary', 'limitations', 'generation', 'contentHash', 'createdAt'])
+        && data.schemaVersion == 1 && data.versionId == versionId && data.exerciseId == exerciseId
+        && data.versionNumber is int && data.versionNumber > 1
+        && data.origin == 'human-edit'
+        && validDocumentId(data.parentVersionId) && data.parentVersionId != versionId
+        && data.createdByUid == uid
+        && validDocumentId(data.editedClaimId)
+        && data.claimCount is int && data.claimCount > 0 && data.claimCount <= 24
+        && data.mediaCount is int && data.mediaCount >= 0 && data.mediaCount <= 8
+        && data.claimCount + data.mediaCount <= 32
+        && data.claimLineage is map && data.claimLineage.keys().size() == data.claimCount
+        && data.mediaLineage is map && data.mediaLineage.keys().size() == data.mediaCount
+        && data.sourceIds is list && data.sourceIds.size() <= 20
+        && data.exerciseNameAtGeneration is string && data.exerciseNameAtGeneration.size() > 0
+        && validHash(data.exerciseSnapshotHash) && data.locale == 'pt-BR'
+        && data.summary is string && data.summary.size() > 0 && data.summary.size() <= 3000
+        && data.limitations is list && data.limitations.size() <= 16
+        && data.generation is map
+        && data.generation.keys().hasAll(['model', 'promptVersion', 'inputTokens', 'outputTokens', 'webSearchRequests', 'requestId'])
+        && data.generation.keys().hasOnly(['model', 'promptVersion', 'inputTokens', 'outputTokens', 'webSearchRequests', 'requestId'])
+        && data.generation.model is string && data.generation.promptVersion is string
+        && data.generation.inputTokens is int && data.generation.inputTokens >= 0
+        && data.generation.outputTokens is int && data.generation.outputTokens >= 0
+        && data.generation.webSearchRequests is int && data.generation.webSearchRequests >= 0 && data.generation.webSearchRequests <= 3
+        && validHash(data.generation.requestId) && validHash(data.contentHash)
+        && data.createdAt is timestamp
+        && exists(root) && exists(parentPath)
+        && data.parentVersionId == get(root).data.latestVersionId
+        && data.versionNumber == get(root).data.latestVersionNumber + 1
+        && exists(editedClaimPath)
+        && data.exerciseNameAtGeneration == parent.exerciseNameAtGeneration
+        && data.exerciseSnapshotHash == parent.exerciseSnapshotHash
+        && data.locale == parent.locale
+        && data.summary == parent.summary
+        && data.limitations == parent.limitations
+        && data.generation == parent.generation
+        && validHumanEditPublication(uid, exerciseId, versionId, data);
+    }
+    function validVersionCreate(uid, exerciseId, versionId) {
+      return validResearchVersionCreate(uid, exerciseId, versionId)
+        || validHumanEditVersionCreate(uid, exerciseId, versionId);
+    }
+
     function validPublishedChild(uid, exerciseId, versionId) {
       let version = versionPath(uid, exerciseId, versionId);
       let data = getAfter(version).data;
       return existsAfter(version) && validVersionPublication(uid, exerciseId, versionId, data);
     }
+    function validHumanEditChild(uid, exerciseId, versionId) {
+      let path = versionPath(uid, exerciseId, versionId);
+      let data = getAfter(path).data;
+      return existsAfter(path)
+        && data.origin == 'human-edit'
+        && validHumanEditPublication(uid, exerciseId, versionId, data);
+    }
+    function validHumanEditClaimCreate(uid, exerciseId, versionId, claimData) {
+      let version = getAfter(versionPath(uid, exerciseId, versionId)).data;
+      return validHumanEditChild(uid, exerciseId, versionId)
+        && claimData.keys().hasAll(['parentClaimId'])
+        && validDocumentId(claimData.parentClaimId)
+        && claimData.id != claimData.parentClaimId
+        && claimData.sourceIds.hasOnly(version.sourceIds)
+        && version.claimLineage.get(claimData.id, '') == claimData.parentClaimId
+        && ((claimData.parentClaimId == version.editedClaimId
+          && (claimData.statement is string && claimData.statement.size() > 0))
+          || claimData.parentClaimId != version.editedClaimId);
+    }
+    function validHumanEditSourceCreate(uid, exerciseId, versionId, sourceId, sourceData) {
+      let version = getAfter(versionPath(uid, exerciseId, versionId)).data;
+      return validHumanEditChild(uid, exerciseId, versionId)
+        && validDocumentId(sourceId)
+        && version.sourceIds.hasAny([sourceId])
+        && sourceData.id == sourceId
+        && sourceData.title is string && sourceData.title.size() > 0 && sourceData.title.size() <= 300
+        && sourceData.url is string && sourceData.url.matches('^https://.+') && sourceData.url.size() <= 2048
+        && sourceData.excerpt is string && sourceData.excerpt.size() <= 2400
+        && sourceData.accessedAt is timestamp
+        && sourceData.licenseStatus == 'not-assessed';
+    }
+    function validHumanEditMediaCreate(uid, exerciseId, versionId, mediaId, mediaData) {
+      let version = getAfter(versionPath(uid, exerciseId, versionId)).data;
+      return validHumanEditChild(uid, exerciseId, versionId)
+        && mediaData.keys().hasAll(['parentMediaId'])
+        && validDocumentId(mediaData.parentMediaId)
+        && mediaData.id == mediaId
+        && mediaData.id != mediaData.parentMediaId
+        && version.mediaLineage.get(mediaData.id, '') == mediaData.parentMediaId
+        && mediaData.kind in ['image', 'video']
+        && mediaData.title is string && mediaData.title.size() > 0 && mediaData.title.size() <= 180
+        && mediaData.url is string && mediaData.url.matches('^https://.+') && mediaData.url.size() <= 2048
+        && validDocumentId(mediaData.sourceId)
+        && version.sourceIds.hasAny([mediaData.sourceId])
+        && mediaData.reviewStatus == 'pending-human-review'
+        && mediaData.licenseStatus == 'not-assessed';
+    }
+
     function validClaimCreate(uid, exerciseId, versionId, claimId) {
       let data = request.resource.data;
       return data.keys().hasAll(['id', 'versionId', 'topic', 'statement', 'evidenceSummary', 'agentConfidence', 'sourceIds', 'evidenceStatus'])
-        && data.keys().hasOnly(['id', 'versionId', 'topic', 'statement', 'evidenceSummary', 'agentConfidence', 'sourceIds', 'evidenceStatus'])
+        && data.keys().hasOnly(['id', 'versionId', 'parentClaimId', 'topic', 'statement', 'evidenceSummary', 'agentConfidence', 'sourceIds', 'evidenceStatus'])
         && data.id == claimId && data.versionId == versionId
         && data.topic in ['execution', 'musculature', 'joints', 'biomechanics', 'safety']
         && data.statement is string && data.statement.size() > 0 && data.statement.size() <= 700
@@ -554,7 +714,8 @@ service cloud.firestore {
         && data.agentConfidence in ['low', 'medium', 'high']
         && data.sourceIds is list && data.sourceIds.size() <= 8
         && data.evidenceStatus in ['linked', 'insufficient']
-        && validPublishedChild(uid, exerciseId, versionId);
+        && ((validPublishedChild(uid, exerciseId, versionId) && !data.keys().hasAny(['parentClaimId']))
+          || validHumanEditClaimCreate(uid, exerciseId, versionId, data));
     }
     function validSourceCreate(uid, exerciseId, versionId, sourceId) {
       let data = request.resource.data;
@@ -567,12 +728,13 @@ service cloud.firestore {
         && data.accessedAt is timestamp
         && (!data.keys().hasAny(['authorOrInstitution']) || (data.authorOrInstitution is string && data.authorOrInstitution.size() <= 300))
         && data.licenseStatus == 'not-assessed'
-        && validPublishedChild(uid, exerciseId, versionId);
+        && (validPublishedChild(uid, exerciseId, versionId)
+          || validHumanEditSourceCreate(uid, exerciseId, versionId, sourceId, data));
     }
     function validMediaCreate(uid, exerciseId, versionId, mediaId) {
       let data = request.resource.data;
       return data.keys().hasAll(['id', 'versionId', 'kind', 'title', 'url', 'sourceId', 'reviewStatus', 'licenseStatus'])
-        && data.keys().hasOnly(['id', 'versionId', 'kind', 'title', 'url', 'sourceId', 'reviewStatus', 'licenseStatus'])
+        && data.keys().hasOnly(['id', 'versionId', 'parentMediaId', 'kind', 'title', 'url', 'sourceId', 'reviewStatus', 'licenseStatus'])
         && data.id == mediaId && data.versionId == versionId
         && data.kind in ['image', 'video']
         && data.title is string && data.title.size() > 0 && data.title.size() <= 180
@@ -580,7 +742,8 @@ service cloud.firestore {
         && validDocumentId(data.sourceId)
         && data.reviewStatus == 'pending-human-review'
         && data.licenseStatus == 'not-assessed'
-        && validPublishedChild(uid, exerciseId, versionId);
+        && ((validPublishedChild(uid, exerciseId, versionId) && !data.keys().hasAny(['parentMediaId']))
+          || validHumanEditMediaCreate(uid, exerciseId, versionId, mediaId, data));
     }
     function validValidationRunCreate(uid, exerciseId, versionId, runId) {
       let data = request.resource.data;

@@ -2,7 +2,7 @@
 
 Este roteiro organiza o trabalho conforme as decisões aprovadas em `DOMAIN-DECISIONS.md`. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
 
-Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O Incremento 6 está em andamento: a primeira fatia server-side foi integrada e a especificação de persistência/versionamento foi aprovada em `EXERCISE-ENRICHMENT-PERSISTENCE.md`. A próxima etapa é sua implementação. Os incrementos 7 a 9 permanecem como direções futuras, com escopos e critérios próprios a detalhar.
+Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O Incremento 6 está em andamento: pesquisa, persistência/versionamento, validação textual, revisão humana, apresentação do parecer e edição humana em nova versão foram implementados na branch de trabalho. Permanecem o histórico visual completo de versões/decisões e a homologação final. Os incrementos 7 a 9 permanecem como direções futuras, com escopos e critérios próprios a detalhar.
 
 ## Estado da base
 
@@ -11,8 +11,8 @@ Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O 
 - Modelos de domínio e validadores de exercícios, fichas, snapshots e ocorrências implementados em `src/features/*/domain/model.ts`.
 - Biblioteca pessoal de exercícios, consulta ao catálogo público, CRUD de fichas, circuitos e prescrições implementados no Incremento 4.
 - O fluxo Hoje, execução, histórico e calendário do Incremento 5 está implementado e integrado; a homologação manual permanece pendente.
-- A primeira fatia server-side do Incremento 6 foi integrada pela PR #17 no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`; ela inclui autenticação server-side do proprietário e rota de pesquisa sob demanda, mas ainda não persiste dossiês nem implementa validação/revisão humana.
-- A especificação detalhada de persistência, versionamento, estados, idempotência, recuperação e limites está nesta atualização documental; ainda não foi implementada em código.
+- O Incremento 6 inclui Research Agent e Validation Agent server-side, consulta de fontes com allowlist/SSRF, persistência imutável de versões/pareceres/decisões, revisão humana inicial, painel do parecer automatizado e edição humana de afirmações em novas versões na branch de trabalho.
+- O contrato de persistência/versionamento está implementado e documentado em `EXERCISE-ENRICHMENT-PERSISTENCE.md`; o histórico visual de versões/decisões e a homologação final continuam pendentes.
 - O produto permanece no Firebase Spark. Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte da arquitetura aprovada até aqui; qualquer necessidade futura depende de decisão específica.
 - A configuração e a implantação das Security Rules em produção permanecem uma etapa operacional separada, sujeita a revisão e autorização explícita.
 
@@ -109,18 +109,17 @@ Enriquecer a biblioteca com informações complementares produzidas ou seleciona
 - Autenticação server-side Firebase Admin Auth; o Admin SDK é usado somente para verificar o token.
 - Persistência privada via Firestore REST autenticada pelo ID token do proprietário: reservas, idempotência, leases, recuperação, cotas de 3/dia e 30/mês, versionamento e publicação atômica.
 - Security Rules explícitas no lugar do wildcard amplo para `users/{uid}`; requests/root com transições limitadas e versões/filhos/decisões create-only.
-- Leitura da versão mais recente pela biblioteca pessoal e revisão humana inicial por item (afirmação ou mídia), com aprovar/rejeitar/sinalizar e observação opcional. A decisão é append-only e a projeção é atualizada atomicamente.
-- Validation Agent Qwen4 via OpenRouter, exclusivamente textual, com saída estruturada por afirmação e sem ferramentas nativas de busca/navegação.
-- Ferramenta server-side `fetch_dossier_source`: allowlist formada pelas fontes persistidas, HTTPS/porta 443, validação de todos os IPs DNS, conexão fixada ao IP validado, redirects exatos permitidos, timeout, limite de bytes e extração de texto.
-- Pareceres imutáveis vinculados ao `contentHash`, com execuções idempotentes por versão/modelo/prompt; a conclusão do run e a criação do parecer são atômicas. A validação não altera a aprovação humana.
-- Timeouts e desconexões após despacho são registrados como `indeterminate`, sem retry automático; o handler Node tem duração máxima de 300 segundos e o lease é de 360 segundos.
+- Revisão humana inicial por afirmação e mídia, com decisões append-only e projeção transacional.
+- Validation Agent Qwen4 via OpenRouter, exclusivamente textual, sem ferramentas nativas de busca/navegação; a consulta a fontes usa `fetch_dossier_source` com allowlist exata e proteções SSRF.
+- Pareceres imutáveis vinculados ao `contentHash`, com execução idempotente por versão/modelo/prompt; run e parecer são gravados atomicamente.
+- Painel apresenta o parecer automatizado por afirmação e o mantém separado da revisão humana; a validação não altera decisões editoriais.
+- Edição humana de afirmação cria uma nova versão `human-edit`, com autoria, parentVersionId, novas identidades/manifestos de linhagem para claims/mídias, fontes preservadas, revisão reiniciada e rejeição de versão obsoleta ou pesquisa ativa.
 
-**Verificações já concluídas:** a fatia de leitura/revisão humana foi validada localmente (75 testes de domínio, lint, typecheck, build e diff check) e no CI #143. A fatia do Validation Agent/consulta de fontes ainda precisa passar pelo CI e pela validação local desta revisão.
+**Verificações:** as fatias anteriores do Validation Agent e do painel de parecer passaram no CI. A edição humana está nesta branch; o CI e a validação local desta entrega devem ser conferidos antes de PR/merge. Os testes automatizados não fazem chamadas reais ao OpenRouter.
 
 **Pendências do Incremento 6:**
-- Exibir no painel o parecer textual do Validation Agent por afirmação, mantendo-o visualmente separado da decisão humana.
-- Permitir edição humana em nova versão e apresentar o histórico visual de versões/decisões, sem alterar documentos históricos.
-- Homologação visual manual em celular e revisão do fluxo com conta proprietária.
+- Apresentar o histórico visual completo de versões e decisões humanas, sem alterar registros históricos.
+- Homologação visual manual em celular e desktop com a conta proprietária.
 - Validar uma chamada real autenticada ao OpenRouter somente após autorização explícita e credenciais provisionadas; testes automatizados não fazem chamadas reais.
 - Decidir política de retenção/exclusão do enriquecimento quando o exercício for removido.
 - Harmonizar nome original e nome em português no modelo do exercício.

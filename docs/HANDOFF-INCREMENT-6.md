@@ -144,9 +144,13 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 - Incremento 9: refinamento geral mobile.
 - Não iniciar essas etapas como parte do Incremento 6.
 
+## Estado da edição humana de afirmações
+
+A edição direta de uma afirmação foi implementada na branch `feat/increment-6-enrichment-persistence`. Ela cria uma versão imutável `human-edit` com autoria e `parentVersionId`, renova as identidades de afirmações/mídias, preserva fontes e proveniência, reinicia a revisão humana e não herda pareceres nem decisões. A publicação usa o Firebase Client SDK e Security Rules; não chama os agentes nem consome cota de pesquisa. A homologação depende do CI e da validação local.
+
 ## Próxima etapa de trabalho
 
-O parecer automatizado e sua execução explícita estão implementados no painel existente. A próxima fatia recomendada é implementar edição de afirmações em nova versão e histórico visual de versões/decisões. A revisão de imagens/vídeos continua exclusivamente humana.
+Implementar a visualização do histórico completo de versões e da trilha de decisões humanas. A interface deve permitir consultar versões antigas, itens/pareceres/decisões associados e a relação entre itens corrigidos, sem editar ou apagar o histórico. A revisão visual de imagens/vídeos continua exclusivamente humana.
 
 Não fazer chamada real ao provedor, configurar credenciais, alterar Firebase/Vercel ou fazer deploy sem autorização operacional específica.
 

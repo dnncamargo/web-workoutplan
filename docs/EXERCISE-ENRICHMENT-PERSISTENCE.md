@@ -142,6 +142,13 @@ O documento de metadados da versão contém:
 | `contentHash` | string | Hash do conteúdo completo normalizado. |
 | `createdAt` | timestamp | Instante do servidor. |
 
+Campos adicionais para `origin: human-edit`:
+- `createdByUid`: UID do proprietário que realizou a edição.
+- `editedClaimId`: ID da afirmação na versão-pai que foi corrigida.
+- `claimCount` e `mediaCount`: quantidades de itens que iniciam pendentes na nova projeção.
+
+Para `origin: research`, `parentVersionId` permanece `null` e a versão é publicada pelo fluxo de conclusão da pesquisa. Para `origin: human-edit`, `parentVersionId` aponta obrigatoriamente para a versão que ainda era a mais recente no início da transação; os campos de autoria/edição e as contagens são obrigatórios.
+
 A versão não contém listas extensas embutidas. Afirmações, fontes, candidatos de mídia e pareceres ficam em documentos filhos. A criação do conjunto da versão e a atualização do ponteiro raiz devem fazer parte de uma operação atômica, respeitando os limites da API.
 
 ### 2.5 Documentos-filhos da versão
@@ -209,7 +216,25 @@ A decisão vigente de um item é o evento de maior `sequence` para a combinaçã
 
 Editar texto ou evidência cria nova versão com novas identidades de itens e proveniência preservada. Os itens da nova versão começam pendentes. Sinalizar não exige observação.
 
-### 2.7 Contadores de uso
+### 2.7 Edição humana de afirmações
+
+A primeira edição é restrita a uma afirmação da versão atual e altera somente seu texto e sua síntese de evidências. A operação usa o Firebase Client SDK autenticado do proprietário; não chama Research Agent ou Validation Agent e não consome cota de pesquisa.
+
+O cliente lê a versão-pai imutável e monta a versão completa antes da transação. A validação de domínio confirma que a afirmação pertence ao dossiê, que a edição realmente altera o conteúdo, que os limites de texto e itens são respeitados e que todas as referências continuam dentro das fontes da versão-pai.
+
+Regras de identidade e proveniência:
+- O documento da nova versão usa `origin: human-edit`, `parentVersionId`, `createdByUid`, `editedClaimId`, `claimCount` e `mediaCount`.
+- O manifesto `claimLineage` associa cada novo ID de afirmação ao ID-pai; `mediaLineage` faz o mesmo para mídias; `sourceIds` identifica as fontes copiadas. As Security Rules conferem cada documento-filho contra esse manifesto, evitando leituras adicionais do parent para cada item no lote.
+- Todas as afirmações recebem novos IDs e `parentClaimId`; somente a afirmação identificada por `editedClaimId` pode ter texto/síntese alterados. As demais preservam seu conteúdo.
+- As fontes são copiadas para a nova versão preservando IDs, URLs, trechos, autoria, data de acesso e status de licença.
+- Mídias recebem novos IDs e `parentMediaId`, mantendo URL, título, origem e estado `pending-human-review`.
+- Pareceres automatizados e decisões humanas não são copiados nem herdados. As versões anteriores continuam intactas.
+- A mesma transação cria a versão e seus filhos, atualiza `latestVersionId`/`latestVersionNumber` e reinicia a projeção com todos os itens revisáveis pendentes. `lastDecisionSequence` e `lastDecisionId` permanecem inalterados.
+- A publicação só ocorre se a versão-pai ainda for a mais recente e não houver pesquisa ativa. Duas edições concorrentes sobre a mesma versão não podem ambas avançar o ponteiro.
+
+As Security Rules distinguem `human-edit` de `research`, exigem o proprietário, a relação com a versão-pai, a autoria, as identidades dos itens-filhos e a projeção pendente. Os documentos publicados permanecem create-only. O helper de domínio também verifica a correspondência dos itens e a preservação das fontes antes da transação.
+
+### 2.8 Contadores de uso
 
 `users/{uid}/exerciseEnrichmentUsage/{periodId}`
 
@@ -394,6 +419,10 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 - [ ] `fetch_dossier_source` só consulta URLs HTTPS exatas do dossiê; redirects fora da allowlist, IPs privados/reservados e respostas fora do orçamento são recusados.
 - [ ] Consultas repetidas para a mesma versão/`contentHash`/modelo/prompt reutilizam o mesmo run e não disparam uma segunda chamada.
 - [ ] Run e parecer são vinculados por transação; o parecer é create-only e não altera a projeção de revisão humana.
+- [ ] Edição humana cria versão `human-edit` vinculada à versão-pai atual, com novas identidades para afirmações/mídias e fontes preservadas.
+- [ ] Manifestos de linhagem da versão correspondem aos IDs de afirmações/mídias e à lista de fontes vinculadas aos documentos-filhos.
+- [ ] Nova versão mantém autor e afirmação editada, não herda decisões/pareceres, reinicia os itens pendentes e preserva a sequência histórica de decisões.
+- [ ] Publicação de edição é atômica, rejeita versão obsoleta/pesquisa ativa e é protegida por Security Rules create-only.
 - [ ] Security Rules substituem o wildcard amplo sem quebrar exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
 - [ ] Testes do Emulator cobrem proprietário, outros UIDs, anônimo, caminhos desconhecidos, imutabilidade, limites e escritas concorrentes.
 - [ ] Limites de caracteres e bytes são testados com serialização UTF-8.
@@ -403,7 +432,7 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 
 - Política de retenção/exclusão do enriquecimento quando o exercício for removido. Não fazer cascata, orphan retention ou bloqueio de exclusão sem decisão específica.
 - Interface para exibir o parecer textual do Validation Agent por afirmação, separada da decisão humana. O parecer persistido ainda não aparece no painel.
-- Edição de afirmações pelo usuário criando nova versão com proveniência preservada; a interface desta fatia registra aprovar/rejeitar/sinalizar, sem editar texto histórico.
+
 - Consulta visual do histórico de versões e da trilha completa de decisões; os eventos já ficam persistidos e imutáveis, mas esta tela mostra a versão mais recente e seu estado atual.
 - Persistência de binários, Vercel Blob ou Firebase Storage.
 - Harmonização do modelo do exercício para nome original e nome pt-BR.
