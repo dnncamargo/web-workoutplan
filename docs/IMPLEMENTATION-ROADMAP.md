@@ -98,44 +98,31 @@ O Incremento 6 está em andamento. Os Incrementos 7 a 9 registram objetivos cons
 Enriquecer a biblioteca com informações complementares produzidas ou selecionadas com auxílio de IA, associadas a cada exercício, sem alterar silenciosamente sua identidade ou suas prescrições.
 
 **Conteúdos aprovados para a primeira versão:**
+- Orientações de execução: postura, respiração, controle do movimento e erros comuns.
+- Musculatura principal, secundária e estabilizadora; articulações e movimentos articulares.
+- Biomecânica e pontos de atenção, sempre com fontes e limitações explícitas.
+- Referências externas de imagens e vídeos para inspeção humana, sem cópia de mídia de terceiros.
+- Fontes, trechos, proveniência, modelo, uso reportado e histórico de versões/revisão.
 
-- **Orientações de execução:** postura, respiração, controle do movimento e erros comuns.
-- **Demonstrações em vídeo:** referências audiovisuais externas, com incorporação oficial quando permitida e fallback para abertura na plataforma.
-- **Musculatura:** músculos principais, secundários e estabilizadores envolvidos.
-- **Articulações:** articulações e movimentos articulares envolvidos.
-- **Biomecânica e cuidados:** explicações complementares e pontos de atenção.
-- **Fontes e rastreabilidade:** afirmações vinculadas às respectivas fontes, proveniência, modelo e histórico de revisão.
+**Implementado na branch de trabalho:**
+- Research Agent DeepSeek via OpenRouter, com busca limitada e saída estruturada em pt-BR.
+- Autenticação server-side Firebase Admin Auth; o Admin SDK é usado somente para verificar o token.
+- Persistência privada via Firestore REST autenticada pelo ID token do proprietário: reservas, idempotência, leases, recuperação, cotas de 3/dia e 30/mês, versionamento e publicação atômica.
+- Security Rules explícitas no lugar do wildcard amplo para `users/{uid}`; requests/root com transições limitadas e versões/filhos/decisões create-only.
+- Leitura da versão mais recente pela biblioteca pessoal e revisão humana inicial por item (afirmação ou mídia), com aprovar/rejeitar/sinalizar e observação opcional.
+- A decisão humana é append-only; a projeção por item e os contadores são atualizados na mesma transação. Itens pendentes são representados pela ausência da chave em `itemStates`.
 
-**Primeira fatia integrada — PR #17:**
+**Verificações da fatia de persistência:** CI #137 e validação local concluídas com sucesso no commit anterior da branch: 69 testes de domínio, lint, typecheck, build e diff check aprovados. A fatia de leitura/revisão humana descrita acima ainda aguarda CI e validação local após o commit atual.
 
-- Firebase Admin Auth valida o Firebase ID token e compara o UID com `FIREBASE_OWNER_UID`.
-- A rota `POST /api/exercises/enrichment/research` chama o Research Agent DeepSeek via OpenRouter com busca web limitada.
-- O contrato de dossiê registra afirmações, fontes, limitações, candidatos de mídia pendentes de revisão e metadados da geração.
-- A mídia permanece como referência externa; candidatos não são aprovados automaticamente.
-- O Admin SDK não lê nem grava Firestore nesta fatia.
-- O endpoint ainda devolve o dossiê sem persistência. Não há Validation Agent integrado nem interface de revisão humana. Não foi comprovada uma chamada real autenticada ao OpenRouter com credenciais provisionadas.
-
-**Especificação aprovada — próxima fatia: persistência e versionamento.**
-
-O contrato completo está em [EXERCISE-ENRICHMENT-PERSISTENCE.md](EXERCISE-ENRICHMENT-PERSISTENCE.md):
-- Agregado privado por exercício, separado de `Exercise`, com requests, versões, filhos e decisões append-only.
-- Schemas de raiz, requests, versões, claims, sources, mídia, validations, decisions e contadores de uso.
-- Estados `reserved`, `running`, `succeeded`, `failed` e `indeterminate`; leases de 30/180 segundos e recuperação que nunca repete automaticamente uma chamada externa incerta.
-- Chave de idempotência por proprietário/exercício/operação, uma pesquisa ativa por exercício e persistência atômica do estado.
-- Projeção de revisão `not_started`, `in_progress` e `completed`, com precedência pelo maior `sequence` da decisão por item/versão.
-- Limites de 3 pesquisas/dia e 30/mês no fuso `America/Sao_Paulo`; até 3 buscas Exa, 10 resultados, 4.500 tokens de saída, 24 claims, 20 fontes e 8 mídias.
-- Contrato POST/GET, limite de corpo de 16 KiB, limites internos por documento/versão e critérios de aceite.
-- Firestore REST autenticada pelo Firebase ID token, com transações e Security Rules explícitas. Remover a regra recursiva ampla sem quebrar os caminhos existentes.
-
-**Pendências de implementação e decisões fora da fatia:**
-
-- Ajustar a rota atual para receber somente `exerciseId`, consultar o exercício canônico e limitar o corpo durante leitura do stream.
-- Implementar persistência, idempotência, limites, leases e recuperação conforme o documento aprovado.
-- Substituir e testar as Security Rules; preservar caminhos de exercícios, fichas, ocorrências e ponteiro ativo.
-- Implementar `fetch_dossier_source` com allowlist de URLs exatas e proteções SSRF para o Validation Agent em fatia própria.
-- Decidir a política de retenção/exclusão do enriquecimento quando o exercício for removido.
-- Harmonizar o modelo do exercício com a decisão de nome original e nome em português.
-- Auditar Vercel Blob somente se arquivos próprios/licenciados forem armazenados. Não copiar mídia de terceiros.
+**Pendências do Incremento 6:**
+- Implementar o Validation Agent Qwen para validação exclusivamente textual e a ferramenta server-side `fetch_dossier_source`, com allowlist de URLs exatas, controle de redirecionamentos e proteções SSRF.
+- Permitir edição de afirmações em nova versão, preservando proveniência; não alterar itens históricos.
+- Expor consulta de versões anteriores e o histórico de eventos na interface.
+- Validar chamada real autenticada ao OpenRouter somente após credenciais/configuração autorizadas; não fazer essa chamada durante os testes automatizados.
+- Homologação visual manual em celular e revisão do fluxo com conta proprietária.
+- Decidir política de retenção/exclusão do enriquecimento quando o exercício for removido.
+- Harmonizar nome original e nome em português no modelo do exercício.
+- Auditar Vercel Blob somente se armazenamento de arquivos próprios/licenciados entrar no escopo.
 
 Firebase Spark permanece como restrição. Não introduzir Firebase Storage, Cloud Functions, Cloud Scheduler, serviços pagos adicionais ou deploy/configuração de produção sem decisão e autorização específicas.
 

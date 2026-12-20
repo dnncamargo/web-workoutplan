@@ -222,6 +222,7 @@ export async function finalizeExerciseResearch(
         approvedCount: 0,
         rejectedCount: 0,
         flaggedCount: 0,
+        itemStates: {},
         computedAt: now,
       },
     };

@@ -14,6 +14,7 @@ import {
 } from "@/features/exercises/data/firestore-repository";
 import { listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
 import { sortExercisesByName } from "@/features/exercises/domain/model";
+import { ExerciseEnrichmentPanel } from "@/features/enrichment/ui/exercise-enrichment-panel";
 import type {
   Exercise,
   ExerciseId,
@@ -262,24 +263,29 @@ export function ExerciseLibrary() {
       ? [...personalExercises, ...catalogExercises].find((item) => item.id === baseExerciseId)?.name ?? "Exercício relacionado"
       : null;
     return (
-      <article className={styles.exerciseRow} key={(personal ? "personal-" : "catalog-") + exercise.id}>
-        <div className={styles.exerciseCopy}>
-          <strong>{exercise.name}</strong>
-          <span>{describeExercise(exercise)}</span>
-          {baseExerciseName && <small>Base: {baseExerciseName}</small>}
-          {exercise.execution.kind === "conjugated" && (
-            <small>{exercise.execution.steps.map((step) => step.name).join(" → ")}</small>
-          )}
-        </div>
-        <div className={styles.rowActions}>
-          {personal ? (
-            <>
-              <button className={styles.secondaryButton} type="button" onClick={() => startEdit(exercise)}>Editar</button>
-              <button className={styles.textButtonDanger} type="button" onClick={() => setExercisePendingDeletion(exercise)}>Excluir</button>
-            </>
-          ) : <span className={styles.readOnlyTag}>Catálogo</span>}
-        </div>
-      </article>
+      <div className={styles.exerciseEntry} key={(personal ? "personal-" : "catalog-") + exercise.id}>
+        <article className={styles.exerciseRow}>
+          <div className={styles.exerciseCopy}>
+            <strong>{exercise.name}</strong>
+            <span>{describeExercise(exercise)}</span>
+            {baseExerciseName && <small>Base: {baseExerciseName}</small>}
+            {exercise.execution.kind === "conjugated" && (
+              <small>{exercise.execution.steps.map((step) => step.name).join(" → ")}</small>
+            )}
+          </div>
+          <div className={styles.rowActions}>
+            {personal ? (
+              <>
+                <button className={styles.secondaryButton} type="button" onClick={() => startEdit(exercise)}>Editar</button>
+                <button className={styles.textButtonDanger} type="button" onClick={() => setExercisePendingDeletion(exercise)}>Excluir</button>
+              </>
+            ) : <span className={styles.readOnlyTag}>Catálogo</span>}
+          </div>
+        </article>
+        {personal && user && (
+          <ExerciseEnrichmentPanel ownerUid={user.uid} exerciseId={exercise.id} />
+        )}
+      </div>
     );
   }
 

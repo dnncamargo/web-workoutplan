@@ -184,16 +184,22 @@ service cloud.firestore {
     }
     function validReviewProjection(value) {
       return value is map
-        && value.keys().hasAll(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'computedAt'])
-        && value.keys().hasOnly(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'computedAt'])
+        && value.keys().hasAll(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'itemStates', 'computedAt'])
+        && value.keys().hasOnly(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'itemStates', 'computedAt'])
         && validDocumentId(value.versionId)
         && value.state in ['not_started', 'in_progress', 'completed']
-        && value.itemCount is int && value.itemCount >= 0
+        && value.itemCount is int && value.itemCount >= 0 && value.itemCount <= 32
         && value.pendingCount is int && value.pendingCount >= 0
         && value.approvedCount is int && value.approvedCount >= 0
         && value.rejectedCount is int && value.rejectedCount >= 0
         && value.flaggedCount is int && value.flaggedCount >= 0
         && value.pendingCount + value.approvedCount + value.rejectedCount + value.flaggedCount == value.itemCount
+        && value.state == (value.pendingCount == value.itemCount
+          ? 'not_started' : value.pendingCount == 0 ? 'completed' : 'in_progress')
+        && value.itemStates is map
+        && value.itemStates.keys().size() <= 32
+        && value.itemStates.values().hasOnly(['approved', 'rejected', 'flagged'])
+        && value.itemStates.keys().size() == value.approvedCount + value.rejectedCount + value.flaggedCount
         && value.computedAt is timestamp;
     }
     function validEnrichmentRoot(data, exerciseId) {
@@ -389,10 +395,36 @@ service cloud.firestore {
         && after.reviewProjection.flaggedCount == 0
         && after.reviewProjection.pendingCount == after.reviewProjection.itemCount;
     }
+    function reviewStatusForAction(action) {
+      return action == 'approve' ? 'approved'
+        : action == 'reject' ? 'rejected' : 'flagged';
+    }
+    function adjustedReviewCount(beforeCount, previousStatus, nextStatus, countedStatus) {
+      return beforeCount
+        - (previousStatus == countedStatus ? 1 : 0)
+        + (nextStatus == countedStatus ? 1 : 0);
+    }
+    function validDecisionProjection(beforeProjection, afterProjection, decision) {
+      let itemKey = decision.itemType + ':' + decision.itemId;
+      let previousStatus = beforeProjection.itemStates.get(itemKey, 'pending');
+      let nextStatus = reviewStatusForAction(decision.action);
+      return afterProjection.versionId == beforeProjection.versionId
+        && afterProjection.itemCount == beforeProjection.itemCount
+        && afterProjection.itemStates.diff(beforeProjection.itemStates).affectedKeys().hasOnly([itemKey])
+        && afterProjection.itemStates.get(itemKey) == nextStatus
+        && afterProjection.pendingCount == beforeProjection.pendingCount
+          - (previousStatus == 'pending' ? 1 : 0)
+        && afterProjection.approvedCount == adjustedReviewCount(beforeProjection.approvedCount, previousStatus, nextStatus, 'approved')
+        && afterProjection.rejectedCount == adjustedReviewCount(beforeProjection.rejectedCount, previousStatus, nextStatus, 'rejected')
+        && afterProjection.flaggedCount == adjustedReviewCount(beforeProjection.flaggedCount, previousStatus, nextStatus, 'flagged')
+        && afterProjection.state == (afterProjection.pendingCount == afterProjection.itemCount
+          ? 'not_started' : afterProjection.pendingCount == 0 ? 'completed' : 'in_progress');
+    }
     function validRootDecisionUpdate(uid, exerciseId) {
       let after = request.resource.data;
       let before = resource.data;
       let decisionPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/decisions/$(after.lastDecisionId);
+      let decision = getAfter(decisionPath).data;
       return after.activeRequestId == before.activeRequestId
         && after.activeRequestLeaseExpiresAt == before.activeRequestLeaseExpiresAt
         && after.latestVersionId == before.latestVersionId
@@ -400,10 +432,14 @@ service cloud.firestore {
         && after.lastDecisionSequence == before.lastDecisionSequence + 1
         && validDocumentId(after.lastDecisionId)
         && existsAfter(decisionPath)
-        && getAfter(decisionPath).data.sequence == after.lastDecisionSequence
-        && getAfter(decisionPath).data.versionId == after.latestVersionId
+        && decision.sequence == after.lastDecisionSequence
+        && decision.versionId == after.latestVersionId
+        && decision.actorUid == uid
+        && decision.itemType in ['claim', 'media']
+        && decision.action in ['approve', 'reject', 'flag']
         && after.reviewProjection is map && validReviewProjection(after.reviewProjection)
-        && after.reviewProjection.versionId == after.latestVersionId;
+        && validReviewProjection(before.reviewProjection)
+        && validDecisionProjection(before.reviewProjection, after.reviewProjection, decision);
     }
     function validRootUpdate(uid, exerciseId) {
       let before = resource.data;

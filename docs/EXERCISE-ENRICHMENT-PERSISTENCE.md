@@ -1,7 +1,7 @@
 # Incremento 6 — contrato de persistência, versionamento e operações
 
-**Status:** especificação aprovada em 19/12/2026.
-**Escopo:** contrato normativo para a próxima fatia de implementação do Incremento 6. Este documento não afirma que a persistência esteja implementada ou habilitada.
+**Status:** contrato aprovado em 19/12/2026; persistência, versionamento, cotas, Security Rules e revisão humana básica estão implementados na branch de trabalho do Incremento 6.
+**Escopo:** contrato normativo para armazenamento privado, integridade e revisão humana. A existência do código na branch não significa ativação ou implantação em produção.
 
 Complementa [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). O enriquecimento permanece privado, separado do agregado estrutural `Exercise`, associado ao `exerciseId` e sujeito à aprovação humana.
 
@@ -52,7 +52,7 @@ Exercícios-base e variações possuem agregados de enriquecimento independentes
 | `reviewProjection` | mapa ou null | Resumo da revisão da versão atual, derivado dos eventos. |
 | `createdAt`, `updatedAt` | timestamp | Instantes do servidor. |
 
-A projeção `reviewProjection` contém `versionId`, `state`, `itemCount`, `pendingCount`, `approvedCount`, `rejectedCount`, `flaggedCount` e `computedAt`. Ela não duplica textos nem substitui a coleção de decisões.
+A projeção `reviewProjection` contém `versionId`, `state`, `itemCount`, `pendingCount`, `approvedCount`, `rejectedCount`, `flaggedCount`, `itemStates` e `computedAt`. O mapa `itemStates` usa chaves `claim:{claimId}` e `media:{mediaCandidateId}`; cada chave presente recebe `approved`, `rejected` ou `flagged`. Uma chave ausente significa `pending`. O mapa tem no máximo 32 itens (24 afirmações e 8 mídias) e mantém apenas estados, nunca textos. Ele é uma projeção transacional derivada; não substitui nem altera a coleção append-only de decisões.
 
 Estados da revisão:
 - `not_started`: nenhum item recebeu decisão humana;
@@ -326,6 +326,9 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 - [ ] Falhas conhecidas e resultados indeterminados são distinguíveis e observáveis.
 - [ ] Versões e filhos são imutáveis; decisões são append-only e sua precedência é testada.
 - [ ] A projeção de revisão corresponde aos eventos e reinicia pendente em nova versão.
+- [ ] A leitura do dossiê mais recente é privada e limitada ao proprietário; filhos de versão são apresentados com suas fontes e referências.
+- [ ] Cada decisão humana cria evento append-only com sequência crescente e atualiza `itemStates`/contadores na mesma transação; a Security Rule recusa projeções sem evento correspondente.
+- [ ] Alterar a decisão vigente de um item substitui somente seu estado projetado e preserva todos os eventos anteriores.
 - [ ] Security Rules substituem o wildcard amplo sem quebrar exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
 - [ ] Testes do Emulator cobrem proprietário, outros UIDs, anônimo, caminhos desconhecidos, imutabilidade, limites e escritas concorrentes.
 - [ ] Limites de caracteres e bytes são testados com serialização UTF-8.
@@ -334,7 +337,9 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 ## 7. Pendências deliberadamente fora desta fatia
 
 - Política de retenção/exclusão do enriquecimento quando o exercício for removido. Não fazer cascata, orphan retention ou bloqueio de exclusão sem decisão específica.
-- Interface completa de revisão humana, integração do Validation Agent e ferramenta `fetch_dossier_source` com allowlist exata e proteções SSRF.
+- Integração do Validation Agent e ferramenta `fetch_dossier_source` com allowlist exata e proteções SSRF.
+- Edição de afirmações pelo usuário criando nova versão com proveniência preservada; a interface desta fatia registra aprovar/rejeitar/sinalizar, sem editar texto histórico.
+- Consulta visual do histórico de versões e da trilha completa de decisões; os eventos já ficam persistidos e imutáveis, mas esta tela mostra a versão mais recente e seu estado atual.
 - Persistência de binários, Vercel Blob ou Firebase Storage.
 - Harmonização do modelo do exercício para nome original e nome pt-BR.
 - Homologação visual manual e ativação de produção.

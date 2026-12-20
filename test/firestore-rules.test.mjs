@@ -964,6 +964,7 @@ test("successful research publishes immutable version documents atomically", asy
       approvedCount: 0,
       rejectedCount: 0,
       flaggedCount: 0,
+      itemStates: {},
       computedAt: finishedAt,
     },
   });
@@ -1009,13 +1010,62 @@ test("successful research publishes immutable version documents atomically", asy
       approvedCount: 1,
       rejectedCount: 0,
       flaggedCount: 0,
+      itemStates: { "claim:claim-a": "approved" },
       computedAt: decisionAt,
     },
   });
   await assertSucceeds(decisionBatch.commit());
   await assertSucceeds(getDoc(decisionRef));
-  await assertFails(updateDoc(decisionRef, { note: "Alteração indevida" }));
-  await assertFails(deleteDoc(decisionRef));
+
+  const secondDecisionAt = Timestamp.fromDate(new Date("2026-12-19T12:02:00.000Z"));
+  const secondDecisionRef = doc(ownerDb, base + "/decisions/decision-b");
+  const replaceDecisionBatch = writeBatch(ownerDb);
+  replaceDecisionBatch.set(secondDecisionRef, {
+    sequence: 2,
+    versionId,
+    itemType: "claim",
+    itemId: "claim-a",
+    action: "flag",
+    flagCategory: "anatomy_biomechanics",
+    actorUid: ownerUid,
+    createdAt: secondDecisionAt,
+  });
+  replaceDecisionBatch.update(rootRef, {
+    lastDecisionSequence: 2,
+    lastDecisionId: "decision-b",
+    updatedAt: secondDecisionAt,
+    reviewProjection: {
+      versionId,
+      state: "completed",
+      itemCount: 1,
+      pendingCount: 0,
+      approvedCount: 0,
+      rejectedCount: 0,
+      flaggedCount: 1,
+      itemStates: { "claim:claim-a": "flagged" },
+      computedAt: secondDecisionAt,
+    },
+  });
+  await assertSucceeds(replaceDecisionBatch.commit());
+  await assertFails(updateDoc(secondDecisionRef, { note: "Alteração indevida" }));
+  await assertFails(deleteDoc(secondDecisionRef));
+
+  const forgedProjectionBatch = writeBatch(ownerDb);
+  forgedProjectionBatch.update(rootRef, {
+    reviewProjection: {
+      versionId,
+      state: "completed",
+      itemCount: 1,
+      pendingCount: 0,
+      approvedCount: 1,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      itemStates: { "claim:claim-a": "approved" },
+      computedAt: secondDecisionAt,
+    },
+  });
+  await assertFails(forgedProjectionBatch.commit());
+
   await assertFails(updateDoc(rootRef, { lastDecisionSequence: 3 }));
 });
 

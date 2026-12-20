@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:firestore": "node test/run-firestore-rules.mjs",
-    "test:domain": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test test/domain.test.ts test/firestore-rest.test.ts test/research-reservation.test.ts test/research-start.test.ts test/research-finalization.test.ts test/research-failure.test.ts",
+    "test:domain": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test test/domain.test.ts test/enrichment-review.test.ts test/firestore-rest.test.ts test/research-reservation.test.ts test/research-start.test.ts test/research-finalization.test.ts test/research-failure.test.ts",
     "audit:firestore-tooling": "npm audit --prefix tooling/firestore-emulator"
   },
   "dependencies": {

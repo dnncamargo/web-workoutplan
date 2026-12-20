@@ -2,45 +2,44 @@
 
 ## Objetivo deste handoff
 
-Dar continuidade ao projeto WorkoutPlan a partir da `main` sincronizada após a integração da primeira fatia do Incremento 6 (PR #17). A etapa funcional em andamento é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
+Dar continuidade ao projeto WorkoutPlan na branch de trabalho do **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
 
-Este documento registra a auditoria concluída, as decisões aprovadas e a próxima fatia de implementação do Incremento 6. Não autoriza iniciar os Incrementos 7, 8 ou 9.
+Este documento registra as decisões aprovadas, o estado entregue e as próximas fatias ainda pendentes. Não autoriza iniciar os Incrementos 7, 8 ou 9.
 
 ## Estado atual do repositório
 
 - Repositório: **dnncamargo/web-workoutplan**.
-- Incrementos 0 a 5 integrados; a homologação manual pendente do Incremento 5 continua descrita em **docs/HANDOFF-INCREMENT-5.md**.
-- A primeira fatia do Incremento 6 foi integrada pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), com Squash and merge.
-- Base remota confirmada em 19/12/2026 (America/Sao_Paulo): `main` no commit **e9f89acf3d4d1330eb3d870a139183de61fe216b**.
-- A PR #18 integrou as decisões gerais de persistência/versionamento por Squash and merge; CI da PR #18: execução **#71**, concluída com sucesso.
-- A implementação integrada pela PR #17 adiciona Firebase Admin Auth para `verifyIdToken`, autenticação server-side do proprietário, contrato do dossiê e rota de pesquisa sob demanda com DeepSeek/OpenRouter.
-- A rota ainda devolve o dossiê sem persistência. Não há Validation Agent implementado, interface de revisão humana, persistência/versionamento, nem teste de chamada real autenticada ao OpenRouter.
-- A PR #17 não configurou Firebase remoto, variáveis da Vercel, credenciais de produção nem realizou deploy manual.
-- As decisões normativas estão em **docs/AI-ENRICHMENT-DECISIONS.md** e a especificação operacional aprovada está em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**. Conferir o estado remoto antes de implementar.
+- Branch de trabalho do Incremento 6: `feat/increment-6-enrichment-persistence`.
+- Base da branch: `main` no commit `3feecd39a08765a45ca9e2d62da42691ebb07c62`; a branch estava 63 commits à frente e sem commits atrás antes desta fatia.
+- O Research Agent, a autenticação, a persistência/versionamento, as transações de reserva/finalização/falha, as cotas e as Security Rules explícitas estão implementados na branch.
+- CI #137, no commit anterior `c868afa435dee7a7074ca704f0eadf5b020e845f`, concluiu com sucesso. A validação local do mesmo commit passou: 69 testes de domínio, lint, typecheck, build e diff check.
+- Esta fatia adiciona leitura da versão mais recente na biblioteca pessoal e revisão humana inicial de afirmações/mídias. Cada ação cria uma decisão append-only e atualiza a projeção por item atomicamente. A validação local/CI desta nova fatia deve ser conferida após sincronizar.
+- O escopo da interface atual é aprovar, rejeitar e sinalizar itens. Edição de conteúdo em nova versão, histórico visual completo, Validation Agent e consulta SSRF-safe das fontes ainda estão pendentes.
+- Não foi feita chamada real autenticada ao OpenRouter, configuração de credenciais, alteração em Firebase/Vercel ou deploy. A UI não foi homologada visualmente pelo agente.
+- Os documentos normativos são **docs/AI-ENRICHMENT-DECISIONS.md** e **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**.
 
 ## Primeiro passo obrigatório: sincronização local
 
-O usuário mantém uma única worktree em Windows/PowerShell, normalmente em D:\usr\dan\Repository\web-workoutplan. Não criar clone ou worktree auxiliar.
+O usuário mantém uma única worktree em Windows/PowerShell, normalmente em `D:/usr/dan/Repository/web-workoutplan`. Não criar clone ou worktree auxiliar.
 
-Depois de confirmar no GitHub o estado atual da `main`, executar na worktree existente:
+Para receber a continuação desta branch, executar na worktree existente:
 
 ~~~powershell
-git switch main
 git fetch origin
-git pull --ff-only origin main
+git pull --ff-only origin feat/increment-6-enrichment-persistence
 git status --short --branch
 git branch --show-current
 git rev-parse HEAD
-git rev-parse origin/main
+git rev-parse origin/feat/increment-6-enrichment-persistence
 ~~~
 
 Condições para prosseguir:
-- branch atual main;
-- HEAD igual a origin/main;
+- branch atual `feat/increment-6-enrichment-persistence`;
+- HEAD igual a `origin/feat/increment-6-enrichment-persistence`;
 - worktree limpa;
 - diretório corresponde à raiz do repositório esperado.
 
-Se houver mudanças locais, divergência, branch inesperada ou qualquer estado que possa sobrescrever trabalho do usuário, parar e relatar. Não descartar alterações nem improvisar outra worktree.
+Não alternar para `main`, não descartar alterações e não criar worktree auxiliar. Se houver divergência ou mudanças locais, parar e relatar antes de sincronizar.
 
 ## Instruções operacionais obrigatórias
 
@@ -144,16 +143,15 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 
 ## Próxima etapa de trabalho
 
-A próxima fatia do Incremento 6 é **implementar persistência e versionamento conforme o contrato aprovado** em `EXERCISE-ENRICHMENT-PERSISTENCE.md`:
-1. Confirmar que a worktree local está na `main` sincronizada com `origin/main` e limpa.
-2. Criar branch própria na worktree existente; não criar clone ou worktree auxiliar.
-3. Implementar Firestore REST com Firebase ID token e transações para reserva, quotas, persistência e projeções.
-4. Ajustar a rota para receber somente `exerciseId`, ler o exercício canônico e impor 16 KiB durante a leitura do stream.
-5. Substituir o wildcard recursivo das Security Rules por regras explícitas, preservando caminhos atuais e protegendo os documentos históricos.
-6. Implementar estados, idempotência, leases de 30/180 segundos e recuperação conservadora.
-7. Testar domínio, Firestore Emulator, rotas, concorrência, lint, typecheck e build. Não alterar Firebase/Vercel de produção.
+A persistência/versionamento e a primeira interface de leitura/revisão humana já estão implementados nesta branch. A continuação recomendada é a **integração do Validation Agent e da ferramenta `fetch_dossier_source`**, conforme [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md):
+1. Definir contrato de entrada/saída e schema estrito do parecer Qwen por versão/contentHash.
+2. Implementar leitura textual exclusivamente de URLs exatas presentes nas fontes do dossiê.
+3. Aplicar validação HTTPS, bloqueio de IPs privados/locais/reservados, validação de DNS/destino, redirecionamentos revalidados, portas, timeout e tamanho/tipo de conteúdo.
+4. Persistir pareceres imutáveis em `versions/{versionId}/validations`; não permitir que o agente altere projeção ou decisões humanas.
+5. Testar isolamento, SSRF, allowlist, resposta inválida, falhas de transporte e imutabilidade via CI.
+6. Depois, evoluir edição humana para nova versão e consulta visual do histórico, sem alterar versões anteriores.
 
-Não iniciar ainda a interface completa de revisão, a integração Blob, o deploy ou a configuração de produção. Esses pontos dependem das decisões e autorizações específicas registradas neste handoff.
+Edições, consulta visual de versões anteriores, Blob, deploy e configuração de produção permanecem fora desta fatia. Não fazer chamada real ao provedor nem alterar Firebase/Vercel sem a autorização operacional específica.
 
 
 ## Decisões de produto aprovadas nesta sessão

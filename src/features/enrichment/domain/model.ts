@@ -263,3 +263,115 @@ export function createExerciseResearchDossier(args: {
     generation: args.generation,
   };
 }
+
+
+export type ReviewItemType = "claim" | "media";
+export type ReviewItemStatus = "approved" | "rejected" | "flagged";
+export type ReviewDecisionAction = "approve" | "reject" | "flag";
+export type ReviewFlagCategory =
+  | "incorrect_information"
+  | "anatomy_biomechanics"
+  | "unsuitable_source"
+  | "translation"
+  | "media"
+  | "other";
+
+export interface EnrichmentReviewProjection {
+  versionId: string;
+  state: "not_started" | "in_progress" | "completed";
+  itemCount: number;
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+  flaggedCount: number;
+  itemStates: Record<string, ReviewItemStatus>;
+  computedAt: unknown;
+}
+
+export function reviewItemKey(itemType: ReviewItemType, itemId: string): string {
+  return itemType + ":" + itemId;
+}
+
+/**
+ * Applies one append-only human decision to the derived per-item projection.
+ * The decision event itself is persisted separately; this projection is only
+ * a compact, transactionally maintained read model.
+ */
+export function applyReviewDecision(
+  projection: EnrichmentReviewProjection,
+  itemKey: string,
+  action: ReviewDecisionAction,
+  computedAt: unknown,
+): EnrichmentReviewProjection {
+  if (!itemKey.trim() || itemKey.length > 256) {
+    throw new TypeError("Review item key is invalid.");
+  }
+  if (!Number.isInteger(projection.itemCount) || projection.itemCount < 0 ||
+      !Number.isInteger(projection.pendingCount) || projection.pendingCount < 0 ||
+      !Number.isInteger(projection.approvedCount) || projection.approvedCount < 0 ||
+      !Number.isInteger(projection.rejectedCount) || projection.rejectedCount < 0 ||
+      !Number.isInteger(projection.flaggedCount) || projection.flaggedCount < 0 ||
+      projection.pendingCount + projection.approvedCount +
+        projection.rejectedCount + projection.flaggedCount !== projection.itemCount) {
+    throw new TypeError("Review projection counts are inconsistent.");
+  }
+
+  const itemStates = { ...(projection.itemStates ?? {}) };
+  const previousStatus = itemStates[itemKey] ?? "pending";
+  const nextStatus: ReviewItemStatus =
+    action === "approve" ? "approved" : action === "reject" ? "rejected" : "flagged";
+
+  if (previousStatus !== "pending" &&
+      previousStatus !== "approved" &&
+      previousStatus !== "rejected" &&
+      previousStatus !== "flagged") {
+    throw new TypeError("Review projection contains an invalid item status.");
+  }
+
+  const stateCounts = Object.values(itemStates).reduce(
+    (counts, status) => {
+      if (status === "approved" || status === "rejected" || status === "flagged") {
+        counts[status] += 1;
+      } else {
+        throw new TypeError("Review projection contains an invalid item status.");
+      }
+      return counts;
+    },
+    { approved: 0, rejected: 0, flagged: 0 },
+  );
+  if (
+    stateCounts.approved !== projection.approvedCount ||
+    stateCounts.rejected !== projection.rejectedCount ||
+    stateCounts.flagged !== projection.flaggedCount ||
+    Object.keys(itemStates).length !==
+      projection.approvedCount + projection.rejectedCount + projection.flaggedCount
+  ) {
+    throw new TypeError("Review projection item states do not match its counts.");
+  }
+
+  if (previousStatus === "pending") {
+    if (projection.pendingCount === 0) {
+      throw new TypeError("No pending review item is available.");
+    }
+  } else {
+    stateCounts[previousStatus] -= 1;
+  }
+  itemStates[itemKey] = nextStatus;
+  stateCounts[nextStatus] += 1;
+
+  const pendingCount = projection.pendingCount - (previousStatus === "pending" ? 1 : 0);
+  const state = pendingCount === projection.itemCount
+    ? "not_started"
+    : pendingCount === 0 ? "completed" : "in_progress";
+
+  return {
+    ...projection,
+    state,
+    pendingCount,
+    approvedCount: stateCounts.approved,
+    rejectedCount: stateCounts.rejected,
+    flaggedCount: stateCounts.flagged,
+    itemStates,
+    computedAt,
+  };
+}

@@ -34,7 +34,8 @@
 .sectionTitle h2 { margin: 0; font-size: var(--font-section-title); font-weight: 600; }
 .sectionTitle span { padding: 1px 7px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-badge); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); }
 .exerciseList { display: grid; border-top: 1px solid var(--color-border-subtle); }
-.exerciseRow { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 14px 2px; border-bottom: 1px solid var(--color-border-subtle); }
+.exerciseEntry { display: grid; min-width: 0; gap: 8px; padding: 14px 2px; border-bottom: 1px solid var(--color-border-subtle); }
+.exerciseRow { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0; border-bottom: 0; }
 .exerciseCopy { display: grid; min-width: 0; gap: 3px; }
 .exerciseCopy strong { font-size: var(--font-body-strong); font-weight: 600; }
 .exerciseCopy span, .exerciseCopy small { color: var(--color-text-secondary); font-size: var(--font-caption); }
