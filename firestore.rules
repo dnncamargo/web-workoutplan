@@ -512,16 +512,24 @@ service cloud.firestore {
       let before = resource.data;
       let after = request.resource.data;
       let changedKeys = after.diff(before).affectedKeys();
+      let candidateVersionPath = versionPath(uid, exerciseId, after.latestVersionId);
+      let isHumanEdit = after.latestVersionId is string
+        && after.latestVersionId != before.latestVersionId
+        && existsAfter(candidateVersionPath)
+        && getAfter(candidateVersionPath).data.origin == 'human-edit';
       return after.createdAt == before.createdAt
+        && after.schemaVersion == before.schemaVersion
+        && after.exerciseId == before.exerciseId
         && changedKeys.hasOnly(['latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'updatedAt'])
         && (after.lastDecisionSequence == before.lastDecisionSequence + 1
           ? validRootDecisionUpdate(uid, exerciseId)
-          : validEnrichmentRoot(after, exerciseId)
-            && (validRootReservationUpdate(uid, exerciseId)
-              || validRootStartUpdate(uid, exerciseId)
-              || validRootReleaseUpdate(uid, exerciseId)
-              || validRootPublishUpdate(uid, exerciseId)
-              || validRootHumanEditUpdate(uid, exerciseId)));
+          : isHumanEdit
+            ? validRootHumanEditUpdate(uid, exerciseId)
+            : validEnrichmentRoot(after, exerciseId)
+              && (validRootReservationUpdate(uid, exerciseId)
+                || validRootStartUpdate(uid, exerciseId)
+                || validRootReleaseUpdate(uid, exerciseId)
+                || validRootPublishUpdate(uid, exerciseId)));
     }
     function validUsageShape(data, periodId, periodType) {
       return data.keys().hasAll(['periodType', 'periodKey', 'startedCount', 'updatedAt', 'lastRequestId', 'lastExerciseId', 'lastStartedAt'])
