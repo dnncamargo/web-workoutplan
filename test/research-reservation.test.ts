@@ -171,6 +171,33 @@ test("same idempotency key returns its existing request without creating another
   assert.equal(committedWrites(mock).length, 0);
 });
 
+test("an existing reserved request exposes its canonical snapshot for safe start recovery", async () => {
+  const existingPath = rootPath + "/requests/" + requestId;
+  const leaseExpiresAt = new Date(now.getTime() + 15_000).toISOString();
+  const mock = createFirestoreMock({
+    [exercisePath]: exercise,
+    [rootPath]: {
+      activeRequestId: requestId,
+      activeRequestLeaseExpiresAt: leaseExpiresAt,
+    },
+    [existingPath]: {
+      requestFingerprint: "fingerprint-one",
+      status: "reserved",
+      leaseExpiresAt,
+    },
+  });
+  const db = new FirestoreRest("test-project", "owner-token", mock.fetchImpl);
+
+  const result = await reserveExerciseResearch(db, input());
+
+  assert.equal(result.kind, "existing");
+  if (result.kind !== "existing") return;
+  assert.equal(result.request.status, "reserved");
+  assert.equal(result.exercise.name, "Agachamento");
+  assert.equal(result.exerciseSnapshotHash.length, 64);
+  assert.equal(mock.commits.length, 0);
+});
+
 test("reusing an idempotency key with another fingerprint is rejected", async () => {
   const existingPath = rootPath + "/requests/" + requestId;
   const mock = createFirestoreMock({
