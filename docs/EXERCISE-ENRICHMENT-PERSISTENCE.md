@@ -298,7 +298,7 @@ A regra recursiva `match /users/{uid}/{document=**}` foi removida porque concedi
 - `users/{uid}/workoutOccurrences/{occurrenceId}`;
 - `users/{uid}/activeWorkout/{pointerId}`.
 
-Adicionar regras específicas para `exerciseEnrichments` e `exerciseEnrichmentUsage`:
+As regras específicas de `exerciseEnrichments` e `exerciseEnrichmentUsage` aplicam os seguintes controles:
 - leitura restrita ao proprietário;
 - raiz e requests mutáveis somente por allowlists e transições verificáveis (`reserved → running|failed` e `running → succeeded|failed|indeterminate`);
 - a raiz só move `latestVersionId` junto com a criação da versão e a conclusão da request; não aceita aprovação sem evento de decisão correspondente;
