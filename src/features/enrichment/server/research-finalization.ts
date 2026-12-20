@@ -2,7 +2,6 @@ import {
   decodeDocument,
   versionWrites,
   writeDocument,
-  type FirestoreDocument,
   type FirestoreRest,
 } from "./firestore-rest.ts";
 import {
@@ -43,28 +42,6 @@ export type FinalizeExerciseResearchResult =
   | { kind: "version_conflict" }
   | { kind: "root_corrupt" }
   | { kind: "invalid_dossier"; code: string };
-
-function decodeOptional(doc: FirestoreDocument | null): DocumentData {
-  return doc ? decodeDocument(doc) : {};
-}
-
-function failureWrites(
-  requestPath: string,
-  rootPath: string,
-  request: DocumentData,
-  root: DocumentData,
-  now: Date,
-  code: string,
-): void {
-  // This helper is intentionally not used to emit writes: all writes must be
-  // registered on the transaction after every read has completed.
-  void requestPath;
-  void rootPath;
-  void request;
-  void root;
-  void now;
-  void code;
-}
 
 /**
  * Publishes an immutable research version and completes its running request.
