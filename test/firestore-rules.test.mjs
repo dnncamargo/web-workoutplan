@@ -14,6 +14,8 @@ import {
   getDocs,
   setDoc,
   updateDoc,
+  writeBatch,
+  Timestamp,
 } from "firebase/firestore";
 import {
   deleteExercise,
@@ -691,4 +693,350 @@ test("concurrent workout selections leave exactly one active occurrence", async 
   assert.equal(active.length, 1);
   const pointer = await getDoc(doc(ownerDb, "users/" + ownerUid + "/activeWorkout/current"));
   assert.equal(pointer.data()?.occurrenceId, active[0].id);
+});
+
+
+test("unlisted user paths are denied while existing private paths remain owner-only", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+  const otherDb = environment.authenticatedContext(otherUid).firestore();
+
+  await assertFails(getDoc(doc(ownerDb, "users/" + ownerUid + "/unlisted/private")));
+  await assertFails(setDoc(doc(ownerDb, "users/" + ownerUid + "/unlisted/private"), { value: true }));
+  await assertFails(getDoc(doc(anonymousDb, "users/" + ownerUid + "/exercises/squat")));
+  await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exercises/squat")));
+});
+
+test("research reservation and daily/monthly quotas require one atomic linked transition", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const exerciseId = "squat";
+  const requestId = "a".repeat(64);
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const rootRef = doc(ownerDb, base);
+  const requestRef = doc(ownerDb, base + "/requests/" + requestId);
+  const now = Timestamp.fromDate(new Date("2026-12-19T12:00:00.000Z"));
+  const reservationLease = Timestamp.fromDate(new Date("2026-12-19T12:00:30.000Z"));
+
+  const reserveBatch = writeBatch(ownerDb);
+  reserveBatch.set(rootRef, {
+    schemaVersion: 1,
+    exerciseId,
+    latestVersionId: null,
+    latestVersionNumber: 0,
+    activeRequestId: requestId,
+    activeRequestLeaseExpiresAt: reservationLease,
+    lastDecisionSequence: 0,
+    lastDecisionId: null,
+    reviewProjection: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  reserveBatch.set(requestRef, {
+    schemaVersion: 1,
+    operation: "research",
+    exerciseId,
+    status: "reserved",
+    idempotencyKeyHash: "b".repeat(64),
+    requestFingerprint: "c".repeat(64),
+    exerciseSnapshotHash: "d".repeat(64),
+    createdAt: now,
+    updatedAt: now,
+    reservedAt: now,
+    startedAt: null,
+    finishedAt: null,
+    leaseExpiresAt: reservationLease,
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    resultVersionId: null,
+    usage: null,
+    failure: null,
+    usageDayId: null,
+    usageMonthId: null,
+  });
+  await assertSucceeds(reserveBatch.commit());
+
+  const dayId = "day-2026-12-19";
+  const monthId = "month-2026-12";
+  const startedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:05.000Z"));
+  const runningLease = Timestamp.fromDate(new Date("2026-12-19T12:03:05.000Z"));
+  const dayRef = doc(ownerDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + dayId);
+  const monthRef = doc(ownerDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + monthId);
+
+  const startBatch = writeBatch(ownerDb);
+  startBatch.update(requestRef, {
+    status: "running",
+    startedAt,
+    updatedAt: startedAt,
+    leaseExpiresAt: runningLease,
+    usageDayId: dayId,
+    usageMonthId: monthId,
+  });
+  startBatch.update(rootRef, {
+    activeRequestLeaseExpiresAt: runningLease,
+    updatedAt: startedAt,
+  });
+  startBatch.set(dayRef, {
+    periodType: "day",
+    periodKey: "2026-12-19",
+    startedCount: 1,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+  startBatch.set(monthRef, {
+    periodType: "month",
+    periodKey: "2026-12",
+    startedCount: 1,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+  await assertSucceeds(startBatch.commit());
+
+  await assertFails(updateDoc(dayRef, { startedCount: 2 }));
+  const otherDb = environment.authenticatedContext(otherUid).firestore();
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + dayId)));
+  await assertFails(getDoc(doc(anonymousDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + monthId)));
+});
+
+test("successful research publishes immutable version documents atomically", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const exerciseId = "squat";
+  const requestId = "1".repeat(64);
+  const versionId = "version-a";
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const rootRef = doc(ownerDb, base);
+  const requestRef = doc(ownerDb, base + "/requests/" + requestId);
+  const versionRef = doc(ownerDb, base + "/versions/" + versionId);
+  const claimRef = doc(ownerDb, base + "/versions/" + versionId + "/claims/claim-a");
+  const sourceRef = doc(ownerDb, base + "/versions/" + versionId + "/sources/source-a");
+
+  const reservedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:00.000Z"));
+  const reservedLease = Timestamp.fromDate(new Date("2026-12-19T12:00:30.000Z"));
+  const startedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:05.000Z"));
+  const runningLease = Timestamp.fromDate(new Date("2026-12-19T12:03:05.000Z"));
+  const finishedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:20.000Z"));
+  const dayId = "day-2026-12-19";
+  const monthId = "month-2026-12";
+
+  const reserveBatch = writeBatch(ownerDb);
+  reserveBatch.set(rootRef, {
+    schemaVersion: 1,
+    exerciseId,
+    latestVersionId: null,
+    latestVersionNumber: 0,
+    activeRequestId: requestId,
+    activeRequestLeaseExpiresAt: reservedLease,
+    lastDecisionSequence: 0,
+    lastDecisionId: null,
+    reviewProjection: null,
+    createdAt: reservedAt,
+    updatedAt: reservedAt,
+  });
+  reserveBatch.set(requestRef, {
+    schemaVersion: 1,
+    operation: "research",
+    exerciseId,
+    status: "reserved",
+    idempotencyKeyHash: "2".repeat(64),
+    requestFingerprint: "3".repeat(64),
+    exerciseSnapshotHash: "4".repeat(64),
+    createdAt: reservedAt,
+    updatedAt: reservedAt,
+    reservedAt,
+    startedAt: null,
+    finishedAt: null,
+    leaseExpiresAt: reservedLease,
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    resultVersionId: null,
+    usage: null,
+    failure: null,
+    usageDayId: null,
+    usageMonthId: null,
+  });
+  await assertSucceeds(reserveBatch.commit());
+
+  const startBatch = writeBatch(ownerDb);
+  startBatch.update(requestRef, {
+    status: "running",
+    startedAt,
+    updatedAt: startedAt,
+    leaseExpiresAt: runningLease,
+    usageDayId: dayId,
+    usageMonthId: monthId,
+  });
+  startBatch.update(rootRef, {
+    activeRequestLeaseExpiresAt: runningLease,
+    updatedAt: startedAt,
+  });
+  startBatch.set(doc(ownerDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + dayId), {
+    periodType: "day",
+    periodKey: "2026-12-19",
+    startedCount: 1,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+  startBatch.set(doc(ownerDb, "users/" + ownerUid + "/exerciseEnrichmentUsage/" + monthId), {
+    periodType: "month",
+    periodKey: "2026-12",
+    startedCount: 1,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+  await assertSucceeds(startBatch.commit());
+
+  const generation = {
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    inputTokens: 100,
+    outputTokens: 250,
+    webSearchRequests: 2,
+    requestId,
+  };
+  const publishBatch = writeBatch(ownerDb);
+  publishBatch.set(versionRef, {
+    schemaVersion: 1,
+    versionId,
+    exerciseId,
+    versionNumber: 1,
+    origin: "research",
+    parentVersionId: null,
+    exerciseNameAtGeneration: "Agachamento",
+    exerciseSnapshotHash: "4".repeat(64),
+    locale: "pt-BR",
+    summary: "Resumo técnico.",
+    limitations: [],
+    generation,
+    contentHash: "5".repeat(64),
+    createdAt: finishedAt,
+  });
+  publishBatch.set(sourceRef, {
+    id: "source-a",
+    versionId,
+    title: "Fonte acadêmica",
+    url: "https://example.org/source",
+    excerpt: "Trecho relevante.",
+    accessedAt: finishedAt,
+    licenseStatus: "not-assessed",
+  });
+  publishBatch.set(claimRef, {
+    id: "claim-a",
+    versionId,
+    topic: "execution",
+    statement: "Manter a coluna neutra.",
+    evidenceSummary: "A fonte descreve a execução.",
+    agentConfidence: "medium",
+    sourceIds: ["source-a"],
+    evidenceStatus: "linked",
+  });
+  publishBatch.update(requestRef, {
+    status: "succeeded",
+    updatedAt: finishedAt,
+    finishedAt,
+    leaseExpiresAt: null,
+    resultVersionId: versionId,
+    usage: generation,
+    failure: null,
+  });
+  publishBatch.update(rootRef, {
+    latestVersionId: versionId,
+    latestVersionNumber: 1,
+    activeRequestId: null,
+    activeRequestLeaseExpiresAt: null,
+    updatedAt: finishedAt,
+    reviewProjection: {
+      versionId,
+      state: "not_started",
+      itemCount: 1,
+      pendingCount: 1,
+      approvedCount: 0,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      computedAt: finishedAt,
+    },
+  });
+  await assertSucceeds(publishBatch.commit());
+
+  await assertSucceeds(getDoc(versionRef));
+  await assertSucceeds(getDoc(claimRef));
+  await assertSucceeds(getDoc(sourceRef));
+  await assertFails(updateDoc(versionRef, { summary: "Texto adulterado" }));
+  await assertFails(deleteDoc(versionRef));
+  await assertFails(updateDoc(claimRef, { statement: "Texto adulterado" }));
+  await assertFails(deleteDoc(claimRef));
+  await assertFails(updateDoc(sourceRef, { title: "Título adulterado" }));
+  await assertFails(deleteDoc(sourceRef));
+
+  const otherDb = environment.authenticatedContext(otherUid).firestore();
+  const anonymousDb = environment.unauthenticatedContext().firestore();
+  await assertFails(getDoc(doc(otherDb, base + "/versions/" + versionId)));
+  await assertFails(getDoc(doc(anonymousDb, base + "/versions/" + versionId)));
+});
+
+test("enrichment requests cannot skip lifecycle states or be deleted", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+  const exerciseId = "squat";
+  const requestId = "f".repeat(64);
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const reservedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:00.000Z"));
+  const lease = Timestamp.fromDate(new Date("2026-12-19T12:00:30.000Z"));
+
+  const batch = writeBatch(ownerDb);
+  batch.set(doc(ownerDb, base), {
+    schemaVersion: 1,
+    exerciseId,
+    latestVersionId: null,
+    latestVersionNumber: 0,
+    activeRequestId: requestId,
+    activeRequestLeaseExpiresAt: lease,
+    lastDecisionSequence: 0,
+    lastDecisionId: null,
+    reviewProjection: null,
+    createdAt: reservedAt,
+    updatedAt: reservedAt,
+  });
+  batch.set(doc(ownerDb, base + "/requests/" + requestId), {
+    schemaVersion: 1,
+    operation: "research",
+    exerciseId,
+    status: "reserved",
+    idempotencyKeyHash: "a".repeat(64),
+    requestFingerprint: "b".repeat(64),
+    exerciseSnapshotHash: "c".repeat(64),
+    createdAt: reservedAt,
+    updatedAt: reservedAt,
+    reservedAt,
+    startedAt: null,
+    finishedAt: null,
+    leaseExpiresAt: lease,
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    resultVersionId: null,
+    usage: null,
+    failure: null,
+    usageDayId: null,
+    usageMonthId: null,
+  });
+  await assertSucceeds(batch.commit());
+
+  const requestRef = doc(ownerDb, base + "/requests/" + requestId);
+  await assertFails(updateDoc(requestRef, {
+    status: "succeeded",
+    resultVersionId: "version-a",
+  }));
+  await assertFails(deleteDoc(requestRef));
+  await assertFails(updateDoc(doc(ownerDb, base), { latestVersionId: "nonexistent" }));
 });
