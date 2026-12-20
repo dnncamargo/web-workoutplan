@@ -444,7 +444,13 @@ export function versionWrites(
   };
 
   const claimDocuments = dossier.claims.map((claim) => ({ ...claim, versionId }));
-  const sourceDocuments = dossier.sources.map((source) => ({ ...source, versionId }));
+  const sourceDocuments = dossier.sources.map((source) => {
+    const accessedAt = new Date(source.accessedAt);
+    if (!Number.isFinite(accessedAt.getTime())) {
+      throw new TypeError("Invalid source access timestamp.");
+    }
+    return { ...source, accessedAt, versionId };
+  });
   const mediaDocuments = dossier.mediaCandidates.map((media) => ({ ...media, versionId }));
 
   const contentHash = createHash("sha256")
