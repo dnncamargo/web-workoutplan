@@ -160,6 +160,989 @@ service cloud.firestore {
     }
 
     // System-curated catalog only. Personal exercises live under users/{uid}/exercises.
+
+    function rootPath(uid, exerciseId) {
+      return /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId);
+    }
+    function exercisePath(uid, exerciseId) {
+      return /databases/$(database)/documents/users/$(uid)/exercises/$(exerciseId);
+    }
+    function requestPath(uid, exerciseId, requestId) {
+      return /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/requests/$(requestId);
+    }
+    function versionPath(uid, exerciseId, versionId) {
+      return /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(versionId);
+    }
+    function usagePath(uid, periodId) {
+      return /databases/$(database)/documents/users/$(uid)/exerciseEnrichmentUsage/$(periodId);
+    }
+    function validDocumentId(value) {
+      return value is string && value.matches('^[A-Za-z0-9_-]{1,128}
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public documents contain scalar fields only; ordered content lives in allowlisted documents.
+    match /workoutPlans/{sheetId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && validPublicPlanRoot(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
+
+      match /revisions/{revisionId} {
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
+        allow create: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
+        allow delete: if request.auth != null
+          && isConfiguredOwner(request.auth.uid);
+
+        match /circuits/{circuitId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicCircuit(circuitId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+        }
+
+        match /placements/{placementId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicPlacement(placementId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+
+          match /steps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicExerciseStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+
+          match /prescriptionSteps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicPrescriptionStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+        }
+      }
+    }
+
+    match /users/{uid} {
+      allow read, write: if isConfiguredOwner(uid);
+      match /exercises/{exerciseId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutSheets/{sheetId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutOccurrences/{occurrenceId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /activeWorkout/{pointerId} {
+        allow read, write: if pointerId == 'current' && isConfiguredOwner(uid);
+      }
+      match /exerciseEnrichments/{exerciseId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid) && validInitialRoot(uid, exerciseId);
+        allow update: if isConfiguredOwner(uid) && validRootUpdate(uid, exerciseId);
+        allow delete: if false;
+        match /requests/{requestId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validRequestCreate(uid, exerciseId, requestId);
+          allow update: if isConfiguredOwner(uid) && validRequestUpdate(uid, exerciseId, requestId);
+          allow delete: if false;
+        }
+        match /versions/{versionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validVersionCreate(uid, exerciseId, versionId);
+          allow update, delete: if false;
+          match /claims/{claimId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validClaimCreate(uid, exerciseId, versionId, claimId);
+            allow update, delete: if false;
+          }
+          match /sources/{sourceId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validSourceCreate(uid, exerciseId, versionId, sourceId);
+            allow update, delete: if false;
+          }
+          match /mediaCandidates/{mediaId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
+            allow update, delete: if false;
+          }
+          match /validations/{validationId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow update, delete: if false;
+          }
+        }
+        match /decisions/{decisionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validDecisionCreate(uid, exerciseId, decisionId);
+          allow update, delete: if false;
+        }
+      }
+      match /exerciseEnrichmentUsage/{periodId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid)
+          && (validUsageCreate(uid, periodId, 'day') || validUsageCreate(uid, periodId, 'month'));
+        allow update: if isConfiguredOwner(uid)
+          && (validUsageUpdate(uid, periodId, 'day') || validUsageUpdate(uid, periodId, 'month'));
+        allow delete: if false;
+      }
+    }
+
+    match /appConfig/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+);
+    }
+    function validHash(value) {
+      return value is string && value.matches('^[a-f0-9]{64}
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public documents contain scalar fields only; ordered content lives in allowlisted documents.
+    match /workoutPlans/{sheetId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && validPublicPlanRoot(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
+
+      match /revisions/{revisionId} {
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
+        allow create: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
+        allow delete: if request.auth != null
+          && isConfiguredOwner(request.auth.uid);
+
+        match /circuits/{circuitId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicCircuit(circuitId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+        }
+
+        match /placements/{placementId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicPlacement(placementId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+
+          match /steps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicExerciseStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+
+          match /prescriptionSteps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicPrescriptionStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+        }
+      }
+    }
+
+    match /users/{uid} {
+      allow read, write: if isConfiguredOwner(uid);
+      match /exercises/{exerciseId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutSheets/{sheetId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutOccurrences/{occurrenceId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /activeWorkout/{pointerId} {
+        allow read, write: if pointerId == 'current' && isConfiguredOwner(uid);
+      }
+      match /exerciseEnrichments/{exerciseId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid) && validInitialRoot(uid, exerciseId);
+        allow update: if isConfiguredOwner(uid) && validRootUpdate(uid, exerciseId);
+        allow delete: if false;
+        match /requests/{requestId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validRequestCreate(uid, exerciseId, requestId);
+          allow update: if isConfiguredOwner(uid) && validRequestUpdate(uid, exerciseId, requestId);
+          allow delete: if false;
+        }
+        match /versions/{versionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validVersionCreate(uid, exerciseId, versionId);
+          allow update, delete: if false;
+          match /claims/{claimId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validClaimCreate(uid, exerciseId, versionId, claimId);
+            allow update, delete: if false;
+          }
+          match /sources/{sourceId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validSourceCreate(uid, exerciseId, versionId, sourceId);
+            allow update, delete: if false;
+          }
+          match /mediaCandidates/{mediaId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
+            allow update, delete: if false;
+          }
+          match /validations/{validationId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow update, delete: if false;
+          }
+        }
+        match /decisions/{decisionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validDecisionCreate(uid, exerciseId, decisionId);
+          allow update, delete: if false;
+        }
+      }
+      match /exerciseEnrichmentUsage/{periodId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid)
+          && (validUsageCreate(uid, periodId, 'day') || validUsageCreate(uid, periodId, 'month'));
+        allow update: if isConfiguredOwner(uid)
+          && (validUsageUpdate(uid, periodId, 'day') || validUsageUpdate(uid, periodId, 'month'));
+        allow delete: if false;
+      }
+    }
+
+    match /appConfig/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+);
+    }
+    function validReviewProjection(value) {
+      return value is map
+        && value.keys().hasAll(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'computedAt'])
+        && value.keys().hasOnly(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'computedAt'])
+        && validDocumentId(value.versionId)
+        && value.state in ['not_started', 'in_progress', 'completed']
+        && value.itemCount is int && value.itemCount >= 0
+        && value.pendingCount is int && value.pendingCount >= 0
+        && value.approvedCount is int && value.approvedCount >= 0
+        && value.rejectedCount is int && value.rejectedCount >= 0
+        && value.flaggedCount is int && value.flaggedCount >= 0
+        && value.pendingCount + value.approvedCount + value.rejectedCount + value.flaggedCount == value.itemCount
+        && value.computedAt is timestamp;
+    }
+    function validEnrichmentRoot(data, exerciseId) {
+      return data.keys().hasAll(['schemaVersion', 'exerciseId', 'latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['schemaVersion', 'exerciseId', 'latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'createdAt', 'updatedAt'])
+        && data.schemaVersion == 1
+        && data.exerciseId == exerciseId
+        && (data.latestVersionId == null || validDocumentId(data.latestVersionId))
+        && data.latestVersionNumber is int && data.latestVersionNumber >= 0
+        && (data.activeRequestId == null || validDocumentId(data.activeRequestId))
+        && (data.activeRequestLeaseExpiresAt == null || data.activeRequestLeaseExpiresAt is timestamp)
+        && data.lastDecisionSequence is int && data.lastDecisionSequence >= 0
+        && (data.lastDecisionId == null || validDocumentId(data.lastDecisionId))
+        && (data.reviewProjection == null || validReviewProjection(data.reviewProjection))
+        && data.createdAt is timestamp && data.updatedAt is timestamp;
+    }
+    function validInitialRoot(uid, exerciseId) {
+      let data = request.resource.data;
+      let reqPath = requestPath(uid, exerciseId, data.activeRequestId);
+      return validEnrichmentRoot(data, exerciseId)
+        && data.latestVersionId == null && data.latestVersionNumber == 0
+        && data.activeRequestId is string
+        && data.lastDecisionSequence == 0 && data.lastDecisionId == null
+        && data.reviewProjection == null
+        && exists(exercisePath(uid, exerciseId))
+        && existsAfter(reqPath)
+        && getAfter(reqPath).data.status == 'reserved'
+        && getAfter(reqPath).data.exerciseId == exerciseId
+        && getAfter(reqPath).data.leaseExpiresAt == data.activeRequestLeaseExpiresAt;
+    }
+    function validRequestShape(data, exerciseId, requestId) {
+      return data.keys().hasAll(['schemaVersion', 'operation', 'exerciseId', 'status', 'idempotencyKeyHash', 'requestFingerprint', 'exerciseSnapshotHash', 'createdAt', 'updatedAt', 'reservedAt', 'startedAt', 'finishedAt', 'leaseExpiresAt', 'model', 'promptVersion', 'resultVersionId', 'usage', 'failure', 'usageDayId', 'usageMonthId'])
+        && data.keys().hasOnly(['schemaVersion', 'operation', 'exerciseId', 'status', 'idempotencyKeyHash', 'requestFingerprint', 'exerciseSnapshotHash', 'createdAt', 'updatedAt', 'reservedAt', 'startedAt', 'finishedAt', 'leaseExpiresAt', 'model', 'promptVersion', 'resultVersionId', 'usage', 'failure', 'usageDayId', 'usageMonthId'])
+        && data.schemaVersion == 1 && data.operation == 'research'
+        && data.exerciseId == exerciseId
+        && data.status in ['reserved', 'running', 'succeeded', 'failed', 'indeterminate']
+        && validHash(requestId) && validHash(data.idempotencyKeyHash)
+        && validHash(data.requestFingerprint) && validHash(data.exerciseSnapshotHash)
+        && data.createdAt is timestamp && data.updatedAt is timestamp && data.reservedAt is timestamp
+        && (data.startedAt == null || data.startedAt is timestamp)
+        && (data.finishedAt == null || data.finishedAt is timestamp)
+        && (data.leaseExpiresAt == null || data.leaseExpiresAt is timestamp)
+        && data.model is string && data.model.size() > 0 && data.model.size() <= 200
+        && data.promptVersion is string && data.promptVersion.size() > 0 && data.promptVersion.size() <= 128
+        && (data.resultVersionId == null || validDocumentId(data.resultVersionId))
+        && (data.usage == null || data.usage is map)
+        && (data.failure == null || data.failure is map)
+        && (data.usageDayId == null || data.usageDayId is string)
+        && (data.usageMonthId == null || data.usageMonthId is string);
+    }
+    function validRequestCreate(uid, exerciseId, requestId) {
+      let data = request.resource.data;
+      let root = rootPath(uid, exerciseId);
+      return validRequestShape(data, exerciseId, requestId)
+        && data.status == 'reserved'
+        && data.startedAt == null && data.finishedAt == null
+        && data.resultVersionId == null && data.usage == null && data.failure == null
+        && data.usageDayId == null && data.usageMonthId == null
+        && data.leaseExpiresAt is timestamp
+        && exists(exercisePath(uid, exerciseId))
+        && existsAfter(root)
+        && getAfter(root).data.activeRequestId == requestId
+        && getAfter(root).data.activeRequestLeaseExpiresAt == data.leaseExpiresAt;
+    }
+    function validUsageIncrement(uid, exerciseId, requestId, data, periodType) {
+      let periodId = periodType == 'day' ? data.usageDayId : data.usageMonthId;
+      let path = usagePath(uid, periodId);
+      let root = rootPath(uid, exerciseId);
+      return periodId is string
+        && ((periodType == 'day' && periodId.matches('^day-[0-9]{4}-[0-9]{2}-[0-9]{2}
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public documents contain scalar fields only; ordered content lives in allowlisted documents.
+    match /workoutPlans/{sheetId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && validPublicPlanRoot(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
+
+      match /revisions/{revisionId} {
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
+        allow create: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
+        allow delete: if request.auth != null
+          && isConfiguredOwner(request.auth.uid);
+
+        match /circuits/{circuitId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicCircuit(circuitId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+        }
+
+        match /placements/{placementId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicPlacement(placementId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+
+          match /steps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicExerciseStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+
+          match /prescriptionSteps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicPrescriptionStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+        }
+      }
+    }
+
+    match /users/{uid} {
+      allow read, write: if isConfiguredOwner(uid);
+      match /exercises/{exerciseId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutSheets/{sheetId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutOccurrences/{occurrenceId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /activeWorkout/{pointerId} {
+        allow read, write: if pointerId == 'current' && isConfiguredOwner(uid);
+      }
+      match /exerciseEnrichments/{exerciseId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid) && validInitialRoot(uid, exerciseId);
+        allow update: if isConfiguredOwner(uid) && validRootUpdate(uid, exerciseId);
+        allow delete: if false;
+        match /requests/{requestId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validRequestCreate(uid, exerciseId, requestId);
+          allow update: if isConfiguredOwner(uid) && validRequestUpdate(uid, exerciseId, requestId);
+          allow delete: if false;
+        }
+        match /versions/{versionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validVersionCreate(uid, exerciseId, versionId);
+          allow update, delete: if false;
+          match /claims/{claimId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validClaimCreate(uid, exerciseId, versionId, claimId);
+            allow update, delete: if false;
+          }
+          match /sources/{sourceId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validSourceCreate(uid, exerciseId, versionId, sourceId);
+            allow update, delete: if false;
+          }
+          match /mediaCandidates/{mediaId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
+            allow update, delete: if false;
+          }
+          match /validations/{validationId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow update, delete: if false;
+          }
+        }
+        match /decisions/{decisionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validDecisionCreate(uid, exerciseId, decisionId);
+          allow update, delete: if false;
+        }
+      }
+      match /exerciseEnrichmentUsage/{periodId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid)
+          && (validUsageCreate(uid, periodId, 'day') || validUsageCreate(uid, periodId, 'month'));
+        allow update: if isConfiguredOwner(uid)
+          && (validUsageUpdate(uid, periodId, 'day') || validUsageUpdate(uid, periodId, 'month'));
+        allow delete: if false;
+      }
+    }
+
+    match /appConfig/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+          || (periodType == 'month' && periodId.matches('^month-[0-9]{4}-[0-9]{2}
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public documents contain scalar fields only; ordered content lives in allowlisted documents.
+    match /workoutPlans/{sheetId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && isConfiguredOwner(request.auth.uid)
+        && validPublicPlanRoot(sheetId);
+      allow delete: if request.auth != null
+        && isConfiguredOwner(request.auth.uid);
+
+      match /revisions/{revisionId} {
+        allow read: if (request.auth != null && isConfiguredOwner(request.auth.uid))
+          || (
+            isPublicWorkoutSheetAvailable(sheetId)
+            && resource.data.keys().hasAll(['status'])
+            && resource.data.status == 'published'
+          );
+        allow create: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && request.resource.data.status == 'pending';
+        allow update: if request.auth != null
+          && isConfiguredOwner(request.auth.uid)
+          && validPublicRevision(revisionId)
+          && resource.data.status == 'pending'
+          && request.resource.data.status == 'published';
+        allow delete: if request.auth != null
+          && isConfiguredOwner(request.auth.uid);
+
+        match /circuits/{circuitId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicCircuit(circuitId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+        }
+
+        match /placements/{placementId} {
+          allow read: if canReadPublicRevision(sheetId, revisionId);
+          allow create, update: if request.auth != null
+            && isConfiguredOwner(request.auth.uid)
+            && validPublicPlacement(placementId);
+          allow delete: if request.auth != null
+            && isConfiguredOwner(request.auth.uid);
+
+          match /steps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicExerciseStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+
+          match /prescriptionSteps/{stepId} {
+            allow read: if canReadPublicRevision(sheetId, revisionId);
+            allow create, update: if request.auth != null
+              && isConfiguredOwner(request.auth.uid)
+              && validPublicPrescriptionStep(stepId);
+            allow delete: if request.auth != null
+              && isConfiguredOwner(request.auth.uid);
+          }
+        }
+      }
+    }
+
+    match /users/{uid} {
+      allow read, write: if isConfiguredOwner(uid);
+      match /exercises/{exerciseId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutSheets/{sheetId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutOccurrences/{occurrenceId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /activeWorkout/{pointerId} {
+        allow read, write: if pointerId == 'current' && isConfiguredOwner(uid);
+      }
+      match /exerciseEnrichments/{exerciseId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid) && validInitialRoot(uid, exerciseId);
+        allow update: if isConfiguredOwner(uid) && validRootUpdate(uid, exerciseId);
+        allow delete: if false;
+        match /requests/{requestId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validRequestCreate(uid, exerciseId, requestId);
+          allow update: if isConfiguredOwner(uid) && validRequestUpdate(uid, exerciseId, requestId);
+          allow delete: if false;
+        }
+        match /versions/{versionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validVersionCreate(uid, exerciseId, versionId);
+          allow update, delete: if false;
+          match /claims/{claimId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validClaimCreate(uid, exerciseId, versionId, claimId);
+            allow update, delete: if false;
+          }
+          match /sources/{sourceId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validSourceCreate(uid, exerciseId, versionId, sourceId);
+            allow update, delete: if false;
+          }
+          match /mediaCandidates/{mediaId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
+            allow update, delete: if false;
+          }
+          match /validations/{validationId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow update, delete: if false;
+          }
+        }
+        match /decisions/{decisionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validDecisionCreate(uid, exerciseId, decisionId);
+          allow update, delete: if false;
+        }
+      }
+      match /exerciseEnrichmentUsage/{periodId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid)
+          && (validUsageCreate(uid, periodId, 'day') || validUsageCreate(uid, periodId, 'month'));
+        allow update: if isConfiguredOwner(uid)
+          && (validUsageUpdate(uid, periodId, 'day') || validUsageUpdate(uid, periodId, 'month'));
+        allow delete: if false;
+      }
+    }
+
+    match /appConfig/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)))
+        && existsAfter(path)
+        && getAfter(path).data.periodType == periodType
+        && periodId == (periodType == 'day' ? 'day-' + getAfter(path).data.periodKey : 'month-' + getAfter(path).data.periodKey)
+        && getAfter(path).data.lastRequestId == requestId
+        && getAfter(path).data.lastExerciseId == exerciseId
+        && getAfter(path).data.lastStartedAt == data.startedAt
+        && getAfter(path).data.updatedAt == data.updatedAt
+        && getAfter(path).data.startedCount is int
+        && existsAfter(root)
+        && getAfter(root).data.activeRequestId == requestId
+        && getAfter(root).data.activeRequestLeaseExpiresAt == data.leaseExpiresAt;
+    }
+    function validRequestUpdate(uid, exerciseId, requestId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let root = rootPath(uid, exerciseId);
+      return validRequestShape(after, exerciseId, requestId)
+        && after.diff(before).affectedKeys().hasOnly(['status', 'updatedAt', 'startedAt', 'finishedAt', 'leaseExpiresAt', 'resultVersionId', 'usage', 'failure', 'usageDayId', 'usageMonthId'])
+        && after.createdAt == before.createdAt && after.reservedAt == before.reservedAt
+        && after.idempotencyKeyHash == before.idempotencyKeyHash
+        && after.requestFingerprint == before.requestFingerprint
+        && after.exerciseSnapshotHash == before.exerciseSnapshotHash
+        && after.model == before.model && after.promptVersion == before.promptVersion
+        && (
+          (before.status == 'reserved' && after.status == 'running'
+            && after.startedAt is timestamp && after.finishedAt == null
+            && after.leaseExpiresAt is timestamp && after.updatedAt == after.startedAt
+            && after.resultVersionId == null && after.failure == null && after.usage == null
+            && after.usageDayId is string && after.usageMonthId is string
+            && existsAfter(root) && getAfter(root).data.activeRequestId == requestId
+            && getAfter(root).data.activeRequestLeaseExpiresAt == after.leaseExpiresAt
+            && validUsageIncrement(uid, exerciseId, requestId, after, 'day')
+            && validUsageIncrement(uid, exerciseId, requestId, after, 'month'))
+          || (before.status == 'reserved' && after.status == 'failed'
+            && after.startedAt == null && after.finishedAt is timestamp
+            && after.leaseExpiresAt == null && after.resultVersionId == null
+            && after.usage == null && after.usageDayId == null && after.usageMonthId == null
+            && after.failure is map && after.failure.code in ['reservation_expired', 'quota_exceeded']
+            && existsAfter(root) && getAfter(root).data.activeRequestId == null
+            && getAfter(root).data.activeRequestLeaseExpiresAt == null)
+          || (before.status == 'running' && after.status == 'succeeded'
+            && after.startedAt == before.startedAt && after.finishedAt is timestamp
+            && after.leaseExpiresAt == null && after.resultVersionId is string
+            && after.usage is map && after.failure == null
+            && existsAfter(root) && getAfter(root).data.activeRequestId == null
+            && getAfter(root).data.latestVersionId == after.resultVersionId
+            && existsAfter(versionPath(uid, exerciseId, after.resultVersionId)))
+          || (before.status == 'running' && after.status in ['failed', 'indeterminate']
+            && after.startedAt == before.startedAt && after.finishedAt is timestamp
+            && after.leaseExpiresAt == null && after.resultVersionId == before.resultVersionId
+            && after.usage == before.usage && after.usageDayId == before.usageDayId
+            && after.usageMonthId == before.usageMonthId
+            && after.failure is map && after.failure.keys().hasOnly(['code'])
+            && after.failure.code is string && after.failure.code.size() > 0 && after.failure.code.size() <= 128
+            && existsAfter(root) && getAfter(root).data.activeRequestId == null
+            && getAfter(root).data.activeRequestLeaseExpiresAt == null)
+        );
+    }
+    function validRootReservationUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let newPath = requestPath(uid, exerciseId, after.activeRequestId);
+      let previousPath = requestPath(uid, exerciseId, before.activeRequestId);
+      return after.activeRequestId is string && after.activeRequestId != before.activeRequestId
+        && existsAfter(newPath) && getAfter(newPath).data.status == 'reserved'
+        && getAfter(newPath).data.exerciseId == exerciseId
+        && getAfter(newPath).data.leaseExpiresAt == after.activeRequestLeaseExpiresAt
+        && (before.activeRequestId == null
+          || (existsAfter(previousPath) && getAfter(previousPath).data.status in ['succeeded', 'failed', 'indeterminate']))
+        && after.latestVersionId == before.latestVersionId
+        && after.latestVersionNumber == before.latestVersionNumber
+        && after.lastDecisionSequence == before.lastDecisionSequence
+        && after.lastDecisionId == before.lastDecisionId
+        && after.reviewProjection == before.reviewProjection;
+    }
+    function validRootStartUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let reqPath = requestPath(uid, exerciseId, before.activeRequestId);
+      return before.activeRequestId is string && after.activeRequestId == before.activeRequestId
+        && exists(reqPath) && get(reqPath).data.status == 'reserved'
+        && existsAfter(reqPath) && getAfter(reqPath).data.status == 'running'
+        && after.activeRequestLeaseExpiresAt == getAfter(reqPath).data.leaseExpiresAt
+        && after.latestVersionId == before.latestVersionId
+        && after.latestVersionNumber == before.latestVersionNumber
+        && after.lastDecisionSequence == before.lastDecisionSequence
+        && after.lastDecisionId == before.lastDecisionId
+        && after.reviewProjection == before.reviewProjection;
+    }
+    function validRootReleaseUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let reqPath = requestPath(uid, exerciseId, before.activeRequestId);
+      return before.activeRequestId is string
+        && after.activeRequestId == null && after.activeRequestLeaseExpiresAt == null
+        && exists(reqPath) && get(reqPath).data.status in ['reserved', 'running']
+        && existsAfter(reqPath) && getAfter(reqPath).data.status in ['succeeded', 'failed', 'indeterminate']
+        && after.latestVersionId == before.latestVersionId
+        && after.latestVersionNumber == before.latestVersionNumber
+        && after.lastDecisionSequence == before.lastDecisionSequence
+        && after.lastDecisionId == before.lastDecisionId
+        && after.reviewProjection == before.reviewProjection;
+    }
+    function validRootPublishUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let reqPath = requestPath(uid, exerciseId, before.activeRequestId);
+      let newVersionPath = versionPath(uid, exerciseId, after.latestVersionId);
+      return before.activeRequestId is string
+        && after.activeRequestId == null && after.activeRequestLeaseExpiresAt == null
+        && after.latestVersionId is string
+        && after.latestVersionNumber == before.latestVersionNumber + 1
+        && exists(reqPath) && get(reqPath).data.status == 'running'
+        && existsAfter(reqPath) && getAfter(reqPath).data.status == 'succeeded'
+        && getAfter(reqPath).data.resultVersionId == after.latestVersionId
+        && existsAfter(newVersionPath)
+        && getAfter(newVersionPath).data.versionNumber == after.latestVersionNumber
+        && after.lastDecisionSequence == before.lastDecisionSequence
+        && after.lastDecisionId == before.lastDecisionId
+        && after.reviewProjection is map && validReviewProjection(after.reviewProjection)
+        && after.reviewProjection.versionId == after.latestVersionId
+        && after.reviewProjection.state == 'not_started'
+        && after.reviewProjection.approvedCount == 0
+        && after.reviewProjection.rejectedCount == 0
+        && after.reviewProjection.flaggedCount == 0
+        && after.reviewProjection.pendingCount == after.reviewProjection.itemCount;
+    }
+    function validRootDecisionUpdate(uid, exerciseId) {
+      let after = request.resource.data;
+      let before = resource.data;
+      let decisionPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/decisions/$(after.lastDecisionId);
+      return after.activeRequestId == before.activeRequestId
+        && after.activeRequestLeaseExpiresAt == before.activeRequestLeaseExpiresAt
+        && after.latestVersionId == before.latestVersionId
+        && after.latestVersionNumber == before.latestVersionNumber
+        && after.lastDecisionSequence == before.lastDecisionSequence + 1
+        && validDocumentId(after.lastDecisionId)
+        && existsAfter(decisionPath)
+        && getAfter(decisionPath).data.sequence == after.lastDecisionSequence
+        && getAfter(decisionPath).data.versionId == after.latestVersionId
+        && after.reviewProjection is map && validReviewProjection(after.reviewProjection)
+        && after.reviewProjection.versionId == after.latestVersionId;
+    }
+    function validRootUpdate(uid, exerciseId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return validEnrichmentRoot(after, exerciseId)
+        && after.createdAt == before.createdAt
+        && after.diff(before).affectedKeys().hasOnly(['latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'updatedAt'])
+        && (validRootReservationUpdate(uid, exerciseId)
+          || validRootStartUpdate(uid, exerciseId)
+          || validRootReleaseUpdate(uid, exerciseId)
+          || validRootPublishUpdate(uid, exerciseId)
+          || validRootDecisionUpdate(uid, exerciseId));
+    }
+    function validUsageShape(data, periodId, periodType) {
+      return data.keys().hasAll(['periodType', 'periodKey', 'startedCount', 'updatedAt', 'lastRequestId', 'lastExerciseId', 'lastStartedAt'])
+        && data.keys().hasOnly(['periodType', 'periodKey', 'startedCount', 'updatedAt', 'lastRequestId', 'lastExerciseId', 'lastStartedAt'])
+        && data.periodType == periodType && data.periodKey is string
+        && periodId == (periodType == 'day' ? 'day-' + data.periodKey : 'month-' + data.periodKey)
+        && data.startedCount is int && data.startedCount > 0
+        && data.updatedAt is timestamp && validHash(data.lastRequestId)
+        && validDocumentId(data.lastExerciseId)
+        && data.lastStartedAt is timestamp && data.updatedAt == data.lastStartedAt;
+    }
+    function validUsageCreate(uid, periodId, periodType) {
+      let data = request.resource.data;
+      let reqPath = requestPath(uid, data.lastExerciseId, data.lastRequestId);
+      let root = rootPath(uid, data.lastExerciseId);
+      return validUsageShape(data, periodId, periodType)
+        && data.startedCount == 1
+        && exists(reqPath) && get(reqPath).data.status == 'reserved'
+        && existsAfter(reqPath) && getAfter(reqPath).data.status == 'running'
+        && getAfter(reqPath).data.startedAt == data.lastStartedAt
+        && getAfter(reqPath).data.updatedAt == data.updatedAt
+        && ((periodType == 'day' && getAfter(reqPath).data.usageDayId == periodId)
+          || (periodType == 'month' && getAfter(reqPath).data.usageMonthId == periodId))
+        && existsAfter(root) && getAfter(root).data.activeRequestId == data.lastRequestId;
+    }
+    function validUsageUpdate(uid, periodId, periodType) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let reqPath = requestPath(uid, after.lastExerciseId, after.lastRequestId);
+      let root = rootPath(uid, after.lastExerciseId);
+      return validUsageShape(after, periodId, periodType)
+        && after.startedCount == before.startedCount + 1
+        && after.periodType == before.periodType && after.periodKey == before.periodKey
+        && exists(reqPath) && get(reqPath).data.status == 'reserved'
+        && existsAfter(reqPath) && getAfter(reqPath).data.status == 'running'
+        && getAfter(reqPath).data.startedAt == after.lastStartedAt
+        && getAfter(reqPath).data.updatedAt == after.updatedAt
+        && ((periodType == 'day' && getAfter(reqPath).data.usageDayId == periodId)
+          || (periodType == 'month' && getAfter(reqPath).data.usageMonthId == periodId))
+        && existsAfter(root) && getAfter(root).data.activeRequestId == after.lastRequestId;
+    }
+    function validVersionPublication(uid, exerciseId, versionId, data) {
+      let root = rootPath(uid, exerciseId);
+      let reqPath = requestPath(uid, exerciseId, data.generation.requestId);
+      return existsAfter(root) && getAfter(root).data.latestVersionId == versionId
+        && existsAfter(reqPath) && getAfter(reqPath).data.status == 'succeeded'
+        && getAfter(reqPath).data.resultVersionId == versionId
+        && getAfter(reqPath).data.exerciseId == exerciseId
+        && exists(reqPath) && get(reqPath).data.status == 'running';
+    }
+    function validVersionCreate(uid, exerciseId, versionId) {
+      let data = request.resource.data;
+      let root = rootPath(uid, exerciseId);
+      return data.keys().hasAll(['schemaVersion', 'versionId', 'exerciseId', 'versionNumber', 'origin', 'parentVersionId', 'exerciseNameAtGeneration', 'exerciseSnapshotHash', 'locale', 'summary', 'limitations', 'generation', 'contentHash', 'createdAt'])
+        && data.keys().hasOnly(['schemaVersion', 'versionId', 'exerciseId', 'versionNumber', 'origin', 'parentVersionId', 'exerciseNameAtGeneration', 'exerciseSnapshotHash', 'locale', 'summary', 'limitations', 'generation', 'contentHash', 'createdAt'])
+        && data.schemaVersion == 1 && data.versionId == versionId && data.exerciseId == exerciseId
+        && data.versionNumber is int && data.versionNumber > 0
+        && data.origin == 'research' && data.parentVersionId == null
+        && data.exerciseNameAtGeneration is string && data.exerciseNameAtGeneration.size() > 0
+        && validHash(data.exerciseSnapshotHash) && data.locale == 'pt-BR'
+        && data.summary is string && data.summary.size() <= 3000
+        && data.limitations is list && data.limitations.size() <= 16
+        && data.generation is map
+        && data.generation.keys().hasAll(['model', 'promptVersion', 'inputTokens', 'outputTokens', 'webSearchRequests', 'requestId'])
+        && data.generation.keys().hasOnly(['model', 'promptVersion', 'inputTokens', 'outputTokens', 'webSearchRequests', 'requestId'])
+        && data.generation.model is string && data.generation.promptVersion is string
+        && data.generation.inputTokens is int && data.generation.inputTokens >= 0
+        && data.generation.outputTokens is int && data.generation.outputTokens >= 0
+        && data.generation.webSearchRequests is int && data.generation.webSearchRequests >= 0 && data.generation.webSearchRequests <= 3
+        && validHash(data.generation.requestId) && validHash(data.contentHash)
+        && data.createdAt is timestamp
+        && exists(root) && data.versionNumber == get(root).data.latestVersionNumber + 1
+        && validVersionPublication(uid, exerciseId, versionId, data);
+    }
+    function validPublishedChild(uid, exerciseId, versionId) {
+      let version = versionPath(uid, exerciseId, versionId);
+      let data = getAfter(version).data;
+      return existsAfter(version) && validVersionPublication(uid, exerciseId, versionId, data);
+    }
+    function validClaimCreate(uid, exerciseId, versionId, claimId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'versionId', 'topic', 'statement', 'evidenceSummary', 'agentConfidence', 'sourceIds', 'evidenceStatus'])
+        && data.keys().hasOnly(['id', 'versionId', 'topic', 'statement', 'evidenceSummary', 'agentConfidence', 'sourceIds', 'evidenceStatus'])
+        && data.id == claimId && data.versionId == versionId
+        && data.topic in ['execution', 'musculature', 'joints', 'biomechanics', 'safety']
+        && data.statement is string && data.statement.size() > 0 && data.statement.size() <= 700
+        && data.evidenceSummary is string && data.evidenceSummary.size() > 0 && data.evidenceSummary.size() <= 1200
+        && data.agentConfidence in ['low', 'medium', 'high']
+        && data.sourceIds is list && data.sourceIds.size() <= 8
+        && data.evidenceStatus in ['linked', 'insufficient']
+        && validPublishedChild(uid, exerciseId, versionId);
+    }
+    function validSourceCreate(uid, exerciseId, versionId, sourceId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'versionId', 'title', 'url', 'excerpt', 'accessedAt', 'licenseStatus'])
+        && data.keys().hasOnly(['id', 'versionId', 'title', 'url', 'excerpt', 'accessedAt', 'authorOrInstitution', 'licenseStatus'])
+        && data.id == sourceId && data.versionId == versionId
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 300
+        && data.url is string && data.url.matches('^https://.+') && data.url.size() <= 2048
+        && data.excerpt is string && data.excerpt.size() <= 2400
+        && data.accessedAt is timestamp
+        && (!data.keys().hasAny(['authorOrInstitution']) || (data.authorOrInstitution is string && data.authorOrInstitution.size() <= 300))
+        && data.licenseStatus == 'not-assessed'
+        && validPublishedChild(uid, exerciseId, versionId);
+    }
+    function validMediaCreate(uid, exerciseId, versionId, mediaId) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['id', 'versionId', 'kind', 'title', 'url', 'sourceId', 'reviewStatus', 'licenseStatus'])
+        && data.keys().hasOnly(['id', 'versionId', 'kind', 'title', 'url', 'sourceId', 'reviewStatus', 'licenseStatus'])
+        && data.id == mediaId && data.versionId == versionId
+        && data.kind in ['image', 'video']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 180
+        && data.url is string && data.url.matches('^https://.+') && data.url.size() <= 2048
+        && validDocumentId(data.sourceId)
+        && data.reviewStatus == 'pending-human-review'
+        && data.licenseStatus == 'not-assessed'
+        && validPublishedChild(uid, exerciseId, versionId);
+    }
+    function validValidationCreate(uid, exerciseId, versionId) {
+      let data = request.resource.data;
+      let version = versionPath(uid, exerciseId, versionId);
+      return data.keys().hasAll(['versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments'])
+        && data.keys().hasOnly(['versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments', 'usage'])
+        && data.versionId == versionId && data.contentHash is string
+        && data.status in ['completed', 'failed']
+        && data.model is string && data.promptVersion is string
+        && data.createdAt is timestamp
+        && data.summary is string && data.summary.size() <= 3000
+        && data.limitations is list && data.limitations.size() <= 16
+        && data.claimAssessments is list && data.claimAssessments.size() <= 24
+        && (!data.keys().hasAny(['usage']) || data.usage is map)
+        && exists(version) && get(version).data.contentHash == data.contentHash;
+    }
+    function validDecisionCreate(uid, exerciseId, decisionId) {
+      let data = request.resource.data;
+      let root = rootPath(uid, exerciseId);
+      let rootAfter = getAfter(root).data;
+      let itemPath = data.itemType == 'claim'
+        ? /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(data.versionId)/claims/$(data.itemId)
+        : /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(data.versionId)/mediaCandidates/$(data.itemId);
+      return data.keys().hasAll(['sequence', 'versionId', 'itemType', 'itemId', 'action', 'actorUid', 'createdAt'])
+        && data.keys().hasOnly(['sequence', 'versionId', 'itemType', 'itemId', 'action', 'flagCategory', 'note', 'actorUid', 'createdAt'])
+        && data.sequence is int && data.sequence > 0
+        && validDocumentId(data.versionId) && data.itemType in ['claim', 'media']
+        && validDocumentId(data.itemId) && data.action in ['approve', 'reject', 'flag']
+        && data.actorUid == uid && data.createdAt is timestamp
+        && (!data.keys().hasAny(['note']) || (data.note is string && data.note.size() <= 1000))
+        && ((data.action == 'flag' && data.keys().hasAll(['flagCategory'])
+          && data.flagCategory in ['incorrect_information', 'anatomy_biomechanics', 'unsuitable_source', 'translation', 'media', 'other'])
+          || (data.action != 'flag' && !data.keys().hasAny(['flagCategory'])))
+        && rootAfter.lastDecisionId == decisionId
+        && rootAfter.lastDecisionSequence == data.sequence
+        && rootAfter.latestVersionId == data.versionId
+        && existsAfter(itemPath);
+    }
+
     match /exerciseLibrary/{exerciseId} {
       allow read: if true;
       allow write: if false;
@@ -233,9 +1216,67 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, write: if isConfiguredOwner(uid);
-
-      match /{document=**} {
+      match /exercises/{exerciseId} {
         allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutSheets/{sheetId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /workoutOccurrences/{occurrenceId} {
+        allow read, write: if isConfiguredOwner(uid);
+      }
+      match /activeWorkout/{pointerId} {
+        allow read, write: if pointerId == 'current' && isConfiguredOwner(uid);
+      }
+      match /exerciseEnrichments/{exerciseId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid) && validInitialRoot(uid, exerciseId);
+        allow update: if isConfiguredOwner(uid) && validRootUpdate(uid, exerciseId);
+        allow delete: if false;
+        match /requests/{requestId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validRequestCreate(uid, exerciseId, requestId);
+          allow update: if isConfiguredOwner(uid) && validRequestUpdate(uid, exerciseId, requestId);
+          allow delete: if false;
+        }
+        match /versions/{versionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validVersionCreate(uid, exerciseId, versionId);
+          allow update, delete: if false;
+          match /claims/{claimId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validClaimCreate(uid, exerciseId, versionId, claimId);
+            allow update, delete: if false;
+          }
+          match /sources/{sourceId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validSourceCreate(uid, exerciseId, versionId, sourceId);
+            allow update, delete: if false;
+          }
+          match /mediaCandidates/{mediaId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
+            allow update, delete: if false;
+          }
+          match /validations/{validationId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow update, delete: if false;
+          }
+        }
+        match /decisions/{decisionId} {
+          allow read: if isConfiguredOwner(uid);
+          allow create: if isConfiguredOwner(uid) && validDecisionCreate(uid, exerciseId, decisionId);
+          allow update, delete: if false;
+        }
+      }
+      match /exerciseEnrichmentUsage/{periodId} {
+        allow read: if isConfiguredOwner(uid);
+        allow create: if isConfiguredOwner(uid)
+          && (validUsageCreate(uid, periodId, 'day') || validUsageCreate(uid, periodId, 'month'));
+        allow update: if isConfiguredOwner(uid)
+          && (validUsageUpdate(uid, periodId, 'day') || validUsageUpdate(uid, periodId, 'month'));
+        allow delete: if false;
       }
     }
 
