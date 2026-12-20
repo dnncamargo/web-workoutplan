@@ -140,8 +140,9 @@ test("new reservation atomically creates request and root lock without usage wri
     return update?.name === "projects/test-project/databases/(default)/documents/" + rootPath;
   });
   assert.ok(rootWrite);
-  const rootFields = (rootWrite.update as { fields: Record<string, never> }).fields;
-  assert.equal(rootFields.activeRequestId.stringValue, requestId);
+  const rootFields = (rootWrite.update as { fields: FirestoreDocument["fields"] }).fields;
+  const rootData = decodeDocument({ name: "root", fields: rootFields } as FirestoreDocument);
+  assert.equal(rootData.activeRequestId, requestId);
 
   const writtenPaths = committedWrites(mock).map((write) =>
     String((write.update as { name?: string } | undefined)?.name ?? ""),
@@ -239,7 +240,7 @@ test("expired reserved request is failed and replaced atomically without consumi
     return update?.name?.endsWith("/requests/" + previousRequestId);
   });
   assert.ok(previousWrite);
-  const previousFields = (previousWrite.update as { fields: Record<string, never> }).fields;
+  const previousFields = (previousWrite.update as { fields: FirestoreDocument["fields"] }).fields;
   const previousData = decodeDocument({ name: "previous", fields: previousFields } as FirestoreDocument);
   assert.equal(previousData.status, "failed");
   assert.deepEqual(previousData.failure, { code: "reservation_expired" });
@@ -272,7 +273,7 @@ test("expired running request becomes indeterminate and is never automatically r
     return update?.name?.endsWith("/requests/" + previousRequestId);
   });
   assert.ok(previousWrite);
-  const previousFields = (previousWrite.update as { fields: Record<string, never> }).fields;
+  const previousFields = (previousWrite.update as { fields: FirestoreDocument["fields"] }).fields;
   const previousData = decodeDocument({ name: "previous", fields: previousFields } as FirestoreDocument);
   assert.equal(previousData.status, "indeterminate");
   assert.deepEqual(previousData.failure, { code: "execution_lease_expired" });
