@@ -71,7 +71,7 @@ function leaseHasExpired(data: DocumentData, nowMs: number): boolean {
 
 function expireActiveRequest(
   request: DocumentData,
-  nowIso: string,
+  now: Date,
 ): DocumentData {
   const wasReserved = request.status === "reserved";
   return {
@@ -83,8 +83,8 @@ function expireActiveRequest(
         : "execution_lease_expired",
     },
     leaseExpiresAt: null,
-    finishedAt: nowIso,
-    updatedAt: nowIso,
+    finishedAt: now,
+    updatedAt: now,
   };
 }
 
@@ -118,7 +118,6 @@ export async function reserveExerciseResearch(
   const exercisePath = "users/" + uid + "/exercises/" + exerciseId;
   const requestPath = rootPath + "/requests/" + requestId;
   const nowMs = now.getTime();
-  const nowIso = now.toISOString();
 
   return db.transaction(async (tx) => {
     const [exerciseDoc, requestDoc, rootDoc] = await Promise.all([
@@ -149,7 +148,7 @@ export async function reserveExerciseResearch(
 
       const status = String(currentRequest.status ?? "");
       if (ACTIVE_STATUSES.has(status) && leaseHasExpired(currentRequest, nowMs)) {
-        const expiredRequest = expireActiveRequest(currentRequest, nowIso);
+        const expiredRequest = expireActiveRequest(currentRequest, now);
         tx.addWrite(writeDocument(requestPath, expiredRequest));
 
         if (root.activeRequestId === requestId) {
@@ -157,7 +156,7 @@ export async function reserveExerciseResearch(
             ...root,
             activeRequestId: null,
             activeRequestLeaseExpiresAt: null,
-            updatedAt: nowIso,
+            updatedAt: now,
           }));
         }
 
@@ -174,7 +173,7 @@ export async function reserveExerciseResearch(
           ...root,
           activeRequestId: null,
           activeRequestLeaseExpiresAt: null,
-          updatedAt: nowIso,
+          updatedAt: now,
         }));
       }
 
@@ -222,12 +221,12 @@ export async function reserveExerciseResearch(
       if (ACTIVE_STATUSES.has(activeStatus)) {
         recoveredRequest = {
           path: activeRequestPath,
-          data: expireActiveRequest(activeRequest, nowIso),
+          data: expireActiveRequest(activeRequest, now),
         };
       }
     }
 
-    const leaseExpiresAt = new Date(nowMs + 30_000).toISOString();
+    const leaseExpiresAt = new Date(nowMs + 30_000);
 
     const reservation: DocumentData = {
       schemaVersion: 1,
@@ -237,9 +236,9 @@ export async function reserveExerciseResearch(
       idempotencyKeyHash,
       requestFingerprint,
       exerciseSnapshotHash,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      reservedAt: nowIso,
+      createdAt: now,
+      updatedAt: now,
+      reservedAt: now,
       startedAt: null,
       finishedAt: null,
       leaseExpiresAt,
@@ -260,8 +259,8 @@ export async function reserveExerciseResearch(
       activeRequestLeaseExpiresAt: leaseExpiresAt,
       lastDecisionSequence: root.lastDecisionSequence ?? 0,
       reviewProjection: root.reviewProjection ?? null,
-      createdAt: root.createdAt ?? nowIso,
-      updatedAt: nowIso,
+      createdAt: root.createdAt ?? now,
+      updatedAt: now,
     };
 
     if (recoveredRequest) {
