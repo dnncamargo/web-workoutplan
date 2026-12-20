@@ -392,6 +392,7 @@ export function versionWrites(
   ) {
     throw new TypeError("Invalid version sequence or timestamp.");
   }
+  assertChildDocumentId(versionId, "version");
   if (
     dossier.claims.length > 24 ||
     dossier.sources.length > 20 ||
@@ -443,8 +444,8 @@ export function versionWrites(
   };
 
   const claimDocuments = dossier.claims.map((claim) => ({ ...claim, versionId }));
-  const sourceDocuments = dossier.sources.map((source) => ({ ...source }));
-  const mediaDocuments = dossier.mediaCandidates.map((media) => ({ ...media }));
+  const sourceDocuments = dossier.sources.map((source) => ({ ...source, versionId }));
+  const mediaDocuments = dossier.mediaCandidates.map((media) => ({ ...media, versionId }));
 
   const contentHash = createHash("sha256")
     .update(stableJson({
