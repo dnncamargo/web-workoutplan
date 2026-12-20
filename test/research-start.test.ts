@@ -188,7 +188,7 @@ test("daily quota limit fails reservation and releases lock without incrementing
   assert.deepEqual(result, { kind: "quota_exceeded", period: "day" });
   assert.equal(writes(mock).length, 2);
   assert.equal(dataFromWrite(writeForPath(mock, requestPath)).status, "failed");
-  assert.equal(dataFromWrite(writeForPath(mock, requestPath)).failure.period, "day");
+  assert.equal((dataFromWrite(writeForPath(mock, requestPath)).failure as Record<string, unknown>).period, "day");
   assert.equal(dataFromWrite(writeForPath(mock, rootPath)).activeRequestId, null);
   assert.equal(writeForPath(mock, dayPath), undefined);
   assert.equal(writeForPath(mock, monthPath), undefined);
@@ -205,7 +205,7 @@ test("monthly quota limit fails reservation without incrementing either usage co
 
   assert.deepEqual(result, { kind: "quota_exceeded", period: "month" });
   assert.equal(writes(mock).length, 2);
-  assert.equal(dataFromWrite(writeForPath(mock, requestPath)).failure.period, "month");
+  assert.equal((dataFromWrite(writeForPath(mock, requestPath)).failure as Record<string, unknown>).period, "month");
   assert.equal(writeForPath(mock, dayPath), undefined);
   assert.equal(writeForPath(mock, monthPath), undefined);
 });
@@ -222,7 +222,7 @@ test("expired reserved lease fails before dispatch and consumes no quota", async
 
   assert.deepEqual(result, { kind: "reservation_expired" });
   assert.equal(writes(mock).length, 2);
-  assert.equal(dataFromWrite(writeForPath(mock, requestPath)).failure.code, "reservation_expired");
+  assert.equal((dataFromWrite(writeForPath(mock, requestPath)).failure as Record<string, unknown>).code, "reservation_expired");
   assert.equal(dataFromWrite(writeForPath(mock, rootPath)).activeRequestId, null);
   assert.equal(writeForPath(mock, dayPath), undefined);
   assert.equal(writeForPath(mock, monthPath), undefined);
