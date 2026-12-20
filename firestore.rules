@@ -644,7 +644,7 @@ service cloud.firestore {
           && data.usage.keys().hasAll(['inputTokens', 'outputTokens'])
           && data.usage.inputTokens is int && data.usage.inputTokens >= 0
           && data.usage.outputTokens is int && data.usage.outputTokens >= 0
-          && (!data.usage.keys().hasAny(['reportedCostUsd']) || (data.usage.reportedCostUsd is number && data.usage.reportedCostUsd >= 0)))
+          && (!data.usage.keys().hasAny(['reportedCostUsd']) || (data.usage.reportedCostUsd is number && data.usage.reportedCostUsd >= 0))))
         && exists(version) && get(version).data.contentHash == data.contentHash
         && exists(runPath) && runBefore.status == 'running'
         && existsAfter(runPath)
