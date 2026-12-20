@@ -6,7 +6,7 @@ import {
   toFirestoreValue,
   type FirestoreDocument,
 } from "../src/features/enrichment/server/firestore-rest.ts";
-import { reserveExerciseResearch } from "../src/features/enrichment/server/research-reservation.ts";
+import { hashCanonicalExerciseSnapshot, reserveExerciseResearch } from "../src/features/enrichment/server/research-reservation.ts";
 
 type RecordedCall = {
   url: string;
@@ -109,6 +109,18 @@ function input(overrides: Partial<Parameters<typeof reserveExerciseResearch>[1]>
 function committedWrites(mock: ReturnType<typeof createFirestoreMock>): Record<string, unknown>[] {
   return mock.commits[0]?.writes ?? [];
 }
+
+test("canonical snapshot hashing ignores unrelated fields but detects relevant exercise changes", () => {
+  const withMetadata = { ...exercise, updatedAt: "2026-12-19T10:00:00.000Z" };
+  assert.equal(
+    hashCanonicalExerciseSnapshot(withMetadata),
+    hashCanonicalExerciseSnapshot(exercise),
+  );
+  assert.notEqual(
+    hashCanonicalExerciseSnapshot({ ...exercise, name: "Agachamento frontal" }),
+    hashCanonicalExerciseSnapshot(exercise),
+  );
+});
 
 test("new reservation atomically creates request and root lock without usage writes", async () => {
   const mock = createFirestoreMock({ [exercisePath]: exercise });
