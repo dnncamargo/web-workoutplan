@@ -64,9 +64,9 @@ function decodeOptional(doc: FirestoreDocument | null): DocumentData {
 }
 
 function leaseHasExpired(data: DocumentData, nowMs: number): boolean {
-  if (typeof data.leaseExpiresAt !== "string") return false;
+  if (typeof data.leaseExpiresAt !== "string") return true;
   const expiresAt = Date.parse(data.leaseExpiresAt);
-  return Number.isFinite(expiresAt) && expiresAt <= nowMs;
+  return !Number.isFinite(expiresAt) || expiresAt <= nowMs;
 }
 
 function expireActiveRequest(
