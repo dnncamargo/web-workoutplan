@@ -28,7 +28,12 @@ export type ReserveExerciseResearchResult =
       root: DocumentData;
       reservation: DocumentData;
     }
-  | { kind: "existing"; request: DocumentData & { requestId: string } }
+  | {
+      kind: "existing";
+      request: DocumentData & { requestId: string };
+      exercise: DocumentData;
+      exerciseSnapshotHash: string;
+    }
   | { kind: "not_found" }
   | { kind: "exercise_unavailable" }
   | { kind: "idempotency_conflict" }
@@ -130,6 +135,7 @@ export async function reserveExerciseResearch(
     }
 
     const root = decodeOptional(rootDoc);
+    const exerciseSnapshotHash = hash(canonicalExercise(exercise));
 
     if (requestDoc) {
       const currentRequest = decodeDocument(requestDoc);
@@ -154,6 +160,8 @@ export async function reserveExerciseResearch(
         return {
           kind: "existing",
           request: { ...expiredRequest, requestId },
+          exercise,
+          exerciseSnapshotHash,
         };
       }
 
@@ -181,6 +189,8 @@ export async function reserveExerciseResearch(
       return {
         kind: "existing",
         request: { ...currentRequest, requestId },
+        exercise,
+        exerciseSnapshotHash,
       };
     }
 
@@ -213,7 +223,6 @@ export async function reserveExerciseResearch(
       }
     }
 
-    const exerciseSnapshotHash = hash(canonicalExercise(exercise));
     const leaseExpiresAt = new Date(nowMs + 30_000).toISOString();
 
     const reservation: DocumentData = {
