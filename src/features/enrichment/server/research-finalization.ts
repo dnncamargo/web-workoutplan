@@ -179,6 +179,21 @@ export async function finalizeExerciseResearch(
       return { kind: "invalid_dossier", code };
     }
 
+    const childPaths = immutableWrites.slice(1).map((write) => {
+      const update = write.update as Record<string, unknown> | undefined;
+      if (!update || typeof update.name !== "string") {
+        throw new TypeError("Malformed immutable version write.");
+      }
+      return update.name;
+    });
+    const existingChildren = await Promise.all(
+      childPaths.map((childPath) => tx.get(childPath)),
+    );
+    if (existingChildren.some(Boolean)) {
+      releaseWithFailure("version_child_id_conflict");
+      return { kind: "version_conflict" };
+    }
+
     const itemCount = dossier.claims.length + dossier.mediaCandidates.length;
     const nextRequest: DocumentData = {
       ...request,
