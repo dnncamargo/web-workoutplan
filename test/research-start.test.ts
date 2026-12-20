@@ -147,7 +147,7 @@ test("reserved to running and both usage increments commit atomically", async ()
   assert.equal(result.kind, "started");
   if (result.kind !== "started") return;
   assert.equal(result.request.status, "running");
-  assert.equal(result.request.startedAt, now.toISOString());
+  assert.equal((result.request.startedAt as Date).toISOString(), now.toISOString());
   assert.equal(result.root.activeRequestId, requestId);
   assert.equal(result.dayUsage.startedCount, 2);
   assert.equal(result.monthUsage.startedCount, 9);
