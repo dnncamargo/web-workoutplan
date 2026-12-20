@@ -354,15 +354,13 @@ export async function createHumanEditVersion(
   const newVersionRef = doc(db, rootPath + "/versions/" + newVersionId);
 
   await runTransaction(db, async (transaction) => {
-    const [currentRootSnapshot, currentParentSnapshot] = await Promise.all([
-      transaction.get(rootRef),
-      transaction.get(parentVersionRef),
-    ]);
-    if (!currentRootSnapshot.exists() || !currentParentSnapshot.exists()) {
+    // The parent version and all its children are create-only, so their
+    // validated snapshot cannot change. The root is the serialization point.
+    const currentRootSnapshot = await transaction.get(rootRef);
+    if (!currentRootSnapshot.exists()) {
       throw new Error("A versão que você deseja editar não está mais disponível.");
     }
     const currentRoot = currentRootSnapshot.data();
-    const currentParent = currentParentSnapshot.data();
     if (currentRoot.latestVersionId !== expectedVersionId ||
       Number(currentRoot.latestVersionNumber) !== bundle.version.versionNumber - 1) {
       throw new Error("Outra alteração publicou uma versão mais recente. Atualize o painel antes de editar.");
@@ -370,12 +368,6 @@ export async function createHumanEditVersion(
     if (currentRoot.activeRequestId !== null) {
       throw new Error("Há uma pesquisa em andamento para este exercício. Aguarde a conclusão antes de editar.");
     }
-    if (currentParent.versionId !== expectedVersionId ||
-      currentParent.contentHash !== parentData.contentHash ||
-      currentParent.versionNumber !== parentData.versionNumber) {
-      throw new Error("A versão de origem mudou durante a edição. Atualize o painel.");
-    }
-
     transaction.set(newVersionRef, bundle.version);
     for (const claim of bundle.claims) {
       transaction.set(doc(db, rootPath + "/versions/" + newVersionId + "/claims/" + claim.id), claim);
