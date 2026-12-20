@@ -466,11 +466,11 @@ test("occurrence selection, replacement, completion, markers and active uniquene
 });
 
 
-test("exercise research request accepts only an exercise identifier and name", () => {
-  assert.deepEqual(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: "Agachamento" }), []);
-  assert.ok(validateExerciseResearchRequest({ exerciseId: "", exerciseName: "Agachamento" }).length);
-  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: " " }).length);
-  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: "Agachamento", uid: "spoofed" }).length);
+test("exercise research request accepts only the canonical exercise identifier", () => {
+  assert.deepEqual(validateExerciseResearchRequest({ exerciseId: "exercise-1" }), []);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "" }).length);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", exerciseName: "Agachamento" }).length);
+  assert.ok(validateExerciseResearchRequest({ exerciseId: "exercise-1", uid: "spoofed" }).length);
 });
 
 test("research agent output enforces exact shape, HTTPS media and bounded arrays", () => {

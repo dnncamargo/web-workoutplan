@@ -4,6 +4,7 @@ import {
   FirestoreRest,
   FirestoreRestError,
   type FirestoreDocument,
+  type FirestoreTransaction,
 } from "../src/features/enrichment/server/firestore-rest.ts";
 
 type RecordedCall = {
@@ -134,7 +135,7 @@ test("Firestore transaction context cannot be used after the callback finishes",
     jsonResponse({}),
   ]);
   const db = new FirestoreRest("test-project", "firebase-id-token", mock.fetchImpl);
-  let captured: Parameters<Parameters<typeof db.transaction>[0]>[0] | undefined;
+  let captured: FirestoreTransaction | undefined;
 
   await db.transaction(async (tx) => {
     captured = tx;

@@ -39,16 +39,25 @@ export function decodeDocument(doc: FirestoreDocument): Record<string, unknown> 
 }
 
 export class FirestoreRestError extends Error {
-  constructor(readonly code: string, message: string, readonly status: number) {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(code: string, message: string, status: number) {
     super(message);
     this.name = "FirestoreRestError";
+    this.code = code;
+    this.status = status;
   }
 }
 
 export class FirestoreRest {
   private readonly base: string;
+  private readonly idToken: string;
+  private readonly fetchImpl: FirestoreFetch;
 
-  constructor(projectId: string, private readonly idToken: string, private readonly fetchImpl: FirestoreFetch = fetch) {
+  constructor(projectId: string, idToken: string, fetchImpl: FirestoreFetch = fetch) {
+    this.idToken = idToken;
+    this.fetchImpl = fetchImpl;
     this.base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
   }
 
