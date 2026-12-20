@@ -48,3 +48,31 @@ test("selects the latest matching run deterministically and rejects mixed claim 
   assert.equal(selectAutomatedValidation([run("succeeded")], [validation({ claimAssessments: [{ claimId: "other", assessment: "supported", summary: "x", sourceIds: [] }] })], "version-a", "hash-a", claims, sources).state, "failed");
   assert.equal(selectAutomatedValidation([run("succeeded")], [validation({ claimAssessments: [{ claimId: "claim-a", assessment: "supported", summary: "x", sourceIds: ["other"] }, { claimId: "claim-b", assessment: "unsupported", summary: "y", sourceIds: [] }] })], "version-a", "hash-a", claims, sources).state, "failed");
 });
+
+test("rejects invalid limitations and malformed claim assessment entries without throwing", () => {
+  const invalidLimitations = [
+    [42],
+    [""],
+    ["x".repeat(501)],
+    Array.from({ length: 17 }, () => "Limitação"),
+  ];
+  for (const limitations of invalidLimitations) {
+    assert.equal(selectAutomatedValidation([run("succeeded")], [validation({ limitations: limitations as unknown as string[] })], "version-a", "hash-a", claims, sources).state, "failed");
+  }
+  for (const claimAssessments of [
+    [null, { claimId: "claim-b", assessment: "unsupported", summary: "x", sourceIds: [] }],
+    [{ claimId: "claim-a", assessment: "supported", summary: "x", sourceIds: null }, { claimId: "claim-b", assessment: "unsupported", summary: "y", sourceIds: [] }],
+    [{ claimId: "claim-a", assessment: "unknown", summary: "x", sourceIds: [] }, { claimId: "claim-b", assessment: "unsupported", summary: "y", sourceIds: [] }],
+  ]) {
+    assert.equal(selectAutomatedValidation([run("succeeded")], [validation({ claimAssessments: claimAssessments as unknown as PersistedValidationRecord["claimAssessments"] })], "version-a", "hash-a", claims, sources).state, "failed");
+  }
+});
+
+test("rejects inconsistent references and malformed timestamps safely", () => {
+  const mixedRun = { ...run("succeeded"), contentHash: "different-hash" };
+  assert.equal(selectAutomatedValidation([mixedRun], [validation()], "version-a", "hash-a", claims, sources).state, "not_requested");
+  const badTimestampRun = { ...run("succeeded"), createdAt: { toDate: () => { throw new Error("bad timestamp"); } } };
+  assert.equal(selectAutomatedValidation([badTimestampRun], [validation()], "version-a", "hash-a", claims, sources).state, "not_requested");
+  const badTimestampValidation = { ...validation(), createdAt: { toDate: () => { throw new Error("bad timestamp"); } } };
+  assert.equal(selectAutomatedValidation([run("succeeded")], [badTimestampValidation], "version-a", "hash-a", claims, sources).state, "failed");
+});

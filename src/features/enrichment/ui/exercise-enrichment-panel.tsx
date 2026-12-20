@@ -146,13 +146,13 @@ export function ExerciseEnrichmentPanel({
   const [flagNote, setFlagNote] = useState("");
   const idempotencyKey = useRef<string | null>(null);
 
-  async function loadEnrichment() {
+  async function loadEnrichment(options: { preserveError?: boolean } = {}) {
     if (!user || user.uid !== ownerUid) {
       setError("Entre com a conta proprietária para consultar o enriquecimento.");
       return;
     }
     setLoading(true);
-    setError(null);
+    if (!options.preserveError) setError(null);
     try {
       const result = await getExerciseEnrichment(
         getFirebaseFirestore(),
@@ -166,7 +166,7 @@ export function ExerciseEnrichmentPanel({
           : { requestId: result.activeRequestId as string, status: "running" });
       }
     } catch (loadError) {
-      setError(messageForError(loadError));
+      if (!options.preserveError) setError(messageForError(loadError));
     } finally {
       setLoading(false);
     }
@@ -297,10 +297,10 @@ export function ExerciseEnrichmentPanel({
       } else {
         setError("Não foi possível iniciar a validação desta versão.");
       }
-      await loadEnrichment();
+      await loadEnrichment({ preserveError: true });
     } catch {
       setError("A conexão foi interrompida durante a solicitação. Atualize o estado antes de decidir iniciar outra validação.");
-      await loadEnrichment();
+      await loadEnrichment({ preserveError: true });
     } finally {
       setValidating(false);
     }
