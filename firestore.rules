@@ -408,10 +408,14 @@ service cloud.firestore {
       let itemKey = decision.itemType + ':' + decision.itemId;
       let previousStatus = beforeProjection.itemStates.get(itemKey, 'pending');
       let nextStatus = reviewStatusForAction(decision.action);
-      return afterProjection.versionId == beforeProjection.versionId
+      return afterProjection.keys().hasAll(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'itemStates', 'computedAt'])
+        && afterProjection.keys().hasOnly(['versionId', 'state', 'itemCount', 'pendingCount', 'approvedCount', 'rejectedCount', 'flaggedCount', 'itemStates', 'computedAt'])
+        && afterProjection.versionId == beforeProjection.versionId
         && afterProjection.itemCount == beforeProjection.itemCount
+        && afterProjection.itemStates is map
         && afterProjection.itemStates.diff(beforeProjection.itemStates).affectedKeys().hasOnly([itemKey])
         && afterProjection.itemStates[itemKey] == nextStatus
+        && afterProjection.computedAt is timestamp
         && afterProjection.pendingCount == beforeProjection.pendingCount
           - (previousStatus == 'pending' ? 1 : 0)
         && afterProjection.approvedCount == adjustedReviewCount(beforeProjection.approvedCount, previousStatus, nextStatus, 'approved')

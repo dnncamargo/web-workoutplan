@@ -1050,6 +1050,37 @@ test("successful research publishes immutable version documents atomically", asy
   await assertFails(updateDoc(secondDecisionRef, { note: "Alteração indevida" }));
   await assertFails(deleteDoc(secondDecisionRef));
 
+  const extraFieldDecisionAt = Timestamp.fromDate(new Date("2026-12-19T12:03:00.000Z"));
+  const extraFieldDecisionRef = doc(ownerDb, base + "/decisions/decision-c");
+  const extraFieldDecisionBatch = writeBatch(ownerDb);
+  extraFieldDecisionBatch.set(extraFieldDecisionRef, {
+    sequence: 3,
+    versionId,
+    itemType: "claim",
+    itemId: "claim-a",
+    action: "approve",
+    actorUid: ownerUid,
+    createdAt: extraFieldDecisionAt,
+  });
+  extraFieldDecisionBatch.update(rootRef, {
+    lastDecisionSequence: 3,
+    lastDecisionId: "decision-c",
+    updatedAt: extraFieldDecisionAt,
+    reviewProjection: {
+      versionId,
+      state: "completed",
+      itemCount: 1,
+      pendingCount: 0,
+      approvedCount: 1,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      itemStates: { "claim:claim-a": "approved" },
+      computedAt: extraFieldDecisionAt,
+      unexpected: "field",
+    },
+  });
+  await assertFails(extraFieldDecisionBatch.commit());
+
   const forgedProjectionBatch = writeBatch(ownerDb);
   forgedProjectionBatch.update(rootRef, {
     reviewProjection: {
