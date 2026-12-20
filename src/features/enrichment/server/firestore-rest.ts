@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ExerciseResearchDossier } from "../domain/model.ts";
 
 type Value = Record<string, unknown>;
@@ -14,6 +15,10 @@ const MAX_TRANSACTION_ATTEMPTS = 4;
 
 export function toFirestoreValue(value: unknown): Value {
   if (value === null) return { nullValue: null };
+  if (value instanceof Date) {
+    if (!Number.isFinite(value.getTime())) throw new TypeError("Invalid Firestore timestamp.");
+    return { timestampValue: value.toISOString() };
+  }
   if (typeof value === "string") return { stringValue: value };
   if (typeof value === "boolean") return { booleanValue: value };
   if (typeof value === "number") return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
@@ -348,6 +353,29 @@ export function assertDocumentBudget(value: unknown): void {
   if (utf8JsonBytes(value) > 32 * 1024) throw new Error("document_too_large");
 }
 
+function stableValue(value: unknown): unknown {
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, entry]) => [key, stableValue(entry)]),
+    );
+  }
+  return value;
+}
+
+function stableJson(value: unknown): string {
+  return JSON.stringify(stableValue(value));
+}
+
+function assertChildDocumentId(value: string, label: string): void {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(value)) {
+    throw new TypeError(`Invalid ${label} document ID.`);
+  }
+}
+
 export function versionWrites(
   basePath: string,
   dossier: ExerciseResearchDossier,
@@ -355,9 +383,50 @@ export function versionWrites(
   versionNumber: number,
   exerciseSnapshotHash: string,
   requestId: string,
-  now: string,
+  now: Date,
 ): Value[] {
-  const version = {
+  if (
+    !Number.isSafeInteger(versionNumber) ||
+    versionNumber < 1 ||
+    !Number.isFinite(now.getTime())
+  ) {
+    throw new TypeError("Invalid version sequence or timestamp.");
+  }
+  if (
+    dossier.claims.length > 24 ||
+    dossier.sources.length > 20 ||
+    dossier.mediaCandidates.length > 8 ||
+    dossier.limitations.length > 16
+  ) {
+    throw new Error("version_limit_exceeded");
+  }
+
+  const sourceIds = new Set<string>();
+  for (const source of dossier.sources) {
+    assertChildDocumentId(source.id, "source");
+    if (sourceIds.has(source.id)) throw new Error("duplicate_source_id");
+    sourceIds.add(source.id);
+  }
+
+  const claimIds = new Set<string>();
+  for (const claim of dossier.claims) {
+    assertChildDocumentId(claim.id, "claim");
+    if (claimIds.has(claim.id)) throw new Error("duplicate_claim_id");
+    claimIds.add(claim.id);
+    if (claim.sourceIds.length > 8 || claim.sourceIds.some((id) => !sourceIds.has(id))) {
+      throw new Error("invalid_claim_source_reference");
+    }
+  }
+
+  const mediaIds = new Set<string>();
+  for (const media of dossier.mediaCandidates) {
+    assertChildDocumentId(media.id, "media candidate");
+    if (mediaIds.has(media.id)) throw new Error("duplicate_media_id");
+    mediaIds.add(media.id);
+    if (!sourceIds.has(media.sourceId)) throw new Error("invalid_media_source_reference");
+  }
+
+  const versionBase = {
     schemaVersion: 1,
     versionId,
     exerciseId: dossier.exerciseId,
@@ -370,22 +439,46 @@ export function versionWrites(
     summary: dossier.summary,
     limitations: dossier.limitations,
     generation: { ...dossier.generation, requestId },
-    contentHash: "",
     createdAt: now,
   };
-  const entries: [string, Record<string, unknown>][] = [[`${basePath}/versions/${versionId}`, version]];
-  for (const claim of dossier.claims) {
-    entries.push([`${basePath}/versions/${versionId}/claims/${claim.id}`, { ...claim, versionId }]);
-  }
-  for (const source of dossier.sources) {
-    entries.push([`${basePath}/versions/${versionId}/sources/${source.id}`, { ...source }]);
-  }
-  for (const media of dossier.mediaCandidates) {
-    entries.push([`${basePath}/versions/${versionId}/mediaCandidates/${media.id}`, { ...media }]);
-  }
+
+  const claimDocuments = dossier.claims.map((claim) => ({ ...claim, versionId }));
+  const sourceDocuments = dossier.sources.map((source) => ({ ...source }));
+  const mediaDocuments = dossier.mediaCandidates.map((media) => ({ ...media }));
+
+  const contentHash = createHash("sha256")
+    .update(stableJson({
+      version: versionBase,
+      claims: claimDocuments,
+      sources: sourceDocuments,
+      mediaCandidates: mediaDocuments,
+    }))
+    .digest("hex");
+
+  const version = { ...versionBase, contentHash };
+  const entries: [string, Record<string, unknown>][] = [
+    [`${basePath}/versions/${versionId}`, version],
+    ...claimDocuments.map((claim): [string, Record<string, unknown>] => [
+      `${basePath}/versions/${versionId}/claims/${claim.id}`,
+      claim,
+    ]),
+    ...sourceDocuments.map((source): [string, Record<string, unknown>] => [
+      `${basePath}/versions/${versionId}/sources/${source.id}`,
+      source,
+    ]),
+    ...mediaDocuments.map((media): [string, Record<string, unknown>] => [
+      `${basePath}/versions/${versionId}/mediaCandidates/${media.id}`,
+      media,
+    ]),
+  ];
+
   for (const [, data] of entries) assertDocumentBudget(data);
   if (utf8JsonBytes(entries.map(([, data]) => data)) > 256 * 1024) {
     throw new Error("version_too_large");
   }
-  return entries.map(([path, data]) => writeDocument(path, data));
+
+  return entries.map(([path, data]) => ({
+    ...writeDocument(path, data),
+    currentDocument: { exists: false },
+  }));
 }
