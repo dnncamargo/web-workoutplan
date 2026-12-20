@@ -54,6 +54,32 @@ function errorResponse(status: string, httpStatus = 409): Response {
   return jsonResponse({ error: { status, message: status } }, httpStatus);
 }
 
+test("Firestore Date values serialize as Firestore timestamps", async () => {
+  const mock = createFetch([
+    jsonResponse({ transaction: "tx-timestamp" }),
+    jsonResponse({}),
+  ]);
+  const db = new FirestoreRest("test-project", "firebase-id-token", mock.fetchImpl);
+  const timestamp = new Date("2026-12-19T12:34:56.000Z");
+
+  await db.transaction(async (tx) => {
+    tx.addWrite({
+      update: {
+        name: "projects/test-project/databases/(default)/documents/users/owner/items/item-a",
+        fields: {
+          createdAt: { timestampValue: timestamp.toISOString() },
+        },
+      },
+    });
+  });
+
+  const commit = mock.calls.find((call) => call.url.endsWith("documents:commit"));
+  const writes = commit?.body?.writes as Array<{ update: { fields: Record<string, unknown> } }>;
+  assert.deepEqual(writes[0].update.fields.createdAt, {
+    timestampValue: timestamp.toISOString(),
+  });
+});
+
 test("Firestore transaction uses one token for begin, reads and commit", async () => {
   const mock = createFetch([
     jsonResponse({ transaction: "tx-one" }),
