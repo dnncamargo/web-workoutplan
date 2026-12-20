@@ -66,7 +66,8 @@ export class FirestoreRest {
   private qualifyDocumentName(name: string): string {
     const prefix = this.documentResourceRoot + "/";
     if (name.startsWith(prefix)) return name;
-    return prefix + name.replace(/^\\/+/, "");
+    const relativeName = name.startsWith("/") ? name.slice(1) : name;
+    return prefix + relativeName;
   }
 
   private qualifyWrites(writes: FirestoreWrite[]): FirestoreWrite[] {
@@ -313,16 +314,17 @@ export class FirestoreRest {
 }
 
 function documentName(path: string): string {
-  const normalized = path.replace(/^\\/+|\\/+$/g, "");
-  const segments = normalized.split("/");
+  const segments = path.split("/");
   if (
-    !normalized ||
+    !path ||
+    path.startsWith("/") ||
+    path.endsWith("/") ||
     segments.length % 2 !== 0 ||
     segments.some((segment) => segment.length === 0)
   ) {
     throw new TypeError("Firestore document paths must contain non-empty collection/document segments.");
   }
-  return normalized;
+  return path;
 }
 
 export function writeDocument(path: string, data: Record<string, unknown>, updateMask?: string[]): Value {
