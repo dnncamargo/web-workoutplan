@@ -63,6 +63,8 @@ export async function failExerciseResearch(
       request.exerciseId !== exerciseId ||
       root.exerciseId !== exerciseId ||
       root.activeRequestId !== requestId ||
+      typeof request.leaseExpiresAt !== "string" ||
+      !Number.isFinite(Date.parse(request.leaseExpiresAt)) ||
       root.activeRequestLeaseExpiresAt !== request.leaseExpiresAt
     ) {
       return { kind: "lock_lost" };
