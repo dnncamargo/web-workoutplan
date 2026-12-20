@@ -198,7 +198,6 @@ service cloud.firestore {
           ? 'not_started' : value.pendingCount == 0 ? 'completed' : 'in_progress')
         && value.itemStates is map
         && value.itemStates.keys().size() <= 32
-        && value.itemStates.values().hasOnly(['approved', 'rejected', 'flagged'])
         && value.itemStates.keys().size() == value.approvedCount + value.rejectedCount + value.flaggedCount
         && value.computedAt is timestamp;
     }
@@ -393,7 +392,8 @@ service cloud.firestore {
         && after.reviewProjection.approvedCount == 0
         && after.reviewProjection.rejectedCount == 0
         && after.reviewProjection.flaggedCount == 0
-        && after.reviewProjection.pendingCount == after.reviewProjection.itemCount;
+        && after.reviewProjection.pendingCount == after.reviewProjection.itemCount
+        && after.reviewProjection.itemStates.keys().size() == 0;
     }
     function reviewStatusForAction(action) {
       return action == 'approve' ? 'approved'
@@ -411,7 +411,7 @@ service cloud.firestore {
       return afterProjection.versionId == beforeProjection.versionId
         && afterProjection.itemCount == beforeProjection.itemCount
         && afterProjection.itemStates.diff(beforeProjection.itemStates).affectedKeys().hasOnly([itemKey])
-        && afterProjection.itemStates.get(itemKey) == nextStatus
+        && afterProjection.itemStates[itemKey] == nextStatus
         && afterProjection.pendingCount == beforeProjection.pendingCount
           - (previousStatus == 'pending' ? 1 : 0)
         && afterProjection.approvedCount == adjustedReviewCount(beforeProjection.approvedCount, previousStatus, nextStatus, 'approved')
@@ -425,12 +425,17 @@ service cloud.firestore {
       let before = resource.data;
       let decisionPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/decisions/$(after.lastDecisionId);
       let decision = getAfter(decisionPath).data;
-      return after.activeRequestId == before.activeRequestId
+      return after.schemaVersion == before.schemaVersion
+        && after.exerciseId == before.exerciseId
+        && after.createdAt == before.createdAt
+        && after.activeRequestId == before.activeRequestId
         && after.activeRequestLeaseExpiresAt == before.activeRequestLeaseExpiresAt
         && after.latestVersionId == before.latestVersionId
         && after.latestVersionNumber == before.latestVersionNumber
+        && before.reviewProjection is map
         && after.lastDecisionSequence == before.lastDecisionSequence + 1
         && validDocumentId(after.lastDecisionId)
+        && after.updatedAt is timestamp
         && existsAfter(decisionPath)
         && decision.sequence == after.lastDecisionSequence
         && decision.versionId == after.latestVersionId
@@ -444,14 +449,16 @@ service cloud.firestore {
     function validRootUpdate(uid, exerciseId) {
       let before = resource.data;
       let after = request.resource.data;
-      return validEnrichmentRoot(after, exerciseId)
-        && after.createdAt == before.createdAt
-        && after.diff(before).affectedKeys().hasOnly(['latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'updatedAt'])
-        && (validRootReservationUpdate(uid, exerciseId)
-          || validRootStartUpdate(uid, exerciseId)
-          || validRootReleaseUpdate(uid, exerciseId)
-          || validRootPublishUpdate(uid, exerciseId)
-          || validRootDecisionUpdate(uid, exerciseId));
+      let changedKeys = after.diff(before).affectedKeys();
+      return after.createdAt == before.createdAt
+        && changedKeys.hasOnly(['latestVersionId', 'latestVersionNumber', 'activeRequestId', 'activeRequestLeaseExpiresAt', 'lastDecisionSequence', 'lastDecisionId', 'reviewProjection', 'updatedAt'])
+        && (after.lastDecisionSequence == before.lastDecisionSequence + 1
+          ? validRootDecisionUpdate(uid, exerciseId)
+          : validEnrichmentRoot(after, exerciseId)
+            && (validRootReservationUpdate(uid, exerciseId)
+              || validRootStartUpdate(uid, exerciseId)
+              || validRootReleaseUpdate(uid, exerciseId)
+              || validRootPublishUpdate(uid, exerciseId)));
     }
     function validUsageShape(data, periodId, periodType) {
       return data.keys().hasAll(['periodType', 'periodKey', 'startedCount', 'updatedAt', 'lastRequestId', 'lastExerciseId', 'lastStartedAt'])
