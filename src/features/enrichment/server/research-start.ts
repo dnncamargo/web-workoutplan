@@ -185,6 +185,8 @@ export async function startExerciseResearch(
       startedAt: now,
       updatedAt: now,
       leaseExpiresAt,
+      usageDayId: dayPath.split("/").at(-1),
+      usageMonthId: monthPath.split("/").at(-1),
     };
     const runningRoot: DocumentData = {
       ...root,
@@ -198,6 +200,9 @@ export async function startExerciseResearch(
       periodKey: day,
       startedCount: dayCount + 1,
       updatedAt: now,
+      lastRequestId: requestId,
+      lastExerciseId: exerciseId,
+      lastStartedAt: now,
     };
     const nextMonthUsage: DocumentData = {
       ...decodeOptional(monthDoc),
@@ -205,6 +210,9 @@ export async function startExerciseResearch(
       periodKey: month,
       startedCount: monthCount + 1,
       updatedAt: now,
+      lastRequestId: requestId,
+      lastExerciseId: exerciseId,
+      lastStartedAt: now,
     };
 
     tx.addWrite(writeDocument(requestPath, runningRequest));
