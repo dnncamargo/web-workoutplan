@@ -317,16 +317,10 @@ export function applyReviewDecision(
   }
 
   const itemStates = { ...(projection.itemStates ?? {}) };
-  const previousStatus: ReviewItemStatus | "pending" = itemStates[itemKey] ?? "pending";
+  const previousStatus: ReviewItemStatus | undefined =
+    Object.prototype.hasOwnProperty.call(itemStates, itemKey) ? itemStates[itemKey] : undefined;
   const nextStatus: ReviewItemStatus =
     action === "approve" ? "approved" : action === "reject" ? "rejected" : "flagged";
-
-  if (previousStatus !== "pending" &&
-      previousStatus !== "approved" &&
-      previousStatus !== "rejected" &&
-      previousStatus !== "flagged") {
-    throw new TypeError("Review projection contains an invalid item status.");
-  }
 
   const stateCounts = Object.values(itemStates).reduce(
     (counts, status) => {
@@ -349,7 +343,7 @@ export function applyReviewDecision(
     throw new TypeError("Review projection item states do not match its counts.");
   }
 
-  if (previousStatus === "pending") {
+  if (previousStatus === undefined) {
     if (projection.pendingCount === 0) {
       throw new TypeError("No pending review item is available.");
     }
@@ -359,7 +353,7 @@ export function applyReviewDecision(
   itemStates[itemKey] = nextStatus;
   stateCounts[nextStatus] += 1;
 
-  const pendingCount = projection.pendingCount - (previousStatus === "pending" ? 1 : 0);
+  const pendingCount = projection.pendingCount - (previousStatus === undefined ? 1 : 0);
   const state = pendingCount === projection.itemCount
     ? "not_started"
     : pendingCount === 0 ? "completed" : "in_progress";
