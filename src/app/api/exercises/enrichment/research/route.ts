@@ -3,6 +3,7 @@ import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
 import { FirestoreRest, decodeDocument, writeDocument, versionWrites } from "@/features/enrichment/server/firestore-rest";
 import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
+import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
 
 export const runtime = "nodejs";
 const LIMIT = 16 * 1024;
@@ -40,25 +41,109 @@ export async function POST(request: Request): Promise<Response> {
   const key = request.headers.get("idempotency-key"); if (!validUuid(key)) return json({ error: "invalid_idempotency_key" }, 400);
   let body: unknown; try { body = await readBounded(request); } catch (e) { return json({ error: "invalid_body" }, (e as { status?: number }).status ?? 400); }
   if (validateExerciseResearchRequest(body).length) return json({ error: "invalid_body" }, 400);
-  const { exerciseId } = body as { exerciseId: string }; const rootPath = `users/${auth.uid}/exerciseEnrichments/${exerciseId}`;
-  const requestId = hash([auth.uid, exerciseId, "research", key]); const reqPath = `${rootPath}/requests/${requestId}`;
+  const { exerciseId } = body as { exerciseId: string };
+  const rootPath = `users/${auth.uid}/exerciseEnrichments/${exerciseId}`;
+  const requestId = hash([auth.uid, exerciseId, "research", key]);
+  const reqPath = `${rootPath}/requests/${requestId}`;
+  const fingerprint = hash({ exerciseId });
+
   try {
-    const db = service(auth.uid, token!); const exerciseDoc = await db.get(`users/${auth.uid}/exercises/${exerciseId}`);
-    if (!exerciseDoc) return json({ error: "not_found" }, 404);
-    const exercise = decodeDocument(exerciseDoc); if (exercise.id !== exerciseId || typeof exercise.name !== "string") return json({ error: "exercise_unavailable" }, 404);
-    const canonical = { id: exercise.id, name: exercise.name, relationship: exercise.relationship, execution: exercise.execution, ...(exercise.anatomy ? { anatomy: exercise.anatomy } : {}), ...(exercise.biomechanics ? { biomechanics: exercise.biomechanics } : {}) };
-    const exerciseSnapshotHash = hash(canonical); const fingerprint = hash({ exerciseId }); const now = new Date(); const nowIso = now.toISOString();
-    const existing = await db.get(reqPath);
-    if (existing) { const data = decodeDocument(existing); if (data.requestFingerprint !== fingerprint) return json({ error: "idempotency_conflict" }, 409); if (data.status === "succeeded") return json(data); if (["failed", "indeterminate"].includes(String(data.status))) return json(data, data.status === "indeterminate" ? 504 : 200); return json({ requestId, status: data.status }, 202); }
-    const activeRoot = await db.get(rootPath); const root = activeRoot ? decodeDocument(activeRoot) : {};
-    if (root.activeRequestId) return json({ error: "research_in_progress", requestId: root.activeRequestId }, 409);
-    const dateFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
-    const day = dateFmt.format(now); const month = day.slice(0, 7); const dayPath = `users/${auth.uid}/exerciseEnrichmentUsage/day-${day}`; const monthPath = `users/${auth.uid}/exerciseEnrichmentUsage/month-${month}`;
-    const reservation = { schemaVersion: 1, operation: "research", exerciseId, status: "reserved", idempotencyKeyHash: hash(key), requestFingerprint: fingerprint, exerciseSnapshotHash, createdAt: nowIso, updatedAt: nowIso, reservedAt: nowIso, startedAt: null, finishedAt: null, leaseExpiresAt: new Date(now.getTime() + 30_000).toISOString(), model: process.env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4.1-flash-1214", promptVersion: "exercise-research-v1", resultVersionId: null, usage: null, failure: null };
-    await db.commit([writeDocument(rootPath, { schemaVersion: 1, exerciseId, latestVersionId: root.latestVersionId ?? null, latestVersionNumber: root.latestVersionNumber ?? 0, activeRequestId: requestId, activeRequestLeaseExpiresAt: reservation.leaseExpiresAt, lastDecisionSequence: root.lastDecisionSequence ?? 0, reviewProjection: root.reviewProjection ?? null, createdAt: root.createdAt ?? nowIso, updatedAt: nowIso }), writeDocument(reqPath, reservation), writeDocument(dayPath, { periodType: "day", periodKey: day, startedCount: 0, updatedAt: nowIso }), writeDocument(monthPath, { periodType: "month", periodKey: month, startedCount: 0, updatedAt: nowIso })]);
-    const dayDoc = await db.get(dayPath); const monthDoc = await db.get(monthPath); const dayCount = Number(decodeDocument(dayDoc!).startedCount ?? 0); const monthCount = Number(decodeDocument(monthDoc!).startedCount ?? 0);
-    if (dayCount >= 3 || monthCount >= 30) { await db.commit([writeDocument(reqPath, { ...reservation, status: "failed", failure: { code: "quota_exceeded" }, finishedAt: nowIso, updatedAt: nowIso }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: nowIso })]); return json({ error: "quota_exceeded" }, 429); }
-    await db.commit([writeDocument(reqPath, { ...reservation, status: "running", startedAt: nowIso, updatedAt: nowIso, leaseExpiresAt: new Date(now.getTime() + 180_000).toISOString() }), writeDocument(rootPath, { ...root, activeRequestId: requestId, activeRequestLeaseExpiresAt: new Date(now.getTime() + 180_000).toISOString(), updatedAt: nowIso }), writeDocument(dayPath, { periodType: "day", periodKey: day, startedCount: dayCount + 1, updatedAt: nowIso }), writeDocument(monthPath, { periodType: "month", periodKey: month, startedCount: monthCount + 1, updatedAt: nowIso })]);
+    const db = service(auth.uid, token!);
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const model = process.env.OPENROUTER_MODEL?.trim() || "deepseek/deepseek-v4.1-flash-1214";
+    const reserved = await reserveExerciseResearch(db, {
+      uid: auth.uid,
+      exerciseId,
+      requestId,
+      requestFingerprint: fingerprint,
+      idempotencyKeyHash: hash(key),
+      now,
+      model,
+      promptVersion: "exercise-research-v1",
+    });
+
+    if (reserved.kind === "not_found") return json({ error: "not_found" }, 404);
+    if (reserved.kind === "exercise_unavailable") return json({ error: "exercise_unavailable" }, 404);
+    if (reserved.kind === "idempotency_conflict") return json({ error: "idempotency_conflict" }, 409);
+    if (reserved.kind === "in_progress") {
+      return json({ error: "research_in_progress", requestId: reserved.activeRequestId }, 409);
+    }
+    if (reserved.kind === "active_request_unavailable") {
+      return json({ error: "research_in_progress", requestId: reserved.activeRequestId }, 409);
+    }
+    if (reserved.kind === "existing") {
+      const data = reserved.request;
+      if (data.status === "succeeded") return json(data);
+      if (data.status === "indeterminate") return json(data, 504);
+      if (data.status === "failed") return json(data);
+      return json({ requestId, status: data.status }, 202);
+    }
+
+    const { exercise, exerciseSnapshotHash, root, reservation } = reserved;
+    const dateFmt = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const day = dateFmt.format(now);
+    const month = day.slice(0, 7);
+    const dayPath = `users/${auth.uid}/exerciseEnrichmentUsage/day-${day}`;
+    const monthPath = `users/${auth.uid}/exerciseEnrichmentUsage/month-${month}`;
+    const dayDoc = await db.get(dayPath);
+    const monthDoc = await db.get(monthPath);
+    const dayCount = dayDoc ? Number(decodeDocument(dayDoc).startedCount ?? 0) : 0;
+    const monthCount = monthDoc ? Number(decodeDocument(monthDoc).startedCount ?? 0) : 0;
+
+    if (dayCount >= 3 || monthCount >= 30) {
+      await db.commit([
+        writeDocument(reqPath, {
+          ...reservation,
+          status: "failed",
+          failure: { code: "quota_exceeded" },
+          leaseExpiresAt: null,
+          finishedAt: nowIso,
+          updatedAt: nowIso,
+        }),
+        writeDocument(rootPath, {
+          ...root,
+          activeRequestId: null,
+          activeRequestLeaseExpiresAt: null,
+          updatedAt: nowIso,
+        }),
+      ]);
+      return json({ error: "quota_exceeded" }, 429);
+    }
+
+    const runningLeaseExpiresAt = new Date(now.getTime() + 180_000).toISOString();
+    await db.commit([
+      writeDocument(reqPath, {
+        ...reservation,
+        status: "running",
+        startedAt: nowIso,
+        updatedAt: nowIso,
+        leaseExpiresAt: runningLeaseExpiresAt,
+      }),
+      writeDocument(rootPath, {
+        ...root,
+        activeRequestId: requestId,
+        activeRequestLeaseExpiresAt: runningLeaseExpiresAt,
+        updatedAt: nowIso,
+      }),
+      writeDocument(dayPath, {
+        periodType: "day",
+        periodKey: day,
+        startedCount: dayCount + 1,
+        updatedAt: nowIso,
+      }),
+      writeDocument(monthPath, {
+        periodType: "month",
+        periodKey: month,
+        startedCount: monthCount + 1,
+        updatedAt: nowIso,
+      }),
+    ]);
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
     catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", startedAt: nowIso, finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
