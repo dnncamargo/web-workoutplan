@@ -113,7 +113,7 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 
 **Leitura do exercício e autenticação do acesso a dados:**
 
-- O corpo da solicitação de pesquisa conterá somente `exerciseId`; não aceitar `exerciseName` como autoridade do cliente.
+- O contrato-alvo da solicitação de pesquisa conterá somente `exerciseId`; não aceitar `exerciseName` como autoridade do cliente. A rota da primeira fatia ainda aceita `exerciseName` no corpo e deverá ser ajustada para consultar o nome canônico no Firestore.
 - Depois de verificar o Firebase ID token com Firebase Admin Auth e comparar o UID com `FIREBASE_OWNER_UID`, o servidor recuperará o exercício canônico e seu nome a partir do documento privado do proprietário.
 - As operações de leitura e escrita dos dados de enriquecimento usarão a API REST do Firestore com o próprio Firebase ID token do usuário. Assim, as operações continuam sujeitas às Security Rules. O Admin SDK permanece restrito à verificação do token; não será usado para ler ou gravar Firestore nesta arquitetura.
 - Não usar token OAuth de service account nas chamadas de dados do Firestore como substituto do token Firebase do usuário, pois isso mudaria o modelo de autorização e poderia contornar as Security Rules.

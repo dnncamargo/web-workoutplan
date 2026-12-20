@@ -88,9 +88,9 @@ Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizan
 
 Preservar os contratos de ocorrência e os limites de registro aprovados. Não adicionar registro individual de séries, repetições ou alterações de carga, cronômetro obrigatório, automação de circuitos ou marcações independentes para etapas de conjugados.
 
-## Planejamento futuro — etapas a detalhar
+## Incremento em andamento e planejamento futuro
 
-As etapas abaixo registram objetivos considerados para a evolução do produto. Não são especificações fechadas nem autorização para ampliar o escopo dos incrementos 0 a 5. Cada etapa deverá ter seu próprio levantamento, decisões de produto, critérios de aceitação e avaliação técnica.
+O Incremento 6 está em andamento. Os Incrementos 7 a 9 registram objetivos considerados para evolução do produto; não são especificações fechadas nem autorização para ampliar o escopo dos incrementos 0 a 5. Cada etapa futura deverá ter seu próprio levantamento, decisões de produto, critérios de aceitação e avaliação técnica.
 
 ### Incremento 6 — Inteligência e enriquecimento dos exercícios (em andamento)
 
@@ -127,6 +127,7 @@ As decisões aprovadas em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.m
 
 **Pendências antes de habilitar a integração:**
 
+- Ajustar o contrato da rota da primeira fatia para receber somente `exerciseId`; hoje ela ainda aceita `exerciseName` e deve resolver o nome canônico no documento privado.
 - Detalhar schemas, estados, projeção do estado atual e recuperação de solicitações interrompidas.
 - Definir limites concretos de custo/uso, tamanho e concorrência.
 - Implementar `fetch_dossier_source` com allowlist de URLs exatas e proteções SSRF para o Validation Agent.

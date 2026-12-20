@@ -2,7 +2,7 @@
 
 ## Objetivo deste handoff
 
-Dar continuidade ao projeto WorkoutPlan a partir da main sincronizada após a integração do Incremento 5. A próxima etapa funcional é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
+Dar continuidade ao projeto WorkoutPlan a partir da `main` sincronizada após a integração da primeira fatia do Incremento 6 (PR #17). A etapa funcional em andamento é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
 
 Este documento registra a auditoria concluída, as decisões aprovadas e a próxima fatia de implementação do Incremento 6. Não autoriza iniciar os Incrementos 7, 8 ou 9.
 
@@ -77,7 +77,7 @@ Fluxo obrigatório:
 
 Enriquecer a biblioteca de exercícios com informações complementares que ajudem o usuário a compreender como executar cada exercício, sem alterar silenciosamente os dados estruturais ou prescrições que ele cadastrou.
 
-### Conteúdos candidatos já registrados no roadmap
+### Conteúdos aprovados para a primeira versão
 
 1. Orientações do treinador: dicas de execução, postura, respiração, controle do movimento e erros comuns.
 2. Demonstrações em vídeo: referências audiovisuais para compreender a execução.
@@ -106,7 +106,7 @@ Decisões de arquitetura aprovadas:
 1. Persistir enriquecimentos em `users/{uid}/exerciseEnrichments/{exerciseId}`, separados do agregado `Exercise`.
 2. Manter versões, pareceres e decisões históricas imutáveis/append-only; edições geram nova versão.
 3. Vincular enriquecimento ao `exerciseId`; variações têm enriquecimentos próprios e não herdam automaticamente o do exercício-base.
-4. Receber somente `exerciseId` na rota e recuperar nome/dados canônicos do documento privado no servidor.
+4. Ajustar a rota para receber somente `exerciseId` e recuperar nome/dados canônicos do documento privado no servidor. A rota atual da primeira fatia ainda aceita `exerciseName`; esse campo deverá ser removido do contrato.
 5. Usar Firebase Admin Auth apenas para validar o ID token e conferir o UID; operações Firestore usam a API REST com o Firebase ID token do usuário, sujeitas às Security Rules.
 6. Usar requests persistidas e chave de idempotência para impedir chamadas pagas duplicadas e serializar pesquisas concorrentes do mesmo exercício.
 7. Substituir a regra recursiva ampla de `users/{uid}` por regras explícitas antes de persistir, pois regras coincidentes são combinadas com OR e a regra ampla impediria imutabilidade real.
@@ -128,16 +128,15 @@ Pontos que ainda precisam de decisão/contrato antes da implementação:
 - Avaliar limites de requisição, consumo, cache e proteção contra chamadas repetidas antes de habilitar geração.
 - Se a arquitetura depender de serviço pago além do plano Firebase atual, apresentar opções e pedir decisão em vez de migrar plano ou habilitar recurso por conta própria.
 
-### Critérios de aceite a definir no planejamento
+### Critérios de aceite pendentes para a implementação
 
-O incremento só deve ser especificado depois de decidir:
-- quais campos enriquecidos entram na primeira versão;
-- como o usuário distingue conteúdo gerado, revisado e aceito;
-- como são exibidas fontes e vídeos;
-- como o conteúdo fica vinculado ao exercício-base ou à variação;
-- como uma nova geração ou edição preserva rastreabilidade;
-- como funcionam estados vazios, falhas e ausência de fonte;
-- quais testes de domínio, integração, autorização e interface serão exigidos.
+O conteúdo da primeira versão, a governança com dois agentes e a aprovação humana estão decididos. Antes de cada fatia de código, detalhar e testar:
+- schemas de persistência, estados, projeção de revisão e transições permitidas;
+- apresentação de afirmações, fontes, trechos, mídias e pareceres na interface;
+- comportamento de estados vazios, falhas, ausência de fonte e divergência entre evidências;
+- preservação da proveniência em edições, contestações e novas pesquisas;
+- autorização, imutabilidade, idempotência, concorrência e limites de tamanho/consumo;
+- testes de domínio, integração, Security Rules, rotas e interface.
 
 Não expandir automaticamente para chatbot, planejamento de treino por IA, diagnóstico, prescrição personalizada, imagens geradas ou geração de vídeos. São funcionalidades distintas e exigem decisão própria.
 
@@ -200,14 +199,14 @@ Não iniciar ainda a interface completa de revisão, a integração Blob, o depl
 - Separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos. Firestore é candidato para registros/metadados/versões; Blob para binários, sujeito à auditoria.
 - Firebase Spark permanece como restrição. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviço pago adicional.
 
-### Auditoria e decisões técnicas registradas em 19/12/2026
-- Stack confirmada: Next.js 16.4.6, React 19.3.1, TypeScript e Firebase Client SDK. Não havia Route Handlers/API routes, Firebase Admin SDK ou integração server-side OpenRouter no código auditado.
+### Auditoria técnica inicial (pré-PR #17), realizada em 19/12/2026
+- Na base auditada antes da primeira fatia, a stack era Next.js 16.4.6, React 19.3.1, TypeScript e Firebase Client SDK; ainda não havia Route Handlers/API routes, Firebase Admin SDK ou integração server-side OpenRouter.
 - `OPENROUTER_API_KEY` estava configurada como variável de ambiente, mas não era consumida pelo código. Nenhum segredo foi alterado ou revelado durante a auditoria.
 - O backend novo deverá usar Route Handler do App Router no runtime Node.js padrão.
 - Pesquisa: DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`). Validação textual: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`).
 - A consulta do Validation Agent será feita por ferramenta própria server-side com allowlist de URLs exatas e proteções SSRF; o `openrouter:web_fetch` nativo não será exposto ao validador.
 - Autenticação: Firebase Admin SDK `verifyIdToken` e comparação do UID verificado com `FIREBASE_OWNER_UID`; as credenciais administrativas serão provisionadas pelo usuário somente quando necessário.
-- Permanecem para as próximas decisões de implementação: persistência/versionamento, schemas completos, limites operacionais/custos, testes e eventual armazenamento de mídia. Auditar Vercel Blob apenas se essa opção entrar no escopo.
+- A estrutura lógica de persistência/versionamento e o uso da Firestore REST autenticada pelo Firebase ID token estão aprovados; permanecem schemas detalhados, transições, limites concretos, testes e a política de exclusão de exercícios. Auditar Vercel Blob apenas se essa opção entrar no escopo.
 - Não alterar Firebase/Vercel, provisionar credenciais, migrar para Blaze ou realizar deploy sem autorização específica.
 
 
