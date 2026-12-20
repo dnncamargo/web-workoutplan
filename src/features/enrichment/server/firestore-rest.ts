@@ -1,8 +1,16 @@
 import type { ExerciseResearchDossier } from "../domain/model.ts";
 
 type Value = Record<string, unknown>;
+export type FirestoreWrite = Value;
 export type FirestoreDocument = { name: string; fields?: Record<string, Value>; createTime?: string; updateTime?: string };
 export type FirestoreFetch = typeof fetch;
+
+export interface FirestoreTransaction {
+  get(path: string): Promise<FirestoreDocument | null>;
+  addWrite(write: FirestoreWrite): void;
+}
+
+const MAX_TRANSACTION_ATTEMPTS = 4;
 
 export function toFirestoreValue(value: unknown): Value {
   if (value === null) return { nullValue: null };
@@ -31,66 +39,284 @@ export function decodeDocument(doc: FirestoreDocument): Record<string, unknown> 
 }
 
 export class FirestoreRestError extends Error {
-  constructor(readonly code: string, message: string, readonly status: number) { super(message); }
+  constructor(readonly code: string, message: string, readonly status: number) {
+    super(message);
+    this.name = "FirestoreRestError";
+  }
 }
 
 export class FirestoreRest {
   private readonly base: string;
+
   constructor(projectId: string, private readonly idToken: string, private readonly fetchImpl: FirestoreFetch = fetch) {
     this.base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents`;
   }
+
   private async call(path: string, init: RequestInit = {}): Promise<Record<string, unknown>> {
     let response: Response;
-    try { response = await this.fetchImpl(this.base + path, { ...init, headers: { Authorization: `Bearer ${this.idToken}`, "Content-Type": "application/json", ...init.headers }, signal: init.signal ?? AbortSignal.timeout(15_000) }); }
-    catch (e) { throw new FirestoreRestError("TIMEOUT", e instanceof Error ? e.message : "Firestore unavailable", 504); }
+    try {
+      response = await this.fetchImpl(this.base + path, {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${this.idToken}`,
+          "Content-Type": "application/json",
+          ...init.headers,
+        },
+        signal: init.signal ?? AbortSignal.timeout(15_000),
+      });
+    } catch (error) {
+      throw new FirestoreRestError(
+        "TIMEOUT",
+        error instanceof Error ? error.message : "Firestore unavailable",
+        504,
+      );
+    }
+
     const body = await response.json().catch(() => ({})) as Record<string, unknown>;
     if (!response.ok) {
-      const err = body.error as { status?: string; message?: string } | undefined;
-      throw new FirestoreRestError(err?.status ?? "UNKNOWN", err?.message ?? "Firestore request failed", response.status);
+      const error = body.error as { status?: string; message?: string } | undefined;
+      throw new FirestoreRestError(
+        error?.status ?? "UNKNOWN",
+        error?.message ?? "Firestore request failed",
+        response.status,
+      );
     }
     return body;
   }
+
   async get(path: string, transaction?: string): Promise<FirestoreDocument | null> {
-    try { return await this.call("/" + path + (transaction ? "?transaction=" + encodeURIComponent(transaction) : "")) as unknown as FirestoreDocument; }
-    catch (e) { if (e instanceof FirestoreRestError && e.status === 404) return null; throw e; }
+    try {
+      return await this.call(
+        "/" + path + (transaction ? "?transaction=" + encodeURIComponent(transaction) : ""),
+      ) as unknown as FirestoreDocument;
+    } catch (error) {
+      if (error instanceof FirestoreRestError && error.status === 404) return null;
+      throw error;
+    }
   }
-  async transaction<T>(work: (tx: { get: (path: string) => Promise<FirestoreDocument | null>; writes: Value[] }) => Promise<T>, attempts = 4): Promise<T> {
-    for (let attempt = 0; ; attempt++) {
-      const begun = await this.call(":beginTransaction", { method: "POST", body: JSON.stringify({ options: { readWrite: {} } }) });
-      const transaction = begun.transaction as string;
-      const tx = { writes: [] as Value[], get: (path: string) => this.get(path, transaction) };
+
+  /**
+   * Runs a Firestore read-write transaction.
+   *
+   * The callback may be invoked again when Firestore returns ABORTED. It must
+   * therefore contain only transactional reads and write construction; do not
+   * perform network calls, mutate external state, or generate unstable IDs in it.
+   */
+  async transaction<T>(
+    work: (tx: FirestoreTransaction) => Promise<T>,
+    attempts = MAX_TRANSACTION_ATTEMPTS,
+  ): Promise<T> {
+    if (typeof work !== "function") {
+      throw new TypeError("Transaction work must be a function.");
+    }
+    if (
+      !Number.isInteger(attempts) ||
+      attempts < 1 ||
+      attempts > MAX_TRANSACTION_ATTEMPTS
+    ) {
+      throw new RangeError(`Transaction attempts must be an integer from 1 to ${MAX_TRANSACTION_ATTEMPTS}.`);
+    }
+
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      let transaction: string | undefined;
+      let phase: "begin" | "work" | "commit" = "begin";
+      let active = false;
+      let writeStarted = false;
+      const writes: FirestoreWrite[] = [];
+      const pendingReads = new Set<Promise<FirestoreDocument | null>>();
+      const readFailures: unknown[] = [];
+
       try {
-        const result = await work(tx);
-        await this.call(":commit", { method: "POST", body: JSON.stringify({ transaction, writes: tx.writes }) });
+        const begun = await this.call(":beginTransaction", {
+          method: "POST",
+          body: JSON.stringify({ options: { readWrite: {} } }),
+        });
+
+        if (
+          typeof begun.transaction !== "string" ||
+          begun.transaction.trim().length === 0
+        ) {
+          throw new FirestoreRestError(
+            "INVALID_TRANSACTION",
+            "Firestore did not return a valid transaction token.",
+            502,
+          );
+        }
+
+        transaction = begun.transaction;
+        active = true;
+        phase = "work";
+
+        const tx: FirestoreTransaction = {
+          get: (path) => {
+            if (!active) {
+              return Promise.reject(new FirestoreRestError(
+                "TRANSACTION_CLOSED",
+                "The Firestore transaction context is no longer active.",
+                400,
+              ));
+            }
+            if (writeStarted) {
+              return Promise.reject(new FirestoreRestError(
+                "READ_AFTER_WRITE",
+                "All Firestore transaction reads must happen before the first write.",
+                400,
+              ));
+            }
+
+            const read = this.get(path, transaction);
+            pendingReads.add(read);
+            void read.then(
+              () => pendingReads.delete(read),
+              (error: unknown) => {
+                pendingReads.delete(read);
+                readFailures.push(error);
+              },
+            );
+            return read;
+          },
+          addWrite: (write) => {
+            if (!active) {
+              throw new FirestoreRestError(
+                "TRANSACTION_CLOSED",
+                "The Firestore transaction context is no longer active.",
+                400,
+              );
+            }
+            if (!write || typeof write !== "object" || Array.isArray(write)) {
+              throw new TypeError("A Firestore transaction write must be an object.");
+            }
+            if (pendingReads.size > 0) {
+              throw new FirestoreRestError(
+                "READS_PENDING",
+                "Await all Firestore transaction reads before adding writes.",
+                400,
+              );
+            }
+
+            writeStarted = true;
+            writes.push(write);
+          },
+        };
+
+        let result: T;
+        try {
+          result = await work(tx);
+        } finally {
+          active = false;
+        }
+
+        if (pendingReads.size > 0) {
+          await Promise.allSettled([...pendingReads]);
+          if (readFailures.length > 0) throw readFailures[0];
+          throw new FirestoreRestError(
+            "UNAWAITED_READ",
+            "Every Firestore transaction read must be awaited before the callback returns.",
+            400,
+          );
+        }
+        if (readFailures.length > 0) throw readFailures[0];
+
+        phase = "commit";
+        await this.call(":commit", {
+          method: "POST",
+          body: JSON.stringify({ transaction, writes }),
+        });
         return result;
       } catch (error) {
-        await this.call(":rollback", { method: "POST", body: JSON.stringify({ transaction }) }).catch(() => ({}));
-        if (error instanceof FirestoreRestError && error.code === "ABORTED" && attempt + 1 < attempts) continue;
+        active = false;
+
+        // A work failure happens before commit, so rollback is safe to attempt.
+        // Once commit has been sent, a transport failure is ambiguous: Firestore
+        // may have committed even when the response was lost. Never retry it.
+        if (transaction && phase === "work") {
+          if (pendingReads.size > 0) {
+            await Promise.allSettled([...pendingReads]);
+          }
+          await this.call(":rollback", {
+            method: "POST",
+            body: JSON.stringify({ transaction }),
+          }).catch(() => ({}));
+        }
+
+        const retryable = error instanceof FirestoreRestError && error.code === "ABORTED";
+        if (retryable && attempt + 1 < attempts) continue;
         throw error;
       }
     }
+
+    // The loop either returns or throws; this protects the return type.
+    throw new Error("Firestore transaction attempts exhausted unexpectedly.");
   }
-  async commit(writes: Value[]): Promise<void> { await this.call(":commit", { method: "POST", body: JSON.stringify({ writes }) }); }
+
+  async commit(writes: Value[]): Promise<void> {
+    await this.call(":commit", { method: "POST", body: JSON.stringify({ writes }) });
+  }
 }
 
-function documentName(path: string): string { return path.split("/").map(encodeURIComponent).join("/"); }
+function documentName(path: string): string {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
 export function writeDocument(path: string, data: Record<string, unknown>, updateMask?: string[]): Value {
   const fields = Object.fromEntries(Object.entries(data).map(([key, value]) => [key, toFirestoreValue(value)]));
   return { update: { name: documentName(path), fields }, ...(updateMask ? { updateMask: { fieldPaths: updateMask } } : {}) };
 }
-export function deleteDocument(path: string): Value { return { delete: documentName(path) }; }
-export function precondition(path: string, exists: boolean): Value { return { update: { name: documentName(path), fields: {} }, currentDocument: { exists } }; }
 
-export function utf8JsonBytes(value: unknown): number { return new TextEncoder().encode(JSON.stringify(value)).byteLength; }
-export function assertDocumentBudget(value: unknown): void { if (utf8JsonBytes(value) > 32 * 1024) throw new Error("document_too_large"); }
+export function deleteDocument(path: string): Value {
+  return { delete: documentName(path) };
+}
 
-export function versionWrites(basePath: string, dossier: ExerciseResearchDossier, versionId: string, versionNumber: number, exerciseSnapshotHash: string, requestId: string, now: string): Value[] {
-  const version = { schemaVersion: 1, versionId, exerciseId: dossier.exerciseId, versionNumber, origin: "research", parentVersionId: null, exerciseNameAtGeneration: dossier.exerciseName, exerciseSnapshotHash, locale: "pt-BR", summary: dossier.summary, limitations: dossier.limitations, generation: { ...dossier.generation, requestId }, contentHash: "", createdAt: now };
+export function precondition(path: string, exists: boolean): Value {
+  return { update: { name: documentName(path), fields: {} }, currentDocument: { exists } };
+}
+
+export function utf8JsonBytes(value: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(value)).byteLength;
+}
+
+export function assertDocumentBudget(value: unknown): void {
+  if (utf8JsonBytes(value) > 32 * 1024) throw new Error("document_too_large");
+}
+
+export function versionWrites(
+  basePath: string,
+  dossier: ExerciseResearchDossier,
+  versionId: string,
+  versionNumber: number,
+  exerciseSnapshotHash: string,
+  requestId: string,
+  now: string,
+): Value[] {
+  const version = {
+    schemaVersion: 1,
+    versionId,
+    exerciseId: dossier.exerciseId,
+    versionNumber,
+    origin: "research",
+    parentVersionId: null,
+    exerciseNameAtGeneration: dossier.exerciseName,
+    exerciseSnapshotHash,
+    locale: "pt-BR",
+    summary: dossier.summary,
+    limitations: dossier.limitations,
+    generation: { ...dossier.generation, requestId },
+    contentHash: "",
+    createdAt: now,
+  };
   const entries: [string, Record<string, unknown>][] = [[`${basePath}/versions/${versionId}`, version]];
-  for (const claim of dossier.claims) entries.push([`${basePath}/versions/${versionId}/claims/${claim.id}`, { ...claim, versionId }]);
-  for (const source of dossier.sources) entries.push([`${basePath}/versions/${versionId}/sources/${source.id}`, { ...source }]);
-  for (const media of dossier.mediaCandidates) entries.push([`${basePath}/versions/${versionId}/mediaCandidates/${media.id}`, { ...media }]);
+  for (const claim of dossier.claims) {
+    entries.push([`${basePath}/versions/${versionId}/claims/${claim.id}`, { ...claim, versionId }]);
+  }
+  for (const source of dossier.sources) {
+    entries.push([`${basePath}/versions/${versionId}/sources/${source.id}`, { ...source }]);
+  }
+  for (const media of dossier.mediaCandidates) {
+    entries.push([`${basePath}/versions/${versionId}/mediaCandidates/${media.id}`, { ...media }]);
+  }
   for (const [, data] of entries) assertDocumentBudget(data);
-  if (utf8JsonBytes(entries.map(([, data]) => data)) > 256 * 1024) throw new Error("version_too_large");
+  if (utf8JsonBytes(entries.map(([, data]) => data)) > 256 * 1024) {
+    throw new Error("version_too_large");
+  }
   return entries.map(([path, data]) => writeDocument(path, data));
 }
