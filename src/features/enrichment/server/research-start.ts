@@ -81,8 +81,7 @@ export async function startExerciseResearch(
   const rootPath = "users/" + uid + "/exerciseEnrichments/" + exerciseId;
   const requestPath = rootPath + "/requests/" + requestId;
   const nowMs = now.getTime();
-  const nowIso = now.toISOString();
-  const leaseExpiresAt = new Date(nowMs + 180_000).toISOString();
+  const leaseExpiresAt = new Date(nowMs + 180_000);
   const { day, month } = getCivilPeriods(now);
   const dayPath = "users/" + uid + "/exerciseEnrichmentUsage/day-" + day;
   const monthPath = "users/" + uid + "/exerciseEnrichmentUsage/month-" + month;
@@ -122,14 +121,14 @@ export async function startExerciseResearch(
         status: "failed",
         failure: { code: "reservation_expired" },
         leaseExpiresAt: null,
-        finishedAt: nowIso,
-        updatedAt: nowIso,
+        finishedAt: now,
+        updatedAt: now,
       }));
       tx.addWrite(writeDocument(rootPath, {
         ...root,
         activeRequestId: null,
         activeRequestLeaseExpiresAt: null,
-        updatedAt: nowIso,
+        updatedAt: now,
       }));
       return { kind: "reservation_expired" };
     }
@@ -150,14 +149,14 @@ export async function startExerciseResearch(
         status: "failed",
         failure: { code: "quota_exceeded", period: "day" },
         leaseExpiresAt: null,
-        finishedAt: nowIso,
-        updatedAt: nowIso,
+        finishedAt: now,
+        updatedAt: now,
       }));
       tx.addWrite(writeDocument(rootPath, {
         ...root,
         activeRequestId: null,
         activeRequestLeaseExpiresAt: null,
-        updatedAt: nowIso,
+        updatedAt: now,
       }));
       return { kind: "quota_exceeded", period: "day" };
     }
@@ -168,14 +167,14 @@ export async function startExerciseResearch(
         status: "failed",
         failure: { code: "quota_exceeded", period: "month" },
         leaseExpiresAt: null,
-        finishedAt: nowIso,
-        updatedAt: nowIso,
+        finishedAt: now,
+        updatedAt: now,
       }));
       tx.addWrite(writeDocument(rootPath, {
         ...root,
         activeRequestId: null,
         activeRequestLeaseExpiresAt: null,
-        updatedAt: nowIso,
+        updatedAt: now,
       }));
       return { kind: "quota_exceeded", period: "month" };
     }
@@ -183,29 +182,29 @@ export async function startExerciseResearch(
     const runningRequest: DocumentData = {
       ...request,
       status: "running",
-      startedAt: nowIso,
-      updatedAt: nowIso,
+      startedAt: now,
+      updatedAt: now,
       leaseExpiresAt,
     };
     const runningRoot: DocumentData = {
       ...root,
       activeRequestId: requestId,
       activeRequestLeaseExpiresAt: leaseExpiresAt,
-      updatedAt: nowIso,
+      updatedAt: now,
     };
     const nextDayUsage: DocumentData = {
       ...decodeOptional(dayDoc),
       periodType: "day",
       periodKey: day,
       startedCount: dayCount + 1,
-      updatedAt: nowIso,
+      updatedAt: now,
     };
     const nextMonthUsage: DocumentData = {
       ...decodeOptional(monthDoc),
       periodType: "month",
       periodKey: month,
       startedCount: monthCount + 1,
-      updatedAt: nowIso,
+      updatedAt: now,
     };
 
     tx.addWrite(writeDocument(requestPath, runningRequest));
