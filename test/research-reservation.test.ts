@@ -317,6 +317,30 @@ test("expired running request becomes indeterminate and is never automatically r
   assert.deepEqual(previousData.failure, { code: "execution_lease_expired" });
 });
 
+test("an active request with a missing lease is recovered as indeterminate", async () => {
+  const previousRequestId = "request-without-lease";
+  const previousPath = rootPath + "/requests/" + previousRequestId;
+  const mock = createFirestoreMock({
+    [exercisePath]: exercise,
+    [rootPath]: { activeRequestId: previousRequestId },
+    [previousPath]: { status: "running" },
+  });
+  const db = new FirestoreRest("test-project", "owner-token", mock.fetchImpl);
+
+  const result = await reserveExerciseResearch(db, input());
+
+  assert.equal(result.kind, "reserved");
+  const previousWrite = committedWrites(mock).find((write) => {
+    const update = write.update as { name?: string } | undefined;
+    return update?.name?.endsWith("/requests/" + previousRequestId);
+  });
+  assert.ok(previousWrite);
+  const previousFields = (previousWrite.update as { fields: FirestoreDocument["fields"] }).fields;
+  const previousData = decodeDocument({ name: "previous", fields: previousFields } as FirestoreDocument);
+  assert.equal(previousData.status, "indeterminate");
+  assert.deepEqual(previousData.failure, { code: "execution_lease_expired" });
+});
+
 test("missing canonical exercise does not create a request or root", async () => {
   const mock = createFirestoreMock();
   const db = new FirestoreRest("test-project", "owner-token", mock.fetchImpl);
