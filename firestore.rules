@@ -437,8 +437,8 @@ service cloud.firestore {
         && decision.actorUid == uid
         && decision.itemType in ['claim', 'media']
         && decision.action in ['approve', 'reject', 'flag']
-        && after.reviewProjection is map && validReviewProjection(after.reviewProjection)
-        && validReviewProjection(before.reviewProjection)
+        && after.reviewProjection is map
+        && after.reviewProjection.versionId == after.latestVersionId
         && validDecisionProjection(before.reviewProjection, after.reviewProjection, decision);
     }
     function validRootUpdate(uid, exerciseId) {
