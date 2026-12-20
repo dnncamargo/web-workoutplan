@@ -5,6 +5,7 @@ import {
   FirestoreRestError,
   type FirestoreDocument,
   type FirestoreTransaction,
+  writeDocument,
 } from "../src/features/enrichment/server/firestore-rest.ts";
 
 type RecordedCall = {
@@ -63,14 +64,7 @@ test("Firestore Date values serialize as Firestore timestamps", async () => {
   const timestamp = new Date("2026-12-19T12:34:56.000Z");
 
   await db.transaction(async (tx) => {
-    tx.addWrite({
-      update: {
-        name: "projects/test-project/databases/(default)/documents/users/owner/items/item-a",
-        fields: {
-          createdAt: { timestampValue: timestamp.toISOString() },
-        },
-      },
-    });
+    tx.addWrite(writeDocument("users/owner/items/item-a", { createdAt: timestamp }));
   });
 
   const commit = mock.calls.find((call) => call.url.endsWith("documents:commit"));
