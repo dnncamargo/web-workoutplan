@@ -983,6 +983,40 @@ test("successful research publishes immutable version documents atomically", asy
   const anonymousDb = environment.unauthenticatedContext().firestore();
   await assertFails(getDoc(doc(otherDb, base + "/versions/" + versionId)));
   await assertFails(getDoc(doc(anonymousDb, base + "/versions/" + versionId)));
+
+  const decisionId = "decision-a";
+  const decisionAt = Timestamp.fromDate(new Date("2026-12-19T12:01:00.000Z"));
+  const decisionRef = doc(ownerDb, base + "/decisions/" + decisionId);
+  const decisionBatch = writeBatch(ownerDb);
+  decisionBatch.set(decisionRef, {
+    sequence: 1,
+    versionId,
+    itemType: "claim",
+    itemId: "claim-a",
+    action: "approve",
+    actorUid: ownerUid,
+    createdAt: decisionAt,
+  });
+  decisionBatch.update(rootRef, {
+    lastDecisionSequence: 1,
+    lastDecisionId: decisionId,
+    updatedAt: decisionAt,
+    reviewProjection: {
+      versionId,
+      state: "completed",
+      itemCount: 1,
+      pendingCount: 0,
+      approvedCount: 1,
+      rejectedCount: 0,
+      flaggedCount: 0,
+      computedAt: decisionAt,
+    },
+  });
+  await assertSucceeds(decisionBatch.commit());
+  await assertSucceeds(getDoc(decisionRef));
+  await assertFails(updateDoc(decisionRef, { note: "Alteração indevida" }));
+  await assertFails(deleteDoc(decisionRef));
+  await assertFails(updateDoc(rootRef, { lastDecisionSequence: 3 }));
 });
 
 test("enrichment requests cannot skip lifecycle states or be deleted", async () => {
@@ -1039,4 +1073,117 @@ test("enrichment requests cannot skip lifecycle states or be deleted", async () 
   }));
   await assertFails(deleteDoc(requestRef));
   await assertFails(updateDoc(doc(ownerDb, base), { latestVersionId: "nonexistent" }));
+});
+
+
+test("daily and monthly usage ceilings cannot be bypassed by direct atomic writes", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  await saveExercise(ownerDb, ownerUid, baseExercise());
+
+  const exerciseId = "squat";
+  const requestId = "c".repeat(64);
+  const base = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const dayId = "day-2026-12-19";
+  const monthId = "month-2026-12";
+  const now = Timestamp.fromDate(new Date("2026-12-19T12:00:00.000Z"));
+  const dayPath = "users/" + ownerUid + "/exerciseEnrichmentUsage/" + dayId;
+  const monthPath = "users/" + ownerUid + "/exerciseEnrichmentUsage/" + monthId;
+
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const adminDb = context.firestore();
+    await setDoc(doc(adminDb, dayPath), {
+      periodType: "day",
+      periodKey: "2026-12-19",
+      startedCount: 3,
+      updatedAt: now,
+      lastRequestId: "e".repeat(64),
+      lastExerciseId: exerciseId,
+      lastStartedAt: now,
+    });
+    await setDoc(doc(adminDb, monthPath), {
+      periodType: "month",
+      periodKey: "2026-12",
+      startedCount: 30,
+      updatedAt: now,
+      lastRequestId: "e".repeat(64),
+      lastExerciseId: exerciseId,
+      lastStartedAt: now,
+    });
+  });
+
+  const rootRef = doc(ownerDb, base);
+  const requestRef = doc(ownerDb, base + "/requests/" + requestId);
+  const reservedLease = Timestamp.fromDate(new Date("2026-12-19T12:00:30.000Z"));
+  const reserveBatch = writeBatch(ownerDb);
+  reserveBatch.set(rootRef, {
+    schemaVersion: 1,
+    exerciseId,
+    latestVersionId: null,
+    latestVersionNumber: 0,
+    activeRequestId: requestId,
+    activeRequestLeaseExpiresAt: reservedLease,
+    lastDecisionSequence: 0,
+    lastDecisionId: null,
+    reviewProjection: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  reserveBatch.set(requestRef, {
+    schemaVersion: 1,
+    operation: "research",
+    exerciseId,
+    status: "reserved",
+    idempotencyKeyHash: "a".repeat(64),
+    requestFingerprint: "b".repeat(64),
+    exerciseSnapshotHash: "d".repeat(64),
+    createdAt: now,
+    updatedAt: now,
+    reservedAt: now,
+    startedAt: null,
+    finishedAt: null,
+    leaseExpiresAt: reservedLease,
+    model: "deepseek/deepseek-v4.1-flash-1214",
+    promptVersion: "exercise-research-v1",
+    resultVersionId: null,
+    usage: null,
+    failure: null,
+    usageDayId: null,
+    usageMonthId: null,
+  });
+  await assertSucceeds(reserveBatch.commit());
+
+  const startedAt = Timestamp.fromDate(new Date("2026-12-19T12:00:05.000Z"));
+  const runningLease = Timestamp.fromDate(new Date("2026-12-19T12:03:05.000Z"));
+  const startBatch = writeBatch(ownerDb);
+  startBatch.update(requestRef, {
+    status: "running",
+    startedAt,
+    updatedAt: startedAt,
+    leaseExpiresAt: runningLease,
+    usageDayId: dayId,
+    usageMonthId: monthId,
+  });
+  startBatch.update(rootRef, {
+    activeRequestLeaseExpiresAt: runningLease,
+    updatedAt: startedAt,
+  });
+  startBatch.update(doc(ownerDb, dayPath), {
+    startedCount: 4,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+  startBatch.update(doc(ownerDb, monthPath), {
+    startedCount: 31,
+    updatedAt: startedAt,
+    lastRequestId: requestId,
+    lastExerciseId: exerciseId,
+    lastStartedAt: startedAt,
+  });
+
+  await assertFails(startBatch.commit());
+  assert.equal((await getDoc(requestRef)).data()?.status, "reserved");
+  assert.equal((await getDoc(doc(ownerDb, dayPath))).data()?.startedCount, 3);
+  assert.equal((await getDoc(doc(ownerDb, monthPath))).data()?.startedCount, 30);
 });
