@@ -207,7 +207,7 @@ test("an existing reserved request exposes its canonical snapshot for safe start
   assert.equal(result.request.status, "reserved");
   assert.equal(result.exercise.name, "Agachamento");
   assert.equal(result.exerciseSnapshotHash.length, 64);
-  assert.equal(mock.commits.length, 0);
+  assert.equal(committedWrites(mock).length, 0);
 });
 
 test("reusing an idempotency key with another fingerprint is rejected", async () => {
