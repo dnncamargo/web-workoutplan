@@ -10,12 +10,13 @@ Este documento registra as decisões aprovadas, o estado entregue e as próximas
 
 - Repositório: **dnncamargo/web-workoutplan**.
 - Branch de trabalho do Incremento 6: `feat/increment-6-enrichment-persistence`.
-- Base da branch: `main` no commit `3feecd39a08765a45ca9e2d62da42691ebb07c62`; a branch estava 63 commits à frente e sem commits atrás antes desta fatia.
-- O Research Agent, a autenticação, a persistência/versionamento, as transações de reserva/finalização/falha, as cotas e as Security Rules explícitas estão implementados na branch.
-- CI #137, no commit anterior `c868afa435dee7a7074ca704f0eadf5b020e845f`, concluiu com sucesso. A validação local do mesmo commit passou: 69 testes de domínio, lint, typecheck, build e diff check.
-- Esta fatia adiciona leitura da versão mais recente na biblioteca pessoal e revisão humana inicial de afirmações/mídias. Cada ação cria uma decisão append-only e atualiza a projeção por item atomicamente. A validação local/CI desta nova fatia deve ser conferida após sincronizar.
-- O escopo da interface atual é aprovar, rejeitar e sinalizar itens. Edição de conteúdo em nova versão, histórico visual completo, Validation Agent e consulta SSRF-safe das fontes ainda estão pendentes.
-- Não foi feita chamada real autenticada ao OpenRouter, configuração de credenciais, alteração em Firebase/Vercel ou deploy. A UI não foi homologada visualmente pelo agente.
+- Base histórica da branch: `main` no commit `3feecd39a08765a45ca9e2d62da42691ebb07c62`. Consulte o compare remoto para o número atual de commits à frente/atrás; a branch estava sem commits atrás no início desta sessão.
+- O Research Agent, autenticação, persistência/versionamento, cotas e Security Rules explícitas estão implementados na branch.
+- A leitura do dossiê e a primeira revisão humana (aprovar/rejeitar/sinalizar) passaram por validação local e CI #143, antes desta fatia.
+- Esta fatia adiciona o Validation Agent Qwen exclusivamente textual, consulta SSRF-safe de fontes e persistência imutável de pareceres vinculados a `contentHash`. Run e parecer são atualizados atomicamente; repetição para a mesma versão/modelo/prompt não dispara outra chamada.
+- O Validation Agent limita as consultas de fonte e a saída total; o run usa lease de 360 segundos e uma invocação Node.js limitada a 300 segundos. Timeouts/desconexões após despacho são persistidos como `indeterminate`, sem retry automático.
+- O CI associado ao commit desta fatia deve ser verificado antes de sincronizar; a validação local do usuário e a homologação visual manual ainda estão pendentes. O painel ainda não exibe o parecer automatizado.
+- Não foi feita chamada real ao OpenRouter, configuração de credenciais, alteração em Firebase/Vercel ou deploy. A UI não foi homologada visualmente.
 - Os documentos normativos são **docs/AI-ENRICHMENT-DECISIONS.md** e **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**.
 
 ## Primeiro passo obrigatório: sincronização local
@@ -143,15 +144,14 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 
 ## Próxima etapa de trabalho
 
-A persistência/versionamento e a primeira interface de leitura/revisão humana já estão implementados nesta branch. A continuação recomendada é a **integração do Validation Agent e da ferramenta `fetch_dossier_source`**, conforme [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md):
-1. Definir contrato de entrada/saída e schema estrito do parecer Qwen por versão/contentHash.
-2. Implementar leitura textual exclusivamente de URLs exatas presentes nas fontes do dossiê.
-3. Aplicar validação HTTPS, bloqueio de IPs privados/locais/reservados, validação de DNS/destino, redirecionamentos revalidados, portas, timeout e tamanho/tipo de conteúdo.
-4. Persistir pareceres imutáveis em `versions/{versionId}/validations`; não permitir que o agente altere projeção ou decisões humanas.
-5. Testar isolamento, SSRF, allowlist, resposta inválida, falhas de transporte e imutabilidade via CI.
-6. Depois, evoluir edição humana para nova versão e consulta visual do histórico, sem alterar versões anteriores.
+A próxima fatia recomendada é **exibir o parecer automatizado do Validation Agent dentro do painel de enriquecimento**, sempre separado dos estados de revisão humana:
+1. Ler os documentos `validations` da versão atual com acesso restrito ao proprietário.
+2. Exibir o resultado por afirmação (`supported`, `partially_supported`, `unsupported`, `contradicted`, `not_assessable`), o resumo, limitações e fontes consultadas.
+3. Exibir também estado ausente/em andamento/falha/indeterminado; não sugerir que validação automatizada equivale a aprovação.
+4. Manter a decisão humana append-only e a revisão de imagens/vídeos exclusivamente humana.
+5. Depois, implementar edição de afirmações em nova versão e histórico visual de versões/decisões.
 
-Edições, consulta visual de versões anteriores, Blob, deploy e configuração de produção permanecem fora desta fatia. Não fazer chamada real ao provedor nem alterar Firebase/Vercel sem a autorização operacional específica.
+A fatia de Validation Agent/consulta de fontes deve ser validada localmente e pelo CI antes de iniciar a UI. Não fazer chamada real ao provedor, configurar credenciais, alterar Firebase/Vercel ou fazer deploy sem autorização operacional específica.
 
 
 ## Decisões de produto aprovadas nesta sessão

@@ -1098,6 +1098,172 @@ test("successful research publishes immutable version documents atomically", asy
   await assertFails(forgedProjectionBatch.commit());
 
   await assertFails(updateDoc(rootRef, { lastDecisionSequence: 3 }));
+
+  const validationRunId = "f".repeat(64);
+  const validationRunRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validationRuns/" + validationRunId,
+  );
+  const validationRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validations/" + validationRunId,
+  );
+  const validationStartedAt = Timestamp.fromDate(new Date("2026-12-21T12:04:00.000Z"));
+  const validationLease = Timestamp.fromDate(new Date("2026-12-21T12:10:00.000Z"));
+  const validationRunBatch = writeBatch(ownerDb);
+  validationRunBatch.set(validationRunRef, {
+    schemaVersion: 1,
+    runId: validationRunId,
+    validationId: validationRunId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "running",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    actorUid: ownerUid,
+    createdAt: validationStartedAt,
+    updatedAt: validationStartedAt,
+    leaseExpiresAt: validationLease,
+  });
+  await assertSucceeds(validationRunBatch.commit());
+  await assertSucceeds(getDoc(validationRunRef));
+
+  const validationFinishedAt = Timestamp.fromDate(new Date("2026-12-21T12:05:00.000Z"));
+  const validationFinishBatch = writeBatch(ownerDb);
+  validationFinishBatch.set(validationRef, {
+    runId: validationRunId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "completed",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    createdAt: validationFinishedAt,
+    summary: "A afirmação tem suporte parcial.",
+    limitations: ["A fonte não cobre todos os contextos."],
+    claimAssessments: [{
+      claimId: "claim-a",
+      assessment: "partially_supported",
+      summary: "A fonte sustenta apenas parte da afirmação.",
+      sourceIds: ["source-a"],
+    }],
+    usage: {
+      inputTokens: 300,
+      outputTokens: 200,
+      reportedCostUsd: 0.001,
+    },
+  });
+  validationFinishBatch.update(validationRunRef, {
+    status: "succeeded",
+    updatedAt: validationFinishedAt,
+    leaseExpiresAt: null,
+  });
+  await assertSucceeds(validationFinishBatch.commit());
+  await assertSucceeds(getDoc(validationRef));
+  await assertSucceeds(getDoc(validationRunRef));
+  await assertFails(updateDoc(validationRef, { summary: "Parecer adulterado" }));
+  await assertFails(deleteDoc(validationRef));
+  await assertFails(updateDoc(validationRunRef, { status: "running" }));
+  await assertFails(deleteDoc(validationRunRef));
+  await assertFails(getDoc(doc(otherDb,
+    base + "/versions/" + versionId + "/validations/" + validationRunId)));
+
+  const indeterminateRunId = "c".repeat(64);
+  const indeterminateRunRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validationRuns/" + indeterminateRunId,
+  );
+  const indeterminateValidationRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validations/" + indeterminateRunId,
+  );
+  const indeterminateStartedAt = Timestamp.fromDate(new Date("2026-12-21T12:10:00.000Z"));
+  const indeterminateLease = Timestamp.fromDate(new Date("2026-12-21T12:16:00.000Z"));
+  const indeterminateStart = writeBatch(ownerDb);
+  indeterminateStart.set(indeterminateRunRef, {
+    schemaVersion: 1,
+    runId: indeterminateRunId,
+    validationId: indeterminateRunId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "running",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    actorUid: ownerUid,
+    createdAt: indeterminateStartedAt,
+    updatedAt: indeterminateStartedAt,
+    leaseExpiresAt: indeterminateLease,
+  });
+  await assertSucceeds(indeterminateStart.commit());
+
+  const indeterminateFinishedAt = Timestamp.fromDate(new Date("2026-12-21T12:11:00.000Z"));
+  const indeterminateFinish = writeBatch(ownerDb);
+  indeterminateFinish.set(indeterminateValidationRef, {
+    runId: indeterminateRunId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "failed",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    createdAt: indeterminateFinishedAt,
+    summary: "Não foi possível confirmar a resposta do provedor.",
+    limitations: ["validation_failed:provider_transport_indeterminate"],
+    claimAssessments: [],
+  });
+  indeterminateFinish.update(indeterminateRunRef, {
+    status: "indeterminate",
+    updatedAt: indeterminateFinishedAt,
+    leaseExpiresAt: null,
+  });
+  await assertSucceeds(indeterminateFinish.commit());
+  await assertSucceeds(getDoc(indeterminateValidationRef));
+  assert.equal((await getDoc(indeterminateRunRef)).data()?.status, "indeterminate");
+  await assertFails(getDoc(doc(anonymousDb,
+    base + "/versions/" + versionId + "/validationRuns/" + validationRunId)));
+
+  const runWithoutResultId = "e".repeat(64);
+  const runWithoutResultRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validationRuns/" + runWithoutResultId,
+  );
+  const runWithoutResultBatch = writeBatch(ownerDb);
+  runWithoutResultBatch.set(runWithoutResultRef, {
+    schemaVersion: 1,
+    runId: runWithoutResultId,
+    validationId: runWithoutResultId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "running",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    actorUid: ownerUid,
+    createdAt: validationStartedAt,
+    updatedAt: validationStartedAt,
+    leaseExpiresAt: validationLease,
+  });
+  await assertSucceeds(runWithoutResultBatch.commit());
+  await assertFails(updateDoc(runWithoutResultRef, {
+    status: "succeeded",
+    updatedAt: validationFinishedAt,
+    leaseExpiresAt: null,
+  }));
+
+  const validationWithoutRunId = "d".repeat(64);
+  const orphanValidationRef = doc(
+    ownerDb,
+    base + "/versions/" + versionId + "/validations/" + validationWithoutRunId,
+  );
+  await assertFails(setDoc(orphanValidationRef, {
+    runId: validationWithoutRunId,
+    versionId,
+    contentHash: "5".repeat(64),
+    status: "failed",
+    model: "qwen/qwen4-35b-a3b",
+    promptVersion: "exercise-validation-v1",
+    createdAt: validationFinishedAt,
+    summary: "Falha.",
+    limitations: ["validation_failed:provider_unavailable"],
+    claimAssessments: [],
+  }));
 });
 
 test("enrichment requests cannot skip lifecycle states or be deleted", async () => {

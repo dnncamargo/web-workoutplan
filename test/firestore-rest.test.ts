@@ -313,3 +313,57 @@ test("Firestore transaction does not retry permission errors or ambiguous commit
   assert.equal(lostCommitResponse.calls.length, 3);
   assert.equal(lostCommitResponse.calls.some((call) => call.url.endsWith("documents:rollback")), false);
 });
+
+
+test("Firestore collection listing follows page tokens and preserves document order", async () => {
+  const firstPage = document("first");
+  const secondPage = {
+    ...document("second"),
+    name: "projects/test-project/databases/(default)/documents/users/owner/items/item-b",
+  };
+  const thirdPage = {
+    ...document("third"),
+    name: "projects/test-project/databases/(default)/documents/users/owner/items/item-c",
+  };
+  const mock = createFetch([
+    jsonResponse({ documents: [firstPage, secondPage], nextPageToken: "page-two" }),
+    jsonResponse({ documents: [thirdPage] }),
+  ]);
+  const db = new FirestoreRest("test-project", "firebase-id-token", mock.fetchImpl);
+
+  const result = await db.list("users/owner/items", 2);
+
+  assert.deepEqual(result.map((item) => item.name.split("/").at(-1)), [
+    "item-a",
+    "item-b",
+    "item-c",
+  ]);
+  assert.equal(mock.calls.length, 2);
+  assert.equal(new URL(mock.calls[0].url).searchParams.get("pageSize"), "2");
+  assert.equal(new URL(mock.calls[0].url).searchParams.has("pageToken"), false);
+  assert.equal(new URL(mock.calls[1].url).searchParams.get("pageSize"), "2");
+  assert.equal(new URL(mock.calls[1].url).searchParams.get("pageToken"), "page-two");
+});
+
+test("Firestore collection listing enforces its page and total document bounds", async () => {
+  const mock = createFetch([]);
+  const db = new FirestoreRest("test-project", "firebase-id-token", mock.fetchImpl);
+  await assert.rejects(db.list("users/owner/items", 0), RangeError);
+  await assert.rejects(db.list("users/owner/items", 101), RangeError);
+
+  const oversized = createFetch([
+    jsonResponse({
+      documents: Array.from({ length: 100 }, (_, index) => ({
+        ...document(String(index)),
+        name: "projects/test-project/databases/(default)/documents/users/owner/items/item-" + index,
+      })),
+      nextPageToken: "next",
+    }),
+    jsonResponse({ documents: [document("101")] }),
+  ]);
+  const oversizedDb = new FirestoreRest("test-project", "firebase-id-token", oversized.fetchImpl);
+  await assert.rejects(
+    oversizedDb.list("users/owner/items"),
+    (error: unknown) => error instanceof FirestoreRestError && error.code === "TOO_MANY_DOCUMENTS",
+  );
+});

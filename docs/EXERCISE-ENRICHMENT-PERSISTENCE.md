@@ -1,6 +1,6 @@
 # Incremento 6 — contrato de persistência, versionamento e operações
 
-**Status:** contrato aprovado em 19/12/2026; persistência, versionamento, cotas, Security Rules e revisão humana básica estão implementados na branch de trabalho do Incremento 6.
+**Status:** contrato aprovado em 19/12/2026; persistência, versionamento, cotas, Security Rules e revisão humana básica estão implementados na branch de trabalho. A integração do Validation Agent e a consulta segura às fontes estão sendo implementadas nesta branch; aguardar CI e validação local antes de considerar a fatia concluída.
 **Escopo:** contrato normativo para armazenamento privado, integridade e revisão humana. A existência do código na branch não significa ativação ou implantação em produção.
 
 Complementa [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). O enriquecimento permanece privado, separado do agregado estrutural `Exercise`, associado ao `exerciseId` e sujeito à aprovação humana.
@@ -171,7 +171,18 @@ A versão não contém listas extensas embutidas. Afirmações, fontes, candidat
 
 Nenhuma mídia é aprovada por IA. A aceitação editorial não substitui a avaliação de direitos/licença. Não copiar mídia de terceiros.
 
+**Execução de validação — `validationRuns/{runId}`**
+
+Documento operacional que serializa uma chamada do Validation Agent para uma combinação de versão, conteúdo, modelo e prompt:
+- `runId` e `validationId`: SHA-256 determinístico de UID, exercício, versão, `contentHash`, modelo e `promptVersion`. Repetir a mesma combinação reutiliza o run e não despacha outra chamada.
+- `versionId` e `contentHash`: identificam exatamente a versão imutável avaliada.
+- `status`: `running`, `succeeded`, `failed` ou `indeterminate`.
+- `model`, `promptVersion`, `actorUid`, `createdAt`, `updatedAt` e `leaseExpiresAt`.
+- Lease de **360 segundos**. Se expirar enquanto `running`, a recuperação lazy cria um parecer imutável `failed` com limitação `validation_failed:lease_expired` e encerra o run como `indeterminate`.
+- Um run só pode sair de `running` junto da criação do documento de parecer correspondente. A criação do parecer e a transição terminal são atômicas. Runs não podem ser excluídos.
+
 **Parecer — `validations/{validationId}`**
+- `runId`: corresponde ao ID do run e do próprio documento;
 - `versionId` e `contentHash`: vinculam o parecer ao conteúdo avaliado;
 - `status`: `completed` ou `failed`;
 - `model`, `promptVersion`, `createdAt`;
@@ -232,6 +243,45 @@ Body estrito:
 
 Nenhum outro campo é aceito. O servidor autentica o UID, lê o exercício em `users/{uid}/exercises/{exerciseId}` e deriva nome/dados canônicos. Respostas para exercício inexistente ou não pertencente ao proprietário não devem revelar dados de outra conta.
 
+### Solicitar validação textual
+
+`POST /api/exercises/enrichment/validate`
+
+Headers:
+- `Authorization: Bearer <Firebase ID token>`;
+- `Content-Type: application/json`.
+
+Body estrito:
+
+```json
+{
+  "exerciseId": "...",
+  "versionId": "..."
+}
+```
+
+O servidor autentica o proprietário, confirma que a versão solicitada ainda é a versão mais recente e recupera claims/fontes persistidos. O cliente não envia URLs, afirmações, texto de fontes, modelo ou UID. O `runId` determinístico vincula UID, exercício, versão, `contentHash`, modelo e prompt. Repetições com a mesma combinação consultam o mesmo run/parecer e não iniciam outra chamada. Um modelo ou prompt diferente produz uma identidade de validação distinta. A rota declara `maxDuration = 300` no runtime Node.js; se a invocação terminar antes da conclusão, o run permanece reservado até expirar seu lease de 360 segundos e é então recuperado como indeterminado, sem retry automático.
+
+O Validation Agent usa somente a ferramenta própria `fetch_dossier_source`, sem busca ou navegação nativas. O servidor monta a allowlist a partir dos documentos `sources` da versão. Cada URL precisa corresponder exatamente a uma fonte; redirects também precisam corresponder exatamente a outra URL permitida. A consulta valida DNS/IP e fixa a conexão ao endereço público validado antes de estabelecer HTTPS.
+
+### Respostas do POST de validação
+
+| Status | Uso |
+|---|---|
+| `200` | Run/parecer terminal já existente para a mesma versão, hash, modelo e prompt. |
+| `201` | Parecer recém-concluído e persistido. |
+| `202` | A validação correspondente ainda está em andamento; incluir `runId` e `Retry-After`. |
+| `400` | JSON ou identificadores inválidos. |
+| `401` / `403` | Token ausente/inválido ou UID não autorizado. |
+| `404` | Exercício/versão não disponível para o proprietário. |
+| `409` | Versão deixou de ser a versão mais recente ou run não está mais ativo. |
+| `413` | Corpo acima de 16 KiB. |
+| `502` | Parecer concluído como falha ou resposta do provedor inválida. |
+| `503` | Credencial/serviço indisponível ou falha de persistência. |
+| `504` | Lease expirado e resultado externo indeterminado; não iniciar uma nova chamada automaticamente. |
+
+O `runId` não depende de uma chave aleatória enviada pelo cliente: é determinístico para a versão imutável e o par modelo/prompt. A repetição do POST, mesmo após reload, reutiliza o mesmo run.
+
 ### Consultar estado
 
 `GET /api/exercises/enrichment/research?exerciseId=...&requestId=...`
@@ -272,7 +322,11 @@ Repetir o POST com a mesma chave devolve o estado persistido. O cliente mantém 
 | Fontes por versão | 20 |
 | Fontes associadas por afirmação | 8 |
 | Candidatos de mídia por versão | 8 |
-| Pareceres automatizados por registro | 1 parecer/version |
+| Validação automática padrão | 1 run por versão + contentHash/modelo/prompt; repetição da mesma combinação reutiliza o resultado. |
+| Validation Agent | até 3 rodadas da Responses API, 4 consultas de fonte por parecer e 4.500 tokens de saída totais. |
+| Consulta de fonte | HTTPS em porta 443, até 2 redirects exatos permitidos, 7 segundos por DNS/consulta, 128 KiB por resposta e 8.000 caracteres de texto por fonte. |
+| Duração do Route Handler | 300 segundos no runtime Node.js; o lease de 360 segundos permite recuperar lazy após o limite da invocação. |
+| Lease de validação | 360 segundos; expiração lazy encerra como `indeterminate`, sem reenvio automático. |
 | Texto de uma afirmação | 700 caracteres |
 | Resumo de evidência | 1.200 caracteres |
 | Trecho de fonte | 2.400 caracteres |
@@ -302,7 +356,8 @@ As regras específicas de `exerciseEnrichments` e `exerciseEnrichmentUsage` apli
 - leitura restrita ao proprietário;
 - raiz e requests mutáveis somente por allowlists e transições verificáveis (`reserved → running|failed` e `running → succeeded|failed|indeterminate`);
 - a raiz só move `latestVersionId` junto com a criação da versão e a conclusão da request; não aceita aprovação sem evento de decisão correspondente;
-- versões, claims, sources, mediaCandidates, validations e decisions são create-only: permitir criação válida e negar update/delete;
+- versões, claims, sources, mediaCandidates, validations e decisões humanas são create-only: permitir criação válida e negar update/delete;
+- `validationRuns` permite criação em `running` e uma transição terminal ligada atomicamente à criação do parecer da mesma versão, `contentHash` e runId; negar update/delete após o estado terminal;
 - `sequence` de decisão é único e crescente, ligado ao `lastDecisionId` e à atualização da projeção da raiz no mesmo commit;
 - os contadores diário e mensal só aumentam uma unidade, na mesma transação da transição `reserved → running`, vinculados a `requestId`, `exerciseId` e `startedAt`, respeitando os tetos de 3/dia e 30/mês;
 - negar acesso anônimo, por outro UID e a caminhos não explicitamente permitidos;
@@ -329,6 +384,10 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 - [ ] A leitura do dossiê mais recente é privada e limitada ao proprietário; filhos de versão são apresentados com suas fontes e referências.
 - [ ] Cada decisão humana cria evento append-only com sequência crescente e atualiza `itemStates`/contadores na mesma transação; a Security Rule recusa projeções sem evento correspondente.
 - [ ] Alterar a decisão vigente de um item substitui somente seu estado projetado e preserva todos os eventos anteriores.
+- [ ] O Validation Agent recebe somente claims/fontes da versão e não recebe ferramenta de busca/navegação nativa.
+- [ ] `fetch_dossier_source` só consulta URLs HTTPS exatas do dossiê; redirects fora da allowlist, IPs privados/reservados e respostas fora do orçamento são recusados.
+- [ ] Consultas repetidas para a mesma versão/`contentHash`/modelo/prompt reutilizam o mesmo run e não disparam uma segunda chamada.
+- [ ] Run e parecer são vinculados por transação; o parecer é create-only e não altera a projeção de revisão humana.
 - [ ] Security Rules substituem o wildcard amplo sem quebrar exercícios, fichas, ocorrências, ponteiro ativo, catálogo e planos públicos.
 - [ ] Testes do Emulator cobrem proprietário, outros UIDs, anônimo, caminhos desconhecidos, imutabilidade, limites e escritas concorrentes.
 - [ ] Limites de caracteres e bytes são testados com serialização UTF-8.
@@ -337,7 +396,7 @@ Operações dependentes de leituras e atualizações concorrentes devem usar tra
 ## 7. Pendências deliberadamente fora desta fatia
 
 - Política de retenção/exclusão do enriquecimento quando o exercício for removido. Não fazer cascata, orphan retention ou bloqueio de exclusão sem decisão específica.
-- Integração do Validation Agent e ferramenta `fetch_dossier_source` com allowlist exata e proteções SSRF.
+- Interface para exibir o parecer textual do Validation Agent por afirmação, separada da decisão humana. O parecer persistido ainda não aparece no painel.
 - Edição de afirmações pelo usuário criando nova versão com proveniência preservada; a interface desta fatia registra aprovar/rejeitar/sinalizar, sem editar texto histórico.
 - Consulta visual do histórico de versões e da trilha completa de decisões; os eventos já ficam persistidos e imutáveis, mas esta tela mostra a versão mais recente e seu estado atual.
 - Persistência de binários, Vercel Blob ou Firebase Storage.

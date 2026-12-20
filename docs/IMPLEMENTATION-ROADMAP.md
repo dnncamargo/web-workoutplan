@@ -109,17 +109,19 @@ Enriquecer a biblioteca com informações complementares produzidas ou seleciona
 - Autenticação server-side Firebase Admin Auth; o Admin SDK é usado somente para verificar o token.
 - Persistência privada via Firestore REST autenticada pelo ID token do proprietário: reservas, idempotência, leases, recuperação, cotas de 3/dia e 30/mês, versionamento e publicação atômica.
 - Security Rules explícitas no lugar do wildcard amplo para `users/{uid}`; requests/root com transições limitadas e versões/filhos/decisões create-only.
-- Leitura da versão mais recente pela biblioteca pessoal e revisão humana inicial por item (afirmação ou mídia), com aprovar/rejeitar/sinalizar e observação opcional.
-- A decisão humana é append-only; a projeção por item e os contadores são atualizados na mesma transação. Itens pendentes são representados pela ausência da chave em `itemStates`.
+- Leitura da versão mais recente pela biblioteca pessoal e revisão humana inicial por item (afirmação ou mídia), com aprovar/rejeitar/sinalizar e observação opcional. A decisão é append-only e a projeção é atualizada atomicamente.
+- Validation Agent Qwen4 via OpenRouter, exclusivamente textual, com saída estruturada por afirmação e sem ferramentas nativas de busca/navegação.
+- Ferramenta server-side `fetch_dossier_source`: allowlist formada pelas fontes persistidas, HTTPS/porta 443, validação de todos os IPs DNS, conexão fixada ao IP validado, redirects exatos permitidos, timeout, limite de bytes e extração de texto.
+- Pareceres imutáveis vinculados ao `contentHash`, com execuções idempotentes por versão/modelo/prompt; a conclusão do run e a criação do parecer são atômicas. A validação não altera a aprovação humana.
+- Timeouts e desconexões após despacho são registrados como `indeterminate`, sem retry automático; o handler Node tem duração máxima de 300 segundos e o lease é de 360 segundos.
 
-**Verificações da fatia de persistência:** CI #137 e validação local concluídas com sucesso no commit anterior da branch: 69 testes de domínio, lint, typecheck, build e diff check aprovados. A fatia de leitura/revisão humana descrita acima ainda aguarda CI e validação local após o commit atual.
+**Verificações já concluídas:** a fatia de leitura/revisão humana foi validada localmente (75 testes de domínio, lint, typecheck, build e diff check) e no CI #143. A fatia do Validation Agent/consulta de fontes ainda precisa passar pelo CI e pela validação local desta revisão.
 
 **Pendências do Incremento 6:**
-- Implementar o Validation Agent Qwen para validação exclusivamente textual e a ferramenta server-side `fetch_dossier_source`, com allowlist de URLs exatas, controle de redirecionamentos e proteções SSRF.
-- Permitir edição de afirmações em nova versão, preservando proveniência; não alterar itens históricos.
-- Expor consulta de versões anteriores e o histórico de eventos na interface.
-- Validar chamada real autenticada ao OpenRouter somente após credenciais/configuração autorizadas; não fazer essa chamada durante os testes automatizados.
+- Exibir no painel o parecer textual do Validation Agent por afirmação, mantendo-o visualmente separado da decisão humana.
+- Permitir edição humana em nova versão e apresentar o histórico visual de versões/decisões, sem alterar documentos históricos.
 - Homologação visual manual em celular e revisão do fluxo com conta proprietária.
+- Validar uma chamada real autenticada ao OpenRouter somente após autorização explícita e credenciais provisionadas; testes automatizados não fazem chamadas reais.
 - Decidir política de retenção/exclusão do enriquecimento quando o exercício for removido.
 - Harmonizar nome original e nome em português no modelo do exercício.
 - Auditar Vercel Blob somente se armazenamento de arquivos próprios/licenciados entrar no escopo.

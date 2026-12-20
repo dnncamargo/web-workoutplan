@@ -582,20 +582,84 @@ service cloud.firestore {
         && data.licenseStatus == 'not-assessed'
         && validPublishedChild(uid, exerciseId, versionId);
     }
-    function validValidationCreate(uid, exerciseId, versionId) {
+    function validValidationRunCreate(uid, exerciseId, versionId, runId) {
       let data = request.resource.data;
       let version = versionPath(uid, exerciseId, versionId);
-      return data.keys().hasAll(['versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments'])
-        && data.keys().hasOnly(['versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments', 'usage'])
-        && data.versionId == versionId && data.contentHash is string
+      let root = rootPath(uid, exerciseId);
+      return data.keys().hasAll(['schemaVersion', 'runId', 'validationId', 'versionId', 'contentHash', 'status', 'model', 'promptVersion', 'actorUid', 'createdAt', 'updatedAt', 'leaseExpiresAt'])
+        && data.keys().hasOnly(['schemaVersion', 'runId', 'validationId', 'versionId', 'contentHash', 'status', 'model', 'promptVersion', 'actorUid', 'createdAt', 'updatedAt', 'leaseExpiresAt'])
+        && data.schemaVersion == 1
+        && validHash(runId) && data.runId == runId && data.validationId == runId
+        && data.versionId == versionId && validHash(data.contentHash)
+        && data.status == 'running'
+        && data.model is string && data.model.size() > 0 && data.model.size() <= 200
+        && data.promptVersion is string && data.promptVersion.size() > 0 && data.promptVersion.size() <= 128
+        && data.actorUid == uid
+        && data.createdAt is timestamp && data.updatedAt == data.createdAt
+        && data.leaseExpiresAt is timestamp && data.leaseExpiresAt > request.time
+        && exists(version) && get(version).data.contentHash == data.contentHash
+        && exists(root) && get(root).data.latestVersionId == versionId;
+    }
+    function validValidationRunUpdate(uid, exerciseId, versionId, runId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let validationPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(versionId)/validations/$(runId);
+      let validation = existsAfter(validationPath) ? getAfter(validationPath).data : {};
+      return before.status == 'running'
+        && after.status in ['succeeded', 'failed', 'indeterminate']
+        && after.schemaVersion == before.schemaVersion
+        && after.runId == runId && before.runId == runId
+        && after.validationId == before.validationId
+        && after.versionId == versionId && after.contentHash == before.contentHash
+        && after.model == before.model && after.promptVersion == before.promptVersion
+        && after.actorUid == uid && after.createdAt == before.createdAt
+        && after.updatedAt is timestamp && after.leaseExpiresAt == null
+        && after.diff(before).affectedKeys().hasOnly(['status', 'updatedAt', 'leaseExpiresAt'])
+        && existsAfter(validationPath)
+        && validation.runId == runId
+        && validation.versionId == versionId
+        && validation.contentHash == before.contentHash
+        && ((after.status == 'succeeded' && validation.status == 'completed')
+          || (after.status in ['failed', 'indeterminate'] && validation.status == 'failed'));
+    }
+    function validValidationCreate(uid, exerciseId, versionId, validationId) {
+      let data = request.resource.data;
+      let version = versionPath(uid, exerciseId, versionId);
+      let runPath = /databases/$(database)/documents/users/$(uid)/exerciseEnrichments/$(exerciseId)/versions/$(versionId)/validationRuns/$(validationId);
+      let runBefore = exists(runPath) ? get(runPath).data : {};
+      let runAfter = existsAfter(runPath) ? getAfter(runPath).data : {};
+      return data.keys().hasAll(['runId', 'versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments'])
+        && data.keys().hasOnly(['runId', 'versionId', 'contentHash', 'status', 'model', 'promptVersion', 'createdAt', 'summary', 'limitations', 'claimAssessments', 'usage'])
+        && data.runId == validationId && validHash(validationId)
+        && data.versionId == versionId && validHash(data.contentHash)
         && data.status in ['completed', 'failed']
-        && data.model is string && data.promptVersion is string
+        && data.model is string && data.model.size() > 0 && data.model.size() <= 200
+        && data.promptVersion is string && data.promptVersion.size() > 0 && data.promptVersion.size() <= 128
         && data.createdAt is timestamp
         && data.summary is string && data.summary.size() <= 3000
         && data.limitations is list && data.limitations.size() <= 16
         && data.claimAssessments is list && data.claimAssessments.size() <= 24
-        && (!data.keys().hasAny(['usage']) || data.usage is map)
-        && exists(version) && get(version).data.contentHash == data.contentHash;
+        && (!data.keys().hasAny(['usage']) || (data.usage is map
+          && data.usage.keys().hasOnly(['inputTokens', 'outputTokens', 'reportedCostUsd'])
+          && data.usage.keys().hasAll(['inputTokens', 'outputTokens'])
+          && data.usage.inputTokens is int && data.usage.inputTokens >= 0
+          && data.usage.outputTokens is int && data.usage.outputTokens >= 0
+          && (!data.usage.keys().hasAny(['reportedCostUsd']) || (data.usage.reportedCostUsd is number && data.usage.reportedCostUsd >= 0)))
+        && exists(version) && get(version).data.contentHash == data.contentHash
+        && exists(runPath) && runBefore.status == 'running'
+        && existsAfter(runPath)
+        && runBefore.runId == validationId
+        && runBefore.versionId == versionId
+        && runBefore.contentHash == data.contentHash
+        && runBefore.actorUid == uid
+        && runBefore.model == data.model
+        && runBefore.promptVersion == data.promptVersion
+        && runAfter.status in ['succeeded', 'failed', 'indeterminate']
+        && runAfter.runId == validationId
+        && runAfter.versionId == versionId
+        && runAfter.contentHash == data.contentHash
+        && ((data.status == 'completed' && runAfter.status == 'succeeded')
+          || (data.status == 'failed' && runAfter.status in ['failed', 'indeterminate']));
     }
     function validDecisionCreate(uid, exerciseId, decisionId) {
       let data = request.resource.data;
@@ -735,9 +799,16 @@ service cloud.firestore {
             allow create: if isConfiguredOwner(uid) && validMediaCreate(uid, exerciseId, versionId, mediaId);
             allow update, delete: if false;
           }
+          match /validationRuns/{runId} {
+            allow read: if isConfiguredOwner(uid);
+            allow create: if isConfiguredOwner(uid) && validValidationRunCreate(uid, exerciseId, versionId, runId);
+            allow update: if isConfiguredOwner(uid) && validValidationRunUpdate(uid, exerciseId, versionId, runId);
+            allow delete: if false;
+          }
+
           match /validations/{validationId} {
             allow read: if isConfiguredOwner(uid);
-            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId);
+            allow create: if isConfiguredOwner(uid) && validValidationCreate(uid, exerciseId, versionId, validationId);
             allow update, delete: if false;
           }
         }

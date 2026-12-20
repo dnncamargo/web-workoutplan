@@ -156,6 +156,32 @@ export class FirestoreRest {
     }
   }
 
+  async list(path: string, pageSize = 100): Promise<FirestoreDocument[]> {
+    if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+      throw new RangeError("Firestore list pageSize must be between 1 and 100.");
+    }
+    const documents: FirestoreDocument[] = [];
+    let pageToken: string | undefined;
+
+    do {
+      const query = new URLSearchParams({ pageSize: String(pageSize) });
+      if (pageToken) query.set("pageToken", pageToken);
+      const response = await this.call("/" + path + "?" + query.toString());
+      const page = Array.isArray(response.documents)
+        ? response.documents as FirestoreDocument[]
+        : [];
+      documents.push(...page);
+      pageToken = typeof response.nextPageToken === "string" && response.nextPageToken
+        ? response.nextPageToken
+        : undefined;
+      if (documents.length > 100) {
+        throw new FirestoreRestError("TOO_MANY_DOCUMENTS", "Firestore collection exceeded the supported read limit.", 413);
+      }
+    } while (pageToken);
+
+    return documents;
+  }
+
   /**
    * Runs a Firestore read-write transaction.
    *
