@@ -237,7 +237,7 @@ test("lost root lock prevents transition and quota consumption", async () => {
   const result = await startExerciseResearch(db, input());
 
   assert.deepEqual(result, { kind: "lock_lost" });
-  assert.equal(mock.commits.length, 0);
+  assert.equal(writes(mock).length, 0);
 });
 
 test("retry of an already running request does not consume quota or start provider work again", async () => {
@@ -249,7 +249,7 @@ test("retry of an already running request does not consume quota or start provid
   const result = await startExerciseResearch(db, input());
 
   assert.equal(result.kind, "already_running");
-  assert.equal(mock.commits.length, 0);
+  assert.equal(writes(mock).length, 0);
 });
 
 test("terminal request is not restarted", async () => {
@@ -261,7 +261,7 @@ test("terminal request is not restarted", async () => {
   const result = await startExerciseResearch(db, input());
 
   assert.equal(result.kind, "terminal");
-  assert.equal(mock.commits.length, 0);
+  assert.equal(writes(mock).length, 0);
 });
 
 test("malformed usage count fails closed without writing", async () => {
@@ -273,7 +273,7 @@ test("malformed usage count fails closed without writing", async () => {
   const result = await startExerciseResearch(db, input());
 
   assert.deepEqual(result, { kind: "usage_corrupt", period: "day" });
-  assert.equal(mock.commits.length, 0);
+  assert.equal(writes(mock).length, 0);
 });
 
 test("missing request cannot consume quota", async () => {
@@ -285,5 +285,5 @@ test("missing request cannot consume quota", async () => {
   const result = await startExerciseResearch(db, input());
 
   assert.equal(result.kind, "not_found");
-  assert.equal(mock.commits.length, 0);
+  assert.equal(writes(mock).length, 0);
 });
