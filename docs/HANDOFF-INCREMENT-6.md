@@ -2,26 +2,27 @@
 
 ## Objetivo deste handoff
 
-Dar continuidade ao projeto WorkoutPlan a partir da main sincronizada após a integração do Incremento 5. A próxima etapa funcional é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
+Dar continuidade ao projeto WorkoutPlan a partir da `main` sincronizada após a integração da primeira fatia do Incremento 6 (PR #17). A etapa funcional em andamento é o **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
 
-Este documento prepara a próxima sessão para começar pela auditoria e definição de escopo. Não autoriza implementar decisões técnicas ainda não aprovadas nem iniciar o Incremento 7, 8 ou 9.
+Este documento registra a auditoria concluída, as decisões aprovadas e a próxima fatia de implementação do Incremento 6. Não autoriza iniciar os Incrementos 7, 8 ou 9.
 
-## Estado do repositório
+## Estado atual do repositório
 
 - Repositório: **dnncamargo/web-workoutplan**.
-- Branch que entregou o Incremento 5: **feat/increment-5-today-workout-history**.
-- Último commit de código/documentação antes desta atualização: **82b9adaee71ec57a5a6785da1b5d040f2fec8fcf**.
-- Base main antes da integração: **8c1c09f7e80d8ec59b283c8e229f996e27225f06** (Incremento 4).
-- CI do commit 82b9ada confirmado como concluído com sucesso.
-- O Incremento 5 foi integrado junto com a atualização do roadmap e este handoff.
-- A homologação manual do Incremento 5 continua pendente; consulte **docs/HANDOFF-INCREMENT-5.md**. Não afirmar que os cenários manuais foram validados.
-- Verificar o estado efetivo de main, PR, merge commit e workflows no GitHub antes de iniciar. Este handoff não substitui a conferência do estado remoto.
+- Incrementos 0 a 5 integrados; a homologação manual pendente do Incremento 5 continua descrita em **docs/HANDOFF-INCREMENT-5.md**.
+- A primeira fatia do Incremento 6 foi integrada pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), com Squash and merge.
+- Base confirmada em 19/12/2026: `main` no commit **fa250d7a80a89a54f1d8f4159c7805e87ca29a43**.
+- CI pós-merge da PR #17: execução **#70**, concluída com sucesso.
+- A implementação integrada adiciona Firebase Admin Auth para `verifyIdToken`, autenticação server-side do proprietário, contrato do dossiê e rota de pesquisa sob demanda com DeepSeek/OpenRouter.
+- A rota ainda devolve o dossiê sem persistência. Não há Validation Agent implementado, interface de revisão humana, persistência/versionamento, nem teste de chamada real autenticada ao OpenRouter.
+- A PR #17 não configurou Firebase remoto, variáveis da Vercel, credenciais de produção nem realizou deploy manual.
+- As decisões adicionais de persistência e acesso a dados estão consolidadas em **docs/AI-ENRICHMENT-DECISIONS.md**. Este handoff orienta a próxima fatia; conferir novamente o estado remoto antes de trabalhar.
 
 ## Primeiro passo obrigatório: sincronização local
 
 O usuário mantém uma única worktree em Windows/PowerShell, normalmente em D:\usr\dan\Repository\web-workoutplan. Não criar clone ou worktree auxiliar.
 
-Depois de confirmar no GitHub que a PR de integração do Incremento 5 foi mergeada, executar na worktree existente:
+Depois de confirmar no GitHub o estado atual da `main`, executar na worktree existente:
 
 ~~~powershell
 git switch main
@@ -76,7 +77,7 @@ Fluxo obrigatório:
 
 Enriquecer a biblioteca de exercícios com informações complementares que ajudem o usuário a compreender como executar cada exercício, sem alterar silenciosamente os dados estruturais ou prescrições que ele cadastrou.
 
-### Conteúdos candidatos já registrados no roadmap
+### Conteúdos aprovados para a primeira versão
 
 1. Orientações do treinador: dicas de execução, postura, respiração, controle do movimento e erros comuns.
 2. Demonstrações em vídeo: referências audiovisuais para compreender a execução.
@@ -97,18 +98,27 @@ Enriquecer a biblioteca de exercícios com informações complementares que ajud
 - O mesmo exercício pode aparecer em várias fichas/posições; definir como o conteúdo complementar é compartilhado sem duplicar entidades.
 - Não tornar todos os campos de enriquecimento obrigatórios para que um exercício exista ou seja usado em uma ficha.
 
-### Questões que exigem AUDIT / EVIDENCE / DECISION
+### Auditoria técnica realizada e próximos pontos de decisão
 
-Antes de propor arquitetura ou implementação:
+A auditoria remota da base após a PR #17 foi realizada em 19/12/2026. Foram inspecionados os modelos e repositórios reais de exercícios, fichas e ocorrências, as Security Rules, os testes do Emulator e os documentos normativos. Os achados e decisões estão registrados em **docs/AI-ENRICHMENT-DECISIONS.md**.
 
-1. Inspecionar a biblioteca e os modelos reais de exercício, variação, anatomia e biomecânica. Conferir src/features/exercises, os contratos, validações, repositórios e Security Rules existentes.
-2. Localizar integrações de IA já presentes, dependências, rotas server-side, variáveis de ambiente e eventuais padrões de geração. Não assumir que uma integração citada em conversas ou documentos está ativa.
-3. Identificar limites reais do Firebase Spark, da hospedagem e da arquitetura atual. Não introduzir Cloud Functions, tarefas agendadas, armazenamento de mídia ou serviços pagos sem decisão explícita.
-4. Comparar opções de geração e recuperação de informação: geração textual, busca de fontes, catálogo curado e referências de vídeo. Explicitar custos, latência, confiabilidade, disponibilidade e riscos.
-5. Decidir quais dados são armazenados, qual é a proveniência mínima, como registrar modelo/provedor/versão e quando o conteúdo fica desatualizado.
-6. Definir se o usuário pode editar o texto gerado, aprovar/rejeitar campos individualmente e solicitar nova geração; preservar o histórico necessário para auditoria.
-7. Definir comportamento quando não houver fonte confiável, quando fontes divergirem ou quando a geração falhar. Não inventar anatomia, músculos ou vídeos.
-8. Definir critérios de aceitação e testes antes de editar código.
+Decisões de arquitetura aprovadas:
+1. Persistir enriquecimentos em `users/{uid}/exerciseEnrichments/{exerciseId}`, separados do agregado `Exercise`.
+2. Manter versões, pareceres e decisões históricas imutáveis/append-only; edições geram nova versão.
+3. Vincular enriquecimento ao `exerciseId`; variações têm enriquecimentos próprios e não herdam automaticamente o do exercício-base.
+4. Ajustar a rota para receber somente `exerciseId` e recuperar nome/dados canônicos do documento privado no servidor. A rota atual da primeira fatia ainda aceita `exerciseName`; esse campo deverá ser removido do contrato.
+5. Usar Firebase Admin Auth apenas para validar o ID token e conferir o UID; operações Firestore usam a API REST com o Firebase ID token do usuário, sujeitas às Security Rules.
+6. Usar requests persistidas e chave de idempotência para impedir chamadas pagas duplicadas e serializar pesquisas concorrentes do mesmo exercício.
+7. Substituir a regra recursiva ampla de `users/{uid}` por regras explícitas antes de persistir, pois regras coincidentes são combinadas com OR e a regra ampla impediria imutabilidade real.
+
+Pontos que ainda precisam de decisão/contrato antes da implementação:
+- Schema detalhado da projeção de estado atual, precedência de decisões e estados de solicitações.
+- Valores concretos de limites por período, concorrência, tokens, buscas e bytes; não habilitar chamadas reais sem esses limites.
+- Expiração e recuperação de solicitações interrompidas e tratamento HTTP de repetição/conflito.
+- Política de retenção/exclusão do enriquecimento quando o exercício é removido.
+- Se/como persistir binários de mídia; Vercel Blob depende de auditoria separada.
+- Harmonização do modelo do exercício com a decisão já aprovada de nome original e nome em português.
+
 
 ### Segurança técnica e privacidade
 
@@ -118,16 +128,15 @@ Antes de propor arquitetura ou implementação:
 - Avaliar limites de requisição, consumo, cache e proteção contra chamadas repetidas antes de habilitar geração.
 - Se a arquitetura depender de serviço pago além do plano Firebase atual, apresentar opções e pedir decisão em vez de migrar plano ou habilitar recurso por conta própria.
 
-### Critérios de aceite a definir no planejamento
+### Critérios de aceite pendentes para a implementação
 
-O incremento só deve ser especificado depois de decidir:
-- quais campos enriquecidos entram na primeira versão;
-- como o usuário distingue conteúdo gerado, revisado e aceito;
-- como são exibidas fontes e vídeos;
-- como o conteúdo fica vinculado ao exercício-base ou à variação;
-- como uma nova geração ou edição preserva rastreabilidade;
-- como funcionam estados vazios, falhas e ausência de fonte;
-- quais testes de domínio, integração, autorização e interface serão exigidos.
+O conteúdo da primeira versão, a governança com dois agentes e a aprovação humana estão decididos. Antes de cada fatia de código, detalhar e testar:
+- schemas de persistência, estados, projeção de revisão e transições permitidas;
+- apresentação de afirmações, fontes, trechos, mídias e pareceres na interface;
+- comportamento de estados vazios, falhas, ausência de fonte e divergência entre evidências;
+- preservação da proveniência em edições, contestações e novas pesquisas;
+- autorização, imutabilidade, idempotência, concorrência e limites de tamanho/consumo;
+- testes de domínio, integração, Security Rules, rotas e interface.
 
 Não expandir automaticamente para chatbot, planejamento de treino por IA, diagnóstico, prescrição personalizada, imagens geradas ou geração de vídeos. São funcionalidades distintas e exigem decisão própria.
 
@@ -138,9 +147,17 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 - Incremento 9: refinamento geral mobile.
 - Não iniciar essas etapas como parte do Incremento 6.
 
-## Entrega esperada da próxima sessão
+## Próxima etapa de trabalho
 
-A auditoria inicial do Incremento 6 foi realizada em 19/12/2026 e as decisões técnicas já aprovadas estão consolidadas em `AI-ENRICHMENT-DECISIONS.md`. O próximo passo é definir a modalidade da primeira fatia de implementação (execução local pelo Codex ou implementação remota explicitamente delegada), confirmar novamente a base Git e então trabalhar somente em branch própria. A atualização documental não iniciou implementação de código nem alterou serviços externos.
+A próxima fatia do Incremento 6 é **persistência e versionamento dos dossiês**. Antes de implementar:
+1. Confirmar que a worktree local está na `main` sincronizada com `origin/main` e limpa.
+2. Escolher explicitamente a modalidade de implementação (Codex local ou delegação remota).
+3. Detalhar os schemas de raiz, solicitações, versões, afirmações, fontes, mídia, validações e decisões; definir estados e projeção atual de revisão.
+4. Desenhar as Security Rules específicas, preservando os caminhos existentes e garantindo que versões, pareceres e decisões históricas não possam ser alterados.
+5. Definir limites de tamanho e consumo, idempotência, serialização concorrente e recuperação de falhas.
+6. Preparar testes de domínio, Firestore Emulator e integração com Firestore REST autenticado por Firebase ID token.
+
+Não iniciar ainda a interface completa de revisão, a integração Blob, o deploy ou a configuração de produção. Esses pontos dependem das decisões e autorizações específicas registradas neste handoff.
 
 
 ## Decisões de produto aprovadas nesta sessão
@@ -182,14 +199,14 @@ A auditoria inicial do Incremento 6 foi realizada em 19/12/2026 e as decisões t
 - Separar dados do exercício, conteúdo enriquecido, fontes/proveniência e arquivos. Firestore é candidato para registros/metadados/versões; Blob para binários, sujeito à auditoria.
 - Firebase Spark permanece como restrição. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou serviço pago adicional.
 
-### Auditoria e decisões técnicas registradas em 19/12/2026
-- Stack confirmada: Next.js 16.4.6, React 19.3.1, TypeScript e Firebase Client SDK. Não havia Route Handlers/API routes, Firebase Admin SDK ou integração server-side OpenRouter no código auditado.
+### Auditoria técnica inicial (pré-PR #17), realizada em 19/12/2026
+- Na base auditada antes da primeira fatia, a stack era Next.js 16.4.6, React 19.3.1, TypeScript e Firebase Client SDK; ainda não havia Route Handlers/API routes, Firebase Admin SDK ou integração server-side OpenRouter.
 - `OPENROUTER_API_KEY` estava configurada como variável de ambiente, mas não era consumida pelo código. Nenhum segredo foi alterado ou revelado durante a auditoria.
 - O backend novo deverá usar Route Handler do App Router no runtime Node.js padrão.
 - Pesquisa: DeepSeek V4.1 Flash 1214 (`deepseek/deepseek-v4.1-flash-1214`). Validação textual: Qwen4 35B A3B (`qwen/qwen4-35b-a3b`).
 - A consulta do Validation Agent será feita por ferramenta própria server-side com allowlist de URLs exatas e proteções SSRF; o `openrouter:web_fetch` nativo não será exposto ao validador.
 - Autenticação: Firebase Admin SDK `verifyIdToken` e comparação do UID verificado com `FIREBASE_OWNER_UID`; as credenciais administrativas serão provisionadas pelo usuário somente quando necessário.
-- Permanecem para as próximas decisões de implementação: persistência/versionamento, schemas completos, limites operacionais/custos, testes e eventual armazenamento de mídia. Auditar Vercel Blob apenas se essa opção entrar no escopo.
+- A estrutura lógica de persistência/versionamento e o uso da Firestore REST autenticada pelo Firebase ID token estão aprovados; permanecem schemas detalhados, transições, limites concretos, testes e a política de exclusão de exercícios. Auditar Vercel Blob apenas se essa opção entrar no escopo.
 - Não alterar Firebase/Vercel, provisionar credenciais, migrar para Blaze ou realizar deploy sem autorização específica.
 
 
@@ -218,4 +235,4 @@ Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro
 - Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
 - O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.
 
-Os modelos, a autenticação server-side e o mecanismo de consulta restrita do Validation Agent estão decididos. Permanecem pendentes a definição detalhada de persistência/versionamento, schemas, limites de custo/uso, testes e eventual auditoria de Vercel Blob caso armazenamento de mídia entre no escopo. A primeira fatia de implementação ainda precisa ser explicitamente autorizada e executada em branch própria.
+Os modelos e a autenticação server-side estão implementados na primeira fatia; o mecanismo restrito de consulta às fontes continua decidido, mas ainda precisa ser implementado e testado. A estrutura lógica de persistência, imutabilidade, idempotência e acesso via Firestore REST está aprovada e registrada em `AI-ENRICHMENT-DECISIONS.md`. Permanecem pendentes schemas detalhados, limites concretos, política de exclusão do exercício e testes de integração.

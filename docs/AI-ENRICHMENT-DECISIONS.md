@@ -1,6 +1,6 @@
 # Incremento 6 — decisões aprovadas de IA e revisão humana
 
-Este documento registra as decisões aprovadas para a primeira versão do enriquecimento inteligente da biblioteca de exercícios. Ele complementa `PRODUCT-SPECIFICATION.md`, `DOMAIN-DECISIONS.md` e `IMPLEMENTATION-ROADMAP.md`. Registra decisões de produto e direcionamento técnico; não afirma que qualquer integração esteja implementada.
+Este documento registra as decisões aprovadas para o enriquecimento inteligente da biblioteca de exercícios e distingue decisões normativas do estado efetivo da implementação. Ele complementa `PRODUCT-SPECIFICATION.md`, `DOMAIN-DECISIONS.md` e `IMPLEMENTATION-ROADMAP.md`; o estado das fatias entregues está atualizado no roadmap e no handoff do Incremento 6.
 
 ## Objetivo e limite
 
@@ -82,20 +82,78 @@ Referência de preço consultada em 19/12/2026: a página do OpenRouter para Qwe
 - A inicialização do Admin SDK usará credenciais privadas da service account do mesmo projeto, por meio de `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` e `FIREBASE_ADMIN_PRIVATE_KEY`, além de `FIREBASE_OWNER_UID`. Esses valores devem existir somente em `.env.local` e nos ambientes server-side apropriados da Vercel, configurados manualmente pelo proprietário; nunca devem ser versionados.
 - Na primeira fatia, o Admin SDK será usado somente para verificar tokens. Não será habilitado acesso administrativo ao Firestore, não haverá escrita administrativa e as operações de dados existentes continuarão sujeitas às Security Rules do cliente.
 - O runtime de backend será o padrão Node.js dos Route Handlers do App Router no Next.js 16.4.6; não usar Edge Runtime.
-- A persistência/versionamento e suas regras de acesso ainda exigem decisão de implementação. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
+- A persistência/versionamento seguem a estrutura lógica aprovada nesta seção; schemas detalhados, transições, regras e limites concretos ainda exigem contrato de implementação. Não presumir Firebase Storage, Cloud Functions, Cloud Scheduler ou migração do Firebase Spark para Blaze.
 - Vercel Blob continua candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria de implementação e segurança no repositório `dnncamargo/web-slideshow`.
+
+### Persistência, identidade e histórico — decisões aprovadas após a primeira fatia (19/12/2026)
+
+A persistência do enriquecimento será privada, separada de `Exercise` e organizada pela identidade estável do exercício.
+
+**Estrutura lógica aprovada:**
+
+```text
+users/{uid}/exerciseEnrichments/{exerciseId}
+  requests/{requestId}
+  versions/{versionId}
+    claims/{claimId}
+    sources/{sourceId}
+    mediaCandidates/{mediaCandidateId}
+    validations/{validationId}
+  decisions/{decisionId}
+```
+
+- O documento raiz funciona como índice agregado e mantém, no mínimo, o ponteiro `latestVersionId` e datas de criação/atualização. Não duplica o conteúdo completo das versões.
+- Cada pesquisa concluída e cada edição humana que altere conteúdo proposto ou aceito gera uma nova versão. Uma versão registrada no histórico nunca é sobrescrita nem apagada por uma geração posterior.
+- A versão guarda a identidade do exercício, resumo, limitações e metadados da geração (provedor/modelo, versões de prompt e schema, tokens e custo reportado quando disponíveis). Afirmações, fontes e candidatos de mídia têm identidades próprias e podem ser documentos-filhos para permitir revisão e limites de tamanho por item.
+- Pareceres do Validation Agent são registros imutáveis vinculados à versão e ao conteúdo avaliado. Revalidação gera outro registro; não substitui o parecer anterior.
+- Decisões humanas são eventos append-only vinculados à versão e ao item específico (afirmação ou mídia). Devem registrar tipo de item, identidade, ação, autor, instante e observação opcional. Edições criam nova versão; não alteram a afirmação histórica.
+- O estado atual exibido pela interface deve ser derivável da sequência de decisões. Uma projeção de leitura pode ser adicionada por desempenho, mas não substitui o histórico de decisões como trilha de auditoria. O schema dessa projeção e a ordem de precedência dos eventos serão fechados antes da implementação.
+- O enriquecimento é vinculado ao `exerciseId`. Exercícios-base e variações têm enriquecimentos independentes; uma variação não herda automaticamente o conteúdo do exercício-base.
+- A política para exclusão de exercício ainda não está aprovada. Não implementar exclusão em cascata, retenção de dossiê órfão ou bloqueio da exclusão até que essa escolha seja decidida.
+
+**Leitura do exercício e autenticação do acesso a dados:**
+
+- O contrato-alvo da solicitação de pesquisa conterá somente `exerciseId`; não aceitar `exerciseName` como autoridade do cliente. A rota da primeira fatia ainda aceita `exerciseName` no corpo e deverá ser ajustada para consultar o nome canônico no Firestore.
+- Depois de verificar o Firebase ID token com Firebase Admin Auth e comparar o UID com `FIREBASE_OWNER_UID`, o servidor recuperará o exercício canônico e seu nome a partir do documento privado do proprietário.
+- As operações de leitura e escrita dos dados de enriquecimento usarão a API REST do Firestore com o próprio Firebase ID token do usuário. Assim, as operações continuam sujeitas às Security Rules. O Admin SDK permanece restrito à verificação do token; não será usado para ler ou gravar Firestore nesta arquitetura.
+- Não usar token OAuth de service account nas chamadas de dados do Firestore como substituto do token Firebase do usuário, pois isso mudaria o modelo de autorização e poderia contornar as Security Rules.
+- Respostas para exercício inexistente ou não pertencente ao proprietário não devem revelar dados de outra conta.
+
+**Idempotência, concorrência e custo:**
+
+- Cada operação de pesquisa terá uma chave de idempotência estável, vinculada ao proprietário, exercício e operação. Repetir a mesma solicitação não pode iniciar outra chamada paga ao provedor nem criar outra versão.
+- A reserva e o estado da solicitação serão persistidos em `requests/{requestId}`, com transição controlada entre recebida/em execução/concluída/falha. Requisições simultâneas para o mesmo exercício devem ser serializadas ou receber resposta explícita de operação em andamento.
+- Falhas devem deixar estado observável e permitir recuperação segura sem duplicar consumo. A estratégia de expiração/recuperação de reservas e os códigos HTTP serão definidos no contrato da rota.
+- Antes de habilitar chamadas reais, definir limites concretos por solicitação, exercício e período, concorrência, tokens, buscas, tamanho das fontes/dossiê e consumo. Os valores numéricos e a política de bloqueio/cooldown permanecem pendentes de evidência de custo e teste.
+
+**Regras, integridade e limites Firestore:**
+
+- As versões, seus itens, pareceres e decisões históricas serão create-only: leitura pelo proprietário, criação validada e nenhuma atualização ou exclusão depois de gravados. Correções entram como nova versão ou novo evento.
+- O documento raiz e as solicitações são projeções operacionais mutáveis e terão transições/allowlists específicas. Não permitir que o cliente altere livremente `latestVersionId` ou marque conteúdo como aprovado.
+- As Security Rules atuais têm uma regra recursiva ampla para `users/{uid}/{document=**}`. Uma permissão específica adicionada para versões imutáveis não restringirá essa permissão ampla: regras `allow` coincidentes são combinadas com OR. Antes da persistência, substituir a regra abrangente por regras explícitas que preservem o comportamento atual de `exercises`, `workoutSheets`, `workoutOccurrences` e `activeWorkout`, e definam as novas coleções de enriquecimento.
+- O limite de documento do Firestore é 1 MiB (menos 4 bytes). Definir limites de caracteres e tamanho serializado; manter o documento de versão compacto e usar documentos-filhos para afirmações, fontes, mídia e pareceres quando necessário. Testar o tamanho máximo antes de gravar.
+- Nesta fase, persistir metadados, texto e URLs de referência. Não armazenar binários de imagens/GIFs. Qualquer Blob ou outro armazenamento de mídia depende de auditoria e decisão próprias.
+- Permanecem as restrições Firebase Spark: não introduzir Cloud Functions, Cloud Scheduler, Firebase Storage ou serviços pagos adicionais como dependências implícitas.
+
+Referências técnicas:
+- [Firestore REST API — autenticação e autorização](https://firebase.google.com/docs/firestore/use-rest-api#authentication_and_authorization).
+- [Firestore Security Rules — estrutura e correspondência de regras](https://firebase.google.com/docs/firestore/security/rules-structure).
+- [Firestore quotas e limites de documentos](https://firebase.google.com/docs/firestore/quotas#limits).
 
 ## Pendências técnicas antes da implementação completa
 
-As decisões de modelo, autenticação server-side e consulta restrita do Validation Agent estão aprovadas. A implementação ainda exige:
-1. confirmar a base Git e o estado local sincronizado antes de abrir a branch de implementação;
-2. definir persistência/versionamento do dossiê, das afirmações/fontes, dos pareceres e das decisões humanas, incluindo regras de acesso;
-3. fechar schemas, estados, limites de custo, limites de busca/fetch e critérios de aceitação;
-4. implementar e testar a ferramenta server-side de consulta às fontes, incluindo allowlist exata e proteções SSRF;
-5. configurar as credenciais privadas de Firebase Admin e o UID do proprietário nos ambientes locais/Vercel quando o usuário autorizar essa etapa;
-6. auditar Vercel Blob no repositório de referência somente antes de decidir eventual persistência de imagens/GIFs próprios ou licenciados;
-7. definir os testes de domínio, integração, autorização e interface para cada fatia.
+A primeira fatia server-side foi integrada à `main` pela [PR #17](https://github.com/dnncamargo/web-workoutplan/pull/17), no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`. Ela inclui verificação de Firebase ID tokens com Admin Auth, a rota de pesquisa DeepSeek/OpenRouter e o contrato de dossiê; ainda não persiste os resultados. O CI pós-merge terminou com sucesso.
 
-A leitura dos documentos locais do Next.js 16.4.6 e a auditoria inicial de OpenRouter/modelos foram realizadas em 19/12/2026. Preços e disponibilidade de provedores continuam sujeitos a nova conferência no momento da implementação.
+Permanecem para as próximas fatias:
+1. detalhar os schemas Firestore, transições de estado, projeção atual de revisão e recuperação de solicitações em execução, respeitando a estrutura lógica aprovada acima;
+2. implementar persistência via Firestore REST com Firebase ID token do usuário, regras explícitas e testes de imutabilidade/isolamento;
+3. fechar os valores concretos de limites operacionais e custos e os contratos de idempotência/concorrência;
+4. implementar e testar `fetch_dossier_source`, allowlist exata e proteções SSRF para o Validation Agent;
+5. configurar credenciais privadas de Firebase Admin e UID do proprietário em ambiente local/Vercel somente quando o usuário autorizar essa etapa;
+6. auditar Vercel Blob apenas se a persistência de imagens/GIFs próprios ou licenciados entrar no escopo;
+7. definir e executar testes de domínio, integração, autorização e interface para cada fatia;
+8. decidir a política de retenção/exclusão de enriquecimento quando o exercício associado for removido.
 
-Esta atualização registra decisões técnicas. Não altera Firebase/Vercel, não provisiona credenciais, não realiza deploy e não autoriza por si só implementação, PR ou merge.
+A primeira fatia ainda não foi exercitada com uma chamada real autenticada ao OpenRouter nem validada visualmente na interface. A pesquisa atual retorna o dossiê na resposta da rota, sem persistência; não considerar a integração ativada em produção.
+
+Preços e disponibilidade de provedores devem ser conferidos novamente antes do uso real. Esta atualização é documental: não altera Firebase/Vercel, não provisiona credenciais e não realiza deploy.

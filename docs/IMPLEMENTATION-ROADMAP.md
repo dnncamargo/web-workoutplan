@@ -2,7 +2,7 @@
 
 Este roteiro organiza o trabalho conforme as decisões aprovadas em `DOMAIN-DECISIONS.md`. Não transforme recomendações ou premissas antigas em requisitos. A ordem futura pode ser reavaliada, mas mudanças de escopo dependem de decisão de produto.
 
-Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. As etapas posteriores registram direções futuras de planejamento: seus escopos, critérios de aceitação e decisões técnicas ainda precisam ser detalhados antes da implementação.
+Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. O Incremento 6 está em andamento: sua primeira fatia server-side foi integrada e as decisões de persistência/versionamento estão sendo consolidadas. Os incrementos 7 a 9 permanecem como direções futuras, com escopos e critérios próprios a detalhar.
 
 ## Estado da base
 
@@ -11,6 +11,7 @@ Os incrementos 0 a 5 representam a fundação e o fluxo principal do produto. As
 - Modelos de domínio e validadores de exercícios, fichas, snapshots e ocorrências implementados em `src/features/*/domain/model.ts`.
 - Biblioteca pessoal de exercícios, consulta ao catálogo público, CRUD de fichas, circuitos e prescrições implementados no Incremento 4.
 - O fluxo Hoje, execução, histórico e calendário do Incremento 5 está implementado e integrado; a homologação manual permanece pendente.
+- A primeira fatia server-side do Incremento 6 foi integrada pela PR #17 no commit `fa250d7a80a89a54f1d8f4159c7805e87ca29a43`; ela inclui autenticação server-side do proprietário e rota de pesquisa sob demanda, mas ainda não persiste dossiês nem implementa validação/revisão humana.
 - O produto permanece no Firebase Spark. Firebase Storage e Cloud Functions/Cloud Scheduler não fazem parte da arquitetura aprovada até aqui; qualquer necessidade futura depende de decisão específica.
 - A configuração e a implantação das Security Rules em produção permanecem uma etapa operacional separada, sujeita a revisão e autorização explícita.
 
@@ -87,29 +88,54 @@ Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizan
 
 Preservar os contratos de ocorrência e os limites de registro aprovados. Não adicionar registro individual de séries, repetições ou alterações de carga, cronômetro obrigatório, automação de circuitos ou marcações independentes para etapas de conjugados.
 
-## Planejamento futuro — etapas a detalhar
+## Incremento em andamento e planejamento futuro
 
-As etapas abaixo registram objetivos considerados para a evolução do produto. Não são especificações fechadas nem autorização para ampliar o escopo dos incrementos 0 a 5. Cada etapa deverá ter seu próprio levantamento, decisões de produto, critérios de aceitação e avaliação técnica.
+O Incremento 6 está em andamento. Os Incrementos 7 a 9 registram objetivos considerados para evolução do produto; não são especificações fechadas nem autorização para ampliar o escopo dos incrementos 0 a 5. Cada etapa futura deverá ter seu próprio levantamento, decisões de produto, critérios de aceitação e avaliação técnica.
 
-### Incremento 6 — Inteligência e enriquecimento dos exercícios
+### Incremento 6 — Inteligência e enriquecimento dos exercícios (em andamento)
 
-Enriquecer a biblioteca com informações complementares produzidas ou selecionadas com auxílio de IA, associadas a cada exercício.
+Enriquecer a biblioteca com informações complementares produzidas ou selecionadas com auxílio de IA, associadas a cada exercício, sem alterar silenciosamente sua identidade ou suas prescrições.
 
-Possíveis conteúdos:
+**Conteúdos aprovados para a primeira versão:**
 
-- **Orientações do treinador:** dicas de execução, postura, respiração, controle do movimento e erros comuns.
-- **Demonstrações em vídeo:** referências audiovisuais que ajudem a compreender a execução do exercício.
-- **Musculatura:** explicações sobre músculos principais, secundários e estabilizadores envolvidos.
-- **Articulações:** informações sobre articulações e movimentos articulares envolvidos.
-- **Biomecânica e cuidados:** explicações complementares sobre a mecânica do movimento e pontos de atenção.
+- **Orientações de execução:** postura, respiração, controle do movimento e erros comuns.
+- **Demonstrações em vídeo:** referências audiovisuais externas, com incorporação oficial quando permitida e fallback para abertura na plataforma.
+- **Musculatura:** músculos principais, secundários e estabilizadores envolvidos.
+- **Articulações:** articulações e movimentos articulares envolvidos.
+- **Biomecânica e cuidados:** explicações complementares e pontos de atenção.
+- **Fontes e rastreabilidade:** afirmações vinculadas às respectivas fontes, proveniência, modelo e histórico de revisão.
 
-Diretrizes iniciais para o planejamento:
+**Primeira fatia integrada — PR #17:**
 
-- Manter separados os dados próprios e estruturais do exercício e o conteúdo complementar gerado por IA.
-- O enriquecimento não deve alterar silenciosamente a identidade, as prescrições ou os dados cadastrados e revisados pelo usuário.
-- Prever rastreabilidade e revisão do conteúdo, incluindo referências/fontes quando aplicáveis e informação sobre sua geração ou atualização.
-- Avaliar qualidade, confiabilidade e segurança das orientações, especialmente em informações anatômicas e de execução.
-- As decisões de produto e os modelos-padrão de pesquisa/validação foram aprovados; consulte [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). A implementação continua condicionada à auditoria técnica, confirmação de disponibilidade/preços, segurança server-side, persistência e limites de custo.
+- Firebase Admin Auth valida o Firebase ID token e compara o UID com `FIREBASE_OWNER_UID`.
+- A rota `POST /api/exercises/enrichment/research` chama o Research Agent DeepSeek via OpenRouter com busca web limitada.
+- O contrato de dossiê registra afirmações, fontes, limitações, candidatos de mídia pendentes de revisão e metadados da geração.
+- A mídia permanece como referência externa; candidatos não são aprovados automaticamente.
+- O Admin SDK não lê nem grava Firestore nesta fatia.
+- O endpoint ainda devolve o dossiê sem persistência. Não há Validation Agent integrado nem interface de revisão humana. Não foi comprovada uma chamada real autenticada ao OpenRouter com credenciais provisionadas.
+
+**Próxima fatia: persistência e versionamento.**
+
+As decisões aprovadas em [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) estabelecem:
+- Agregado privado por exercício em `users/{uid}/exerciseEnrichments/{exerciseId}`, separado de `Exercise`.
+- Versões imutáveis de pesquisa/edição, pareceres imutáveis do Validation Agent e decisões humanas append-only.
+- Enriquecimento vinculado ao `exerciseId`; variações têm conteúdo independente e não herdam automaticamente o do exercício-base.
+- Leitura do exercício canônico pelo servidor usando o `exerciseId` recebido, sem confiar em nome enviado pelo cliente.
+- Operações de dados via Firestore REST com Firebase ID token do usuário; Admin SDK permanece restrito a verificar o token.
+- Idempotência e serialização de solicitações para evitar chamadas pagas duplicadas ou pesquisas concorrentes no mesmo exercício.
+- Security Rules explícitas para substituir a regra recursiva ampla de `users/{uid}`, permitindo proteger versões e eventos históricos contra atualização/exclusão.
+
+**Pendências antes de habilitar a integração:**
+
+- Ajustar o contrato da rota da primeira fatia para receber somente `exerciseId`; hoje ela ainda aceita `exerciseName` e deve resolver o nome canônico no documento privado.
+- Detalhar schemas, estados, projeção do estado atual e recuperação de solicitações interrompidas.
+- Definir limites concretos de custo/uso, tamanho e concorrência.
+- Implementar `fetch_dossier_source` com allowlist de URLs exatas e proteções SSRF para o Validation Agent.
+- Definir a política de retenção/exclusão do enriquecimento quando o exercício for removido.
+- Harmonizar o modelo do exercício com a decisão de nome original e nome em português.
+- Auditar Vercel Blob somente se arquivos próprios/licenciados forem armazenados. Não copiar mídia de terceiros.
+
+Firebase Spark permanece como restrição. Não introduzir Firebase Storage, Cloud Functions, Cloud Scheduler, serviços pagos adicionais ou deploy/configuração de produção sem decisão e autorização específicas.
 
 ### Incremento 7 — Integração opcional com Apple Health
 
@@ -186,7 +212,7 @@ Para cada incremento, executar as validações pertinentes ao escopo, revisar `g
 - Vercel Blob é candidato para imagens/GIFs próprios ou licenciados, condicionado à auditoria do uso no repositório dnncamargo/web-slideshow e a testes CRUD, MIME real, integridade, segurança e consistência.
 - GIFs são opcionais. YouTube e Instagram serão referências externas com incorporação oficial quando permitida e fallback para abertura na plataforma; não copiar vídeos de terceiros.
 - Separar conteúdo, fontes/metadados e arquivos. Firestore e Vercel Blob são candidatos para essas responsabilidades, sujeitos à auditoria. Firebase Spark permanece como restrição; não presumir serviços pagos, Storage ou tarefas agendadas.
-- Essas decisões são de produto. Modelos de dados, provedores, custos, periodicidade de verificação, armazenamento e contratos técnicos continuam sujeitos à AUDIT / EVIDENCE / DECISION antes da implementação.
+- As decisões de produto e arquitetura já aprovadas estão consolidadas em `AI-ENRICHMENT-DECISIONS.md`. A implementação de cada fatia ainda exige contratos detalhados, critérios de aceitação, revisão de segurança, limites concretos e validações antes de PR/merge.
 
 
 ## Índice de registros por incremento
