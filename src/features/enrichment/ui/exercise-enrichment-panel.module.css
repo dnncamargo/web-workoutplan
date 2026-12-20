@@ -56,6 +56,21 @@
 .requestNotice { align-items: center; flex-wrap: wrap; padding: 9px 10px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); background: var(--color-surface-muted); font-size: var(--font-caption); }
 .researchFooter { align-items: center; flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--color-border-subtle); }
 .researchFooter span { color: var(--color-text-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.validation { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-left: 3px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface-muted); }
+.validationHeader { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.validationState { margin: 3px 0 0; color: var(--color-text-primary); font-size: var(--font-secondary); font-weight: 600; }
+.validationBody { display: grid; gap: 10px; }
+.validationMeta { margin: 0; color: var(--color-text-secondary); font-size: var(--font-caption); }
+.validationLimitations { display: grid; gap: 4px; color: var(--color-text-secondary); font-size: var(--font-caption); }
+.validationLimitations p { margin: 0; line-height: 1.5; }
+.validationClaim { display: grid; gap: 6px; padding-top: 9px; border-top: 1px solid var(--color-border-subtle); }
+.validationClaim > strong { font-size: var(--font-secondary); line-height: 1.45; }
+.validationClaim > p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-secondary); line-height: 1.5; }
+.assessment { width: fit-content; padding: 3px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-badge); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-caption); font-weight: 600; }
+.validationSources { display: grid; gap: 4px; font-size: var(--font-caption); }
+.validationSources > span { color: var(--color-text-secondary); font-weight: 600; }
+.validationSources a { width: fit-content; color: var(--color-accent); overflow-wrap: anywhere; }
+.validationFootnote { margin: 0; color: var(--color-text-secondary); font-size: 11px; line-height: 1.5; }
 @media (max-width: 480px) {
   .content { padding: 11px; }
   .header, .versionHeading { align-items: flex-start; }

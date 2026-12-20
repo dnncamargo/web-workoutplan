@@ -1,5 +1,4 @@
 import {
-  VALIDATION_PROMPT_VERSION,
   validateValidationAgentOutput,
   type ValidationAgentOutput,
   type ValidationUsage,

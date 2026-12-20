@@ -280,6 +280,12 @@ O Validation Agent usa somente a ferramenta própria `fetch_dossier_source`, sem
 | `503` | Credencial/serviço indisponível ou falha de persistência. |
 | `504` | Lease expirado e resultado externo indeterminado; não iniciar uma nova chamada automaticamente. |
 
+### Leitura e apresentação do parecer
+
+O painel de enriquecimento lê `validationRuns` e `validations` da versão mais recente diretamente pelo Firebase Client SDK, sob as Security Rules do proprietário. A leitura escolhe o run mais recente por `createdAt` e, em empate ou data inválida, pelo `runId` em ordem lexicográfica. Um parecer só é exposto quando `runId`, `versionId` e `contentHash` coincidem com o run e a versão exibida, todas as afirmações correspondem exatamente às claims dessa versão e todas as fontes pertencem ao conjunto de fontes da mesma versão. Dados de outra versão/hash ou referências inconsistentes não são exibidos.
+
+O painel apresenta os estados não solicitada, em andamento, concluída, falha conhecida e resultado indeterminado. A validação só é iniciada por ação explícita e usa o POST existente com Firebase ID token; não há endpoint GET adicional nem repetição automática. O parecer mostra resumo, limitações, modelo, data, resultado e justificativa por afirmação e links para as fontes do dossiê. Ele é informativo e não altera decisões nem projeção da revisão humana.
+
 O `runId` não depende de uma chave aleatória enviada pelo cliente: é determinístico para a versão imutável e o par modelo/prompt. A repetição do POST, mesmo após reload, reutiliza o mesmo run.
 
 ### Consultar estado

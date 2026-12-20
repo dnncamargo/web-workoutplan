@@ -9,6 +9,7 @@ import {
   type ExerciseEnrichmentView,
 } from "@/features/enrichment/data/firestore-repository";
 import type { ResearchSource } from "@/features/enrichment/domain/model";
+import type { ValidationAssessment } from "@/features/enrichment/domain/validation-model";
 import {
   type ReviewDecisionAction,
   type ReviewFlagCategory,
@@ -99,6 +100,30 @@ function confidenceLabel(value: string): string {
       : "Confiança estimada baixa";
 }
 
+const assessmentLabels: Record<ValidationAssessment, string> = {
+  supported: "Sustentada",
+  partially_supported: "Parcialmente sustentada",
+  unsupported: "Sem suporte suficiente",
+  contradicted: "Contradita",
+  not_assessable: "Não foi possível avaliar",
+};
+
+function validationStateLabel(state: ExerciseEnrichmentView["automatedValidation"]["state"]): string {
+  switch (state) {
+    case "running": return "Em andamento";
+    case "completed": return "Concluída";
+    case "failed": return "Falha conhecida";
+    case "indeterminate": return "Resultado indeterminado";
+    default: return "Não solicitada";
+  }
+}
+
+function friendlyLimitations(limitations: string[]): string[] {
+  return limitations.map((item) => item.startsWith("validation_failed:")
+    ? "O serviço não conseguiu concluir a análise desta versão."
+    : item);
+}
+
 export function ExerciseEnrichmentPanel({
   ownerUid,
   exerciseId,
@@ -111,6 +136,7 @@ export function ExerciseEnrichmentPanel({
   const [view, setView] = useState<ExerciseEnrichmentView | null>(null);
   const [loading, setLoading] = useState(false);
   const [researching, setResearching] = useState(false);
+  const [validating, setValidating] = useState(false);
   const [savingItem, setSavingItem] = useState<string | null>(null);
   const [requestStatus, setRequestStatus] = useState<RequestStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -243,6 +269,40 @@ export function ExerciseEnrichmentPanel({
       setError(messageForError(checkError));
     } finally {
       setResearching(false);
+    }
+  }
+
+  async function startValidation() {
+    if (!user || user.uid !== ownerUid || !view?.latestVersionId || validating) return;
+    setValidating(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const token = await user.getIdToken();
+      const response = await fetch("/api/exercises/enrichment/validate", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ exerciseId, versionId: view.latestVersionId }),
+      });
+      if (response.status === 200 || response.status === 201) {
+        setFeedback("Parecer automatizado concluído. Atualizando a leitura…");
+      } else if (response.status === 202) {
+        setFeedback("A validação desta versão está em andamento.");
+      } else if (response.status === 502) {
+        setError("A validação terminou sem um parecer utilizável. Você pode consultar novamente o estado desta versão.");
+      } else if (response.status === 503) {
+        setError("O serviço de validação está indisponível no momento.");
+      } else if (response.status === 504) {
+        setError("Não foi possível confirmar o resultado da validação. O estado será mantido sem iniciar outra execução automaticamente.");
+      } else {
+        setError("Não foi possível iniciar a validação desta versão.");
+      }
+      await loadEnrichment();
+    } catch {
+      setError("A conexão foi interrompida durante a solicitação. Atualize o estado antes de decidir iniciar outra validação.");
+      await loadEnrichment();
+    } finally {
+      setValidating(false);
     }
   }
 
@@ -408,6 +468,45 @@ export function ExerciseEnrichmentPanel({
                 </span>
               </div>
               <p className={styles.summary}>{view.version.summary}</p>
+
+              <section className={styles.validation} aria-label="Parecer automatizado" aria-live="polite">
+                <div className={styles.validationHeader}>
+                  <div>
+                    <span className={styles.eyebrow}>PARECER AUTOMATIZADO · INFORMATIVO</span>
+                    <p className={styles.validationState}>{validationStateLabel(view.automatedValidation.state)}</p>
+                  </div>
+                  <button type="button" className={styles.secondaryButton} onClick={() => void startValidation()} disabled={validating || view.automatedValidation.state === "running" || !user || user.uid !== ownerUid}>
+                    {validating ? "Solicitando…" : view.automatedValidation.state === "running" ? "Validação em andamento" : "Validar afirmações"}
+                  </button>
+                </div>
+                {view.automatedValidation.state === "running" && <p className={styles.stateMessage}>A análise textual desta versão está em andamento. Atualize o painel para consultar o resultado.</p>}
+                {view.automatedValidation.state === "failed" && <p className={styles.stateMessage}>A validação não conseguiu produzir um parecer para esta versão.</p>}
+                {view.automatedValidation.state === "indeterminate" && <p className={styles.stateMessage}>A solicitação foi iniciada, mas o resultado não pôde ser confirmado. Nenhuma nova execução automática será iniciada.</p>}
+                {view.automatedValidation.state === "not_requested" && <p className={styles.stateMessage}>Ainda não há análise automatizada para esta versão.</p>}
+                {view.automatedValidation.state === "completed" && view.automatedValidation.validation && (() => {
+                  const validation = view.automatedValidation.validation;
+                  const assessments = new Map(validation.claimAssessments.map((item) => [item.claimId, item]));
+                  return <div className={styles.validationBody}>
+                    <p className={styles.summary}>{validation.summary}</p>
+                    <p className={styles.validationMeta}>Modelo: {validation.model} · Validado em {formatAccessedAt(validation.createdAt)}</p>
+                    {friendlyLimitations(validation.limitations).length > 0 && <div className={styles.validationLimitations}><strong>Limitações</strong>{friendlyLimitations(validation.limitations).map((item, index) => <p key={index}>{item}</p>)}</div>}
+                    {view.claims.map((claim) => {
+                      const assessment = assessments.get(claim.id);
+                      if (!assessment) return null;
+                      return <article className={styles.validationClaim} key={claim.id}>
+                        <strong>{claim.statement}</strong>
+                        <span className={styles.assessment}>{assessmentLabels[assessment.assessment]}</span>
+                        <p>{assessment.summary}</p>
+                        {assessment.sourceIds.length > 0 && <div className={styles.validationSources}><span>Fontes consultadas</span>{assessment.sourceIds.map((sourceId) => {
+                          const source = sourceById.get(sourceId);
+                          return source ? <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> : null;
+                        })}</div>}
+                      </article>;
+                    })}
+                  </div>;
+                })()}
+                <p className={styles.validationFootnote}>Este parecer automatizado não aprova nem rejeita conteúdo e não altera a revisão humana.</p>
+              </section>
 
               {view.version.limitations.length > 0 && (
                 <section className={styles.limitations} aria-label="Limitações da pesquisa">

@@ -18,6 +18,7 @@ import {
   type ReviewFlagCategory,
   type ReviewItemType,
 } from "../domain/model.ts";
+import { selectAutomatedValidation, type AutomatedValidationView, type PersistedValidationRecord, type ValidationRunRecord } from "../domain/validation-read-model.ts";
 
 type DocumentData = Record<string, unknown>;
 
@@ -43,6 +44,7 @@ export interface ExerciseEnrichmentView {
   claims: ResearchClaim[];
   sources: ResearchSource[];
   mediaCandidates: ResearchMediaCandidate[];
+  automatedValidation: AutomatedValidationView;
 }
 
 export interface RecordReviewDecisionInput {
@@ -123,16 +125,19 @@ export async function getExerciseEnrichment(
       claims: [],
       sources: [],
       mediaCandidates: [],
+      automatedValidation: { state: "not_requested", runId: null, validation: null },
     };
   }
   assertPathSegment(latestVersionId, "latestVersionId");
 
   const versionPath = rootPath + "/versions/" + latestVersionId;
-  const [versionSnapshot, claimSnapshot, sourceSnapshot, mediaSnapshot] = await Promise.all([
+  const [versionSnapshot, claimSnapshot, sourceSnapshot, mediaSnapshot, runSnapshot, validationSnapshot] = await Promise.all([
     getDoc(doc(db, versionPath)),
     getDocs(collection(db, versionPath + "/claims")),
     getDocs(collection(db, versionPath + "/sources")),
     getDocs(collection(db, versionPath + "/mediaCandidates")),
+    getDocs(collection(db, versionPath + "/validationRuns")),
+    getDocs(collection(db, versionPath + "/validations")),
   ]);
   if (!versionSnapshot.exists()) {
     throw new Error("A versão mais recente do enriquecimento não está disponível.");
@@ -169,6 +174,28 @@ export async function getExerciseEnrichment(
     if (data.id !== snapshot.id) throw new Error("A identidade de uma mídia não corresponde ao documento.");
     return data;
   }));
+  const validationRuns = runSnapshot.docs.map((snapshot) => {
+    const data = snapshot.data();
+    return {
+      id: snapshot.id,
+      versionId: String(data.versionId ?? ""),
+      contentHash: String(data.contentHash ?? ""),
+      status: data.status as ValidationRunRecord["status"],
+      createdAt: data.createdAt,
+    };
+  });
+  const validations = validationSnapshot.docs.map((snapshot) => ({
+    ...snapshot.data(),
+    id: snapshot.id,
+  }) as unknown as PersistedValidationRecord);
+  const automatedValidation = selectAutomatedValidation(
+    validationRuns,
+    validations,
+    latestVersionId,
+    version.contentHash,
+    claims,
+    sources,
+  );
 
   if (reviewProjection && reviewProjection.versionId !== latestVersionId) {
     throw new Error("O estado de revisão não corresponde à versão mais recente.");
@@ -183,6 +210,7 @@ export async function getExerciseEnrichment(
     claims,
     sources,
     mediaCandidates,
+    automatedValidation,
   };
 }
 

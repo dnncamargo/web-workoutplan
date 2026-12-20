@@ -15,7 +15,9 @@ Este documento registra as decisões aprovadas, o estado entregue e as próximas
 - A leitura do dossiê e a primeira revisão humana (aprovar/rejeitar/sinalizar) passaram por validação local e CI #143, antes desta fatia.
 - Esta fatia adiciona o Validation Agent Qwen exclusivamente textual, consulta SSRF-safe de fontes e persistência imutável de pareceres vinculados a `contentHash`. Run e parecer são atualizados atomicamente; repetição para a mesma versão/modelo/prompt não dispara outra chamada.
 - O Validation Agent limita as consultas de fonte e a saída total; o run usa lease de 360 segundos e uma invocação Node.js limitada a 300 segundos. Timeouts/desconexões após despacho são persistidos como `indeterminate`, sem retry automático.
-- O CI associado ao commit desta fatia deve ser verificado antes de sincronizar; a validação local do usuário e a homologação visual manual ainda estão pendentes. O painel ainda não exibe o parecer automatizado.
+- O painel existente agora apresenta a validação automatizada da versão atual e permite iniciá-la explicitamente. A leitura usa o Firebase Client SDK e Security Rules atuais, seleciona o run mais recente determinísticamente e rejeita pareceres com divergência de versão, hash, run, claims ou fontes. Os estados de ausência, execução, conclusão, falha e indeterminação são apresentados separadamente da revisão humana.
+- O parecer concluído mostra resumo, limitações, modelo, data e justificativa/resultado por afirmação, com links apenas para fontes relacionadas já persistidas. A apresentação não altera aprovações, rejeições, sinalizações nem `reviewProjection`.
+- Validação local desta entrega: `npm run test:domain` (116/116), `npm run test:firestore` (18/18), `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check` passaram. Os testes automatizados usam stubs/Firestore Emulator e não fizeram chamadas reais ao OpenRouter. A homologação visual manual em desktop/mobile continua pendente.
 - Não foi feita chamada real ao OpenRouter, configuração de credenciais, alteração em Firebase/Vercel ou deploy. A UI não foi homologada visualmente.
 - Os documentos normativos são **docs/AI-ENRICHMENT-DECISIONS.md** e **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**.
 
@@ -144,14 +146,9 @@ Não expandir automaticamente para chatbot, planejamento de treino por IA, diagn
 
 ## Próxima etapa de trabalho
 
-A próxima fatia recomendada é **exibir o parecer automatizado do Validation Agent dentro do painel de enriquecimento**, sempre separado dos estados de revisão humana:
-1. Ler os documentos `validations` da versão atual com acesso restrito ao proprietário.
-2. Exibir o resultado por afirmação (`supported`, `partially_supported`, `unsupported`, `contradicted`, `not_assessable`), o resumo, limitações e fontes consultadas.
-3. Exibir também estado ausente/em andamento/falha/indeterminado; não sugerir que validação automatizada equivale a aprovação.
-4. Manter a decisão humana append-only e a revisão de imagens/vídeos exclusivamente humana.
-5. Depois, implementar edição de afirmações em nova versão e histórico visual de versões/decisões.
+O parecer automatizado e sua execução explícita estão implementados no painel existente. A próxima fatia recomendada é implementar edição de afirmações em nova versão e histórico visual de versões/decisões. A revisão de imagens/vídeos continua exclusivamente humana.
 
-A fatia de Validation Agent/consulta de fontes deve ser validada localmente e pelo CI antes de iniciar a UI. Não fazer chamada real ao provedor, configurar credenciais, alterar Firebase/Vercel ou fazer deploy sem autorização operacional específica.
+Não fazer chamada real ao provedor, configurar credenciais, alterar Firebase/Vercel ou fazer deploy sem autorização operacional específica.
 
 
 ## Decisões de produto aprovadas nesta sessão
