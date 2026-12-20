@@ -67,10 +67,6 @@ export async function finalizeExerciseResearch(
   if (!Number.isFinite(now.getTime())) {
     throw new TypeError("Finalization time must be a valid Date.");
   }
-  if (dossier.exerciseId !== exerciseId || !versionId) {
-    return { kind: "invalid_dossier", code: "exercise_identity_mismatch" };
-  }
-
   const rootPath = "users/" + uid + "/exerciseEnrichments/" + exerciseId;
   const requestPath = rootPath + "/requests/" + requestId;
   const exercisePath = "users/" + uid + "/exercises/" + exerciseId;
@@ -142,6 +138,11 @@ export async function finalizeExerciseResearch(
       return { kind: "exercise_changed" };
     }
 
+    if (dossier.exerciseId !== exerciseId || !versionId) {
+      releaseWithFailure("invalid_dossier_identity");
+      return { kind: "invalid_dossier", code: "exercise_identity_mismatch" };
+    }
+
     if (versionDoc) {
       releaseWithFailure("version_id_conflict");
       return { kind: "version_conflict" };
@@ -152,6 +153,7 @@ export async function finalizeExerciseResearch(
       typeof latestVersionNumber !== "number" ||
       !Number.isSafeInteger(latestVersionNumber) ||
       latestVersionNumber < 0 ||
+      latestVersionNumber >= Number.MAX_SAFE_INTEGER ||
       (root.latestVersionId !== null &&
         typeof root.latestVersionId !== "string")
     ) {
