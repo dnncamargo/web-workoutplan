@@ -27,7 +27,7 @@ function serializedDocument(path: string, data: StoredDocument): FirestoreDocume
 
 function pathFromWrite(write: FirestoreWrite): string {
   const update = write.update as { name: string };
-  return update.name.split("/documents/")[1];
+  return update.name;
 }
 
 function dataFromWrite(write: FirestoreWrite): StoredDocument {
