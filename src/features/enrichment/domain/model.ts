@@ -317,7 +317,7 @@ export function applyReviewDecision(
   }
 
   const itemStates = { ...(projection.itemStates ?? {}) };
-  const previousStatus = itemStates[itemKey] ?? "pending";
+  const previousStatus: ReviewItemStatus | "pending" = itemStates[itemKey] ?? "pending";
   const nextStatus: ReviewItemStatus =
     action === "approve" ? "approved" : action === "reject" ? "rejected" : "flagged";
 
