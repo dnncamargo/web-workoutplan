@@ -7,7 +7,10 @@ import {
   recordExerciseEnrichmentDecision,
   createHumanEditVersion,
   getExerciseEnrichment,
+  getExerciseEnrichmentVersion,
+  getExerciseEnrichmentVersions,
   type ExerciseEnrichmentView,
+  type EnrichmentVersionHistory,
 } from "@/features/enrichment/data/firestore-repository";
 import type { ResearchClaim, ResearchSource } from "@/features/enrichment/domain/model";
 import type { ValidationAssessment } from "@/features/enrichment/domain/validation-model";
@@ -149,6 +152,9 @@ export function ExerciseEnrichmentPanel({
   const [editedStatement, setEditedStatement] = useState("");
   const [editedEvidenceSummary, setEditedEvidenceSummary] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
+  const [versionHistory, setVersionHistory] = useState<EnrichmentVersionHistory | null>(null);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
   const idempotencyKey = useRef<string | null>(null);
 
   async function loadEnrichment(options: { preserveError?: boolean } = {}) {
@@ -165,6 +171,12 @@ export function ExerciseEnrichmentPanel({
         exerciseId,
       );
       setView(result);
+      if (result?.latestVersionId) setSelectedVersionId(result.latestVersionId);
+      const history = await getExerciseEnrichmentVersions(getFirebaseFirestore(), ownerUid, exerciseId);
+      setVersionHistory(history);
+      if (result?.latestVersionId) {
+        setView(await getExerciseEnrichmentVersion(getFirebaseFirestore(), ownerUid, exerciseId, result.latestVersionId));
+      }
       if (result?.activeRequestId) {
         setRequestStatus((current) => current?.requestId === result.activeRequestId
           ? current
@@ -177,6 +189,21 @@ export function ExerciseEnrichmentPanel({
     }
   }
 
+  async function selectVersion(versionId: string) {
+    if (!versionId || versionId === selectedVersionId && view?.version?.versionId === versionId) return;
+    setSelectedVersionId(versionId);
+    setHistoryLoading(true);
+    setError(null);
+    try {
+      const details = await getExerciseEnrichmentVersion(getFirebaseFirestore(), ownerUid, exerciseId, versionId);
+      setView(details);
+    } catch (loadError) {
+      setError(messageForError(loadError));
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
   async function toggleExpanded() {
     const next = !expanded;
     setExpanded(next);
@@ -184,7 +211,7 @@ export function ExerciseEnrichmentPanel({
   }
 
   async function startResearch() {
-    if (!user || user.uid !== ownerUid || researching) return;
+    if (!user || user.uid !== ownerUid || (view?.latestVersionId && selectedVersionId !== view.latestVersionId) || researching) return;
     setResearching(true);
     setError(null);
     setFeedback(null);
@@ -278,7 +305,7 @@ export function ExerciseEnrichmentPanel({
   }
 
   async function startValidation() {
-    if (!user || user.uid !== ownerUid || !view?.latestVersionId || validating) return;
+    if (!user || user.uid !== ownerUid || !view?.latestVersionId || selectedVersionId !== view.latestVersionId || validating) return;
     setValidating(true);
     setError(null);
     setFeedback(null);
@@ -312,6 +339,7 @@ export function ExerciseEnrichmentPanel({
   }
 
   function beginClaimEdit(claim: ResearchClaim) {
+    if (!view?.latestVersionId || selectedVersionId !== view.latestVersionId) return;
     setError(null);
     setFeedback(null);
     setEditingClaimId(claim.id);
@@ -327,7 +355,7 @@ export function ExerciseEnrichmentPanel({
   }
 
   async function saveClaimEdit(claimId: string) {
-    if (!user || user.uid !== ownerUid || !view?.latestVersionId || savingEdit) return;
+    if (!user || user.uid !== ownerUid || !view?.latestVersionId || selectedVersionId !== view.latestVersionId || savingEdit) return;
     if (!editedStatement.trim() || !editedEvidenceSummary.trim()) {
       setError("Preencha a afirmação e a síntese de evidências.");
       return;
@@ -363,7 +391,7 @@ export function ExerciseEnrichmentPanel({
     category?: ReviewFlagCategory,
     note?: string,
   ) {
-    if (!user || user.uid !== ownerUid || !view?.latestVersionId) return;
+    if (!user || user.uid !== ownerUid || !view?.latestVersionId || selectedVersionId !== view.latestVersionId) return;
     const key = itemType + ":" + itemId;
     setSavingItem(key);
     setError(null);
@@ -417,13 +445,13 @@ export function ExerciseEnrichmentPanel({
           <span className={statusClass(status)}>{statusLabel(status)}</span>
         </div>
         <div className={styles.actionRow}>
-          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "approve")}>
+          <button type="button" className={styles.actionButton} disabled={selectedVersionId !== view.latestVersionId || Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "approve")}>
             {busy ? "Salvando…" : "Aprovar"}
           </button>
-          <button type="button" className={styles.actionButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "reject")}>
+          <button type="button" className={styles.actionButton} disabled={selectedVersionId !== view.latestVersionId || Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => void saveDecision(itemType, itemId, "reject")}>
             Rejeitar
           </button>
-          <button type="button" className={styles.flagButton} disabled={Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => openFlagEditor(itemType, itemId)}>
+          <button type="button" className={styles.flagButton} disabled={selectedVersionId !== view.latestVersionId || Boolean(savingItem) || savingEdit || editingClaimId !== null} onClick={() => openFlagEditor(itemType, itemId)}>
             Sinalizar
           </button>
         </div>
@@ -473,9 +501,26 @@ export function ExerciseEnrichmentPanel({
             </button>
           </header>
 
+          {versionHistory && versionHistory.versions.length > 0 && (
+            <section className={styles.history} aria-label="Histórico de versões">
+              <div className={styles.historyHeader}><h4>Histórico de versões</h4><span>{versionHistory.versions.length} versão{versionHistory.versions.length === 1 ? "" : "s"}</span></div>
+              <div className={styles.historyList}>
+                {versionHistory.versions.map((version) => {
+                  const current = version.versionId === versionHistory.currentVersionId;
+                  const selected = version.versionId === selectedVersionId;
+                  return <button type="button" key={version.versionId} className={selected ? styles.historyEntrySelected : styles.historyEntry} onClick={() => void selectVersion(version.versionId)} aria-pressed={selected}>
+                    <span><strong>Versão {version.versionNumber}</strong> · {version.origin === "human-edit" ? "Edição humana" : "Pesquisa"}{current ? " · Atual" : ""}</span>
+                    <small>{formatAccessedAt(version.createdAt)}{version.parentVersionId ? " · derivada de " + version.parentVersionId : ""}</small>
+                  </button>;
+                })}
+              </div>
+            </section>
+          )}
+
           {error && <InlineNotice tone="error">{error}</InlineNotice>}
           {feedback && <InlineNotice tone="success">{feedback}</InlineNotice>}
           {loading && <p className={styles.stateMessage} role="status">Carregando enriquecimento…</p>}
+          {historyLoading && <p className={styles.stateMessage} role="status">Carregando detalhes da versão…</p>}
 
           {requestStatus && (
             <div className={styles.requestNotice}>
@@ -506,6 +551,7 @@ export function ExerciseEnrichmentPanel({
 
           {!loading && view?.version && (
             <>
+              {selectedVersionId !== view.latestVersionId && <div className={styles.readOnlyNotice}>Consulta histórica somente leitura. Esta versão não pode ser editada, aprovada, rejeitada, sinalizada ou validada.</div>}
               <div className={styles.versionHeading}>
                 <div>
                   <span className={styles.eyebrow}>
@@ -533,7 +579,7 @@ export function ExerciseEnrichmentPanel({
                     <span className={styles.eyebrow}>PARECER AUTOMATIZADO · INFORMATIVO</span>
                     <p className={styles.validationState}>{validationStateLabel(view.automatedValidation.state)}</p>
                   </div>
-                  <button type="button" className={styles.secondaryButton} onClick={() => void startValidation()} disabled={validating || savingEdit || editingClaimId !== null || view.automatedValidation.state === "running" || !user || user.uid !== ownerUid}>
+                  <button type="button" className={styles.secondaryButton} onClick={() => void startValidation()} disabled={selectedVersionId !== view.latestVersionId || validating || savingEdit || editingClaimId !== null || view.automatedValidation.state === "running" || !user || user.uid !== ownerUid}>
                     {validating ? "Solicitando…" : view.automatedValidation.state === "running" ? "Validação em andamento" : "Validar afirmações"}
                   </button>
                 </div>
@@ -640,7 +686,7 @@ export function ExerciseEnrichmentPanel({
                           type="button"
                           className={styles.secondaryButton}
                           onClick={() => beginClaimEdit(claim)}
-                          disabled={!user || user.uid !== ownerUid || savingEdit || Boolean(savingItem)}
+                          disabled={selectedVersionId !== view.latestVersionId || !user || user.uid !== ownerUid || savingEdit || Boolean(savingItem)}
                         >
                           Editar afirmação
                         </button>
@@ -649,6 +695,12 @@ export function ExerciseEnrichmentPanel({
                     </article>
                   );
                 })}
+              </section>
+
+              <section className={styles.decisions} aria-label="Trilha de decisões humanas">
+                <h5>Trilha de decisões humanas</h5>
+                {(!view.decisions || view.decisions.length === 0) && <p className={styles.stateMessage}>Nenhuma decisão registrada nesta versão.</p>}
+                {view.decisions?.map((decision) => <article className={styles.decision} key={decision.id}><strong>Decisão #{decision.sequence} — {decision.action === "approve" ? "Aprovada" : decision.action === "reject" ? "Rejeitada" : "Sinalizada"}</strong><span>{decision.itemType === "claim" ? "Afirmação" : "Mídia"} · {decision.itemId} · {formatAccessedAt(decision.createdAt)}</span>{decision.flagCategory && <span>Categoria: {decision.flagCategory}</span>}{decision.note && <p>{decision.note}</p>}<small>Responsável: {decision.actorUid === ownerUid ? "Você" : decision.actorUid}</small></article>)}
               </section>
 
               <section className={styles.itemsSection} aria-labelledby={"media-" + exerciseId}>
@@ -675,7 +727,7 @@ export function ExerciseEnrichmentPanel({
               </section>
 
               <div className={styles.researchFooter}>
-                <button type="button" className={styles.secondaryButton} onClick={() => void startResearch()} disabled={!canStartResearch || hasPendingRequest || savingEdit || editingClaimId !== null}>
+                <button type="button" className={styles.secondaryButton} onClick={() => void startResearch()} disabled={selectedVersionId !== view.latestVersionId || !canStartResearch || hasPendingRequest || savingEdit || editingClaimId !== null}>
                   {researching ? "Pesquisando…" : "Solicitar nova pesquisa"}
                 </button>
                 <span>

@@ -20,6 +20,7 @@ import {
 } from "../domain/model.ts";
 import { selectAutomatedValidation, type AutomatedValidationView, type PersistedValidationRecord, type ValidationRunRecord } from "../domain/validation-read-model.ts";
 import { buildHumanEditVersion, type HumanEditSourceInput } from "../domain/human-edit-model.ts";
+import { deriveHistoricalItemStates, type HistoricalDecision } from "../domain/history-model.ts";
 
 type DocumentData = Record<string, unknown>;
 
@@ -50,6 +51,7 @@ export interface ExerciseEnrichmentView {
   sources: ResearchSource[];
   mediaCandidates: ResearchMediaCandidate[];
   automatedValidation: AutomatedValidationView;
+  decisions?: HistoricalDecision[];
 }
 
 export interface RecordReviewDecisionInput {
@@ -75,6 +77,16 @@ export interface CreateHumanEditVersionInput {
 export interface CreateHumanEditVersionResult {
   versionId: string;
   versionNumber: number;
+}
+
+export interface EnrichmentVersionHistory {
+  currentVersionId: string | null;
+  currentVersionNumber: number;
+  versions: PersistedResearchVersion[];
+}
+
+export interface EnrichmentVersionDetails extends ExerciseEnrichmentView {
+  decisions: HistoricalDecision[];
 }
 
 function assertPathSegment(value: string, label: string): void {
@@ -234,6 +246,80 @@ export async function getExerciseEnrichment(
     sources,
     mediaCandidates,
     automatedValidation,
+  };
+}
+
+function readPersistedVersion(data: DocumentData, snapshotId: string, exerciseId: string): PersistedResearchVersion {
+  if (data.versionId !== undefined && data.versionId !== snapshotId) throw new Error("A identidade da versão não corresponde ao documento.");
+  if (data.exerciseId !== undefined && data.exerciseId !== exerciseId) throw new Error("A versão não pertence ao exercício consultado.");
+  const versionNumber = Number(data.versionNumber);
+  if (!Number.isSafeInteger(versionNumber) || versionNumber < 1) throw new Error("O número da versão é inválido.");
+  return {
+    versionId: snapshotId, versionNumber,
+    origin: data.origin === "human-edit" ? "human-edit" : "research",
+    parentVersionId: typeof data.parentVersionId === "string" ? data.parentVersionId : null,
+    createdByUid: typeof data.createdByUid === "string" ? data.createdByUid : null,
+    editedClaimId: typeof data.editedClaimId === "string" ? data.editedClaimId : null,
+    exerciseId, exerciseNameAtGeneration: String(data.exerciseNameAtGeneration ?? ""),
+    summary: String(data.summary ?? ""),
+    limitations: Array.isArray(data.limitations) ? data.limitations.filter((item): item is string => typeof item === "string") : [],
+    locale: "pt-BR", contentHash: String(data.contentHash ?? ""),
+    generation: asRecord(data.generation, "Version generation metadata"), createdAt: data.createdAt,
+  };
+}
+
+export async function getExerciseEnrichmentVersions(db: Firestore, ownerUid: string, exerciseId: string): Promise<EnrichmentVersionHistory | null> {
+  assertPathSegment(ownerUid, "ownerUid"); assertPathSegment(exerciseId, "exerciseId");
+  const rootPath = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const rootSnapshot = await getDoc(doc(db, rootPath));
+  if (!rootSnapshot.exists()) return null;
+  const root = rootSnapshot.data();
+  const currentVersionId = typeof root.latestVersionId === "string" ? root.latestVersionId : null;
+  const currentVersionNumber = Number.isInteger(root.latestVersionNumber) ? Number(root.latestVersionNumber) : 0;
+  const snapshots = await getDocs(collection(db, rootPath + "/versions"));
+  const versions = snapshots.docs.map((snapshot) => readPersistedVersion(snapshot.data(), snapshot.id, exerciseId))
+    .sort((left, right) => right.versionNumber - left.versionNumber || right.versionId.localeCompare(left.versionId));
+  if (currentVersionId) {
+    const current = versions.find((version) => version.versionId === currentVersionId);
+    if (!current || current.versionNumber !== currentVersionNumber) throw new Error("O ponteiro da versão mais recente é inconsistente.");
+  }
+  return { currentVersionId, currentVersionNumber, versions };
+}
+
+export async function getExerciseEnrichmentVersion(db: Firestore, ownerUid: string, exerciseId: string, versionId: string): Promise<EnrichmentVersionDetails> {
+  assertPathSegment(ownerUid, "ownerUid"); assertPathSegment(exerciseId, "exerciseId"); assertPathSegment(versionId, "versionId");
+  const rootPath = "users/" + ownerUid + "/exerciseEnrichments/" + exerciseId;
+  const rootSnapshot = await getDoc(doc(db, rootPath));
+  if (!rootSnapshot.exists()) throw new Error("O enriquecimento não está disponível.");
+  const root = rootSnapshot.data();
+  const versionPath = rootPath + "/versions/" + versionId;
+  const [versionSnapshot, claimSnapshot, sourceSnapshot, mediaSnapshot, runSnapshot, validationSnapshot, decisionSnapshot] = await Promise.all([
+    getDoc(doc(db, versionPath)), getDocs(collection(db, versionPath + "/claims")), getDocs(collection(db, versionPath + "/sources")),
+    getDocs(collection(db, versionPath + "/mediaCandidates")), getDocs(collection(db, versionPath + "/validationRuns")),
+    getDocs(collection(db, versionPath + "/validations")), getDocs(collection(db, rootPath + "/decisions")),
+  ]);
+  if (!versionSnapshot.exists()) throw new Error("A versão histórica selecionada não está disponível.");
+  const version = readPersistedVersion(versionSnapshot.data(), versionId, exerciseId);
+  const claims = sortById(claimSnapshot.docs.map((snapshot) => { const data = snapshot.data(); const claim = data as ResearchClaim; if (claim.id !== snapshot.id || (typeof data.versionId === "string" && data.versionId !== versionId)) throw new Error("Uma afirmação histórica é inconsistente."); return claim; }));
+  const sources = sortById(sourceSnapshot.docs.map((snapshot) => { const data = snapshot.data(); const source = data as ResearchSource; if (source.id !== snapshot.id || (typeof data.versionId === "string" && data.versionId !== versionId)) throw new Error("Uma fonte histórica é inconsistente."); return source; }));
+  const mediaCandidates = sortById(mediaSnapshot.docs.map((snapshot) => { const data = snapshot.data(); const media = data as ResearchMediaCandidate; if (media.id !== snapshot.id || (typeof data.versionId === "string" && data.versionId !== versionId)) throw new Error("Uma mídia histórica é inconsistente."); if (!sources.some((source) => source.id === media.sourceId)) throw new Error("Uma mídia histórica referencia uma fonte ausente."); return media; }));
+  for (const claim of claims) if (claim.sourceIds.some((sourceId) => !sources.some((source) => source.id === sourceId))) throw new Error("Uma afirmação histórica referencia uma fonte ausente.");
+  const validationRuns = runSnapshot.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() })) as unknown as ValidationRunRecord[];
+  const validations = validationSnapshot.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() })) as unknown as PersistedValidationRecord[];
+  const decisions = decisionSnapshot.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }) as unknown as HistoricalDecision)
+    .filter((decision) => decision.versionId === versionId)
+    .sort((left, right) => Number(left.sequence) - Number(right.sequence) || left.id.localeCompare(right.id));
+  if (decisions.some((decision) => !Number.isSafeInteger(Number(decision.sequence)) || decision.sequence < 1 || decision.actorUid === undefined)) throw new Error("A trilha de decisões históricas é inconsistente.");
+  const states = deriveHistoricalItemStates(claims, mediaCandidates, decisions);
+  const approvedCount = states.filter((item) => item.status === "approved").length;
+  const rejectedCount = states.filter((item) => item.status === "rejected").length;
+  const flaggedCount = states.filter((item) => item.status === "flagged").length;
+  const pendingCount = states.length - approvedCount - rejectedCount - flaggedCount;
+  return {
+    latestVersionId: typeof root.latestVersionId === "string" ? root.latestVersionId : null,
+    latestVersionNumber: Number(root.latestVersionNumber ?? 0), activeRequestId: typeof root.activeRequestId === "string" ? root.activeRequestId : null,
+    reviewProjection: { versionId, state: pendingCount === states.length ? "not_started" : pendingCount === 0 ? "completed" : "in_progress", itemCount: states.length, pendingCount, approvedCount, rejectedCount, flaggedCount, itemStates: Object.fromEntries(states.filter((item) => item.status !== "pending").map((item) => [item.itemType + ":" + item.itemId, item.status as "approved" | "rejected" | "flagged"])), computedAt: null }, version, claims, sources, mediaCandidates,
+    automatedValidation: selectAutomatedValidation(validationRuns, validations, versionId, version.contentHash, claims, sources), decisions,
   };
 }
 

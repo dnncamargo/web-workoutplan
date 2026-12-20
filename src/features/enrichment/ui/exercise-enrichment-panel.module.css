@@ -86,6 +86,20 @@
 .claimEditForm textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .claimEditForm > p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-caption); line-height: 1.45; }
 .claimEditActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.history { display: grid; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--color-border-subtle); }
+.historyHeader { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.historyHeader h4 { margin: 0; font-size: var(--font-body-strong); }
+.historyHeader span, .historyEntry small { color: var(--color-text-secondary); font-size: var(--font-caption); }
+.historyList { display: grid; gap: 6px; }
+.historyEntry, .historyEntrySelected { display: grid; gap: 3px; padding: 9px 10px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-primary); text-align: left; cursor: pointer; }
+.historyEntrySelected { border-color: var(--color-primary); background: var(--color-surface-muted); }
+.historyEntry:focus-visible, .historyEntrySelected:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.readOnlyNotice { padding: 9px 10px; border: 1px solid var(--color-border-subtle); background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--font-caption); line-height: 1.5; }
+.decisions { display: grid; gap: 8px; }
+.decisions h5 { margin: 0; font-size: var(--font-body-strong); }
+.decision { display: grid; gap: 3px; padding: 9px 10px; border-left: 2px solid var(--color-border); background: var(--color-surface-muted); font-size: var(--font-caption); }
+.decision span, .decision small { color: var(--color-text-secondary); }
+.decision p { margin: 2px 0 0; line-height: 1.45; }
 @media (max-width: 480px) {
   .claimEditActions { display: grid; grid-template-columns: 1fr; }
   .claimEditActions > button { width: 100%; }
