@@ -238,7 +238,7 @@ test("successful finalization creates immutable version children and updates req
 
   assert.equal(dataFromWrite(claimWrite).versionId, versionId);
   assert.equal(dataFromWrite(sourceWrite).url, dossier.sources[0].url);
-  assert.equal(dataFromWrite(mediaWrite).versionId, undefined);
+  assert.equal(dataFromWrite(mediaWrite).versionId, versionId);
 
   const requestWrite = writeForPath(mock, requestPath);
   const rootWrite = writeForPath(mock, rootPath);
