@@ -208,7 +208,7 @@ test("successful finalization creates immutable version children and updates req
   assert.equal(result.root.latestVersionId, versionId);
   assert.equal(result.root.latestVersionNumber, 4);
   assert.equal(result.root.activeRequestId, null);
-  assert.equal(result.root.reviewProjection.pendingCount, 2);
+  assert.equal((result.root.reviewProjection as Record<string, unknown>).pendingCount, 2);
 
   assert.equal(mock.commits.length, 1);
   assert.equal(writes(mock).length, 6);
@@ -227,13 +227,13 @@ test("successful finalization creates immutable version children and updates req
 
   const version = dataFromWrite(versionWrite);
   assert.equal(version.versionNumber, 4);
-  assert.equal(version.contentHash.length, 64);
+  assert.equal(String(version.contentHash).length, 64);
   assert.notEqual(version.contentHash, "");
   assert.deepEqual(version.generation, {
     ...dossier.generation,
     requestId,
   });
-  const versionFields = (versionWrite?.update as { fields: FirestoreDocument["fields"] }).fields;
+  const versionFields = (versionWrite?.update as { fields: Record<string, Record<string, unknown>> }).fields;
   assert.equal(versionFields.createdAt.timestampValue, now.toISOString());
 
   assert.equal(dataFromWrite(claimWrite).versionId, versionId);
@@ -245,7 +245,7 @@ test("successful finalization creates immutable version children and updates req
   assert.equal(dataFromWrite(requestWrite).status, "succeeded");
   assert.equal(dataFromWrite(rootWrite).latestVersionNumber, 4);
   assert.equal(
-    (requestWrite?.update as { fields: FirestoreDocument["fields"] }).fields.finishedAt.timestampValue,
+    (requestWrite?.update as { fields: Record<string, Record<string, unknown>> }).fields.finishedAt.timestampValue,
     now.toISOString(),
   );
 });
@@ -338,6 +338,27 @@ test("invalid cross-version source references fail without creating partial vers
   assert.equal(writes(mock).length, 2);
   assert.equal(writeForPath(mock, versionPath), undefined);
   assert.equal(dataFromWrite(writeForPath(mock, requestPath)).status, "failed");
+});
+
+test("an orphaned child document blocks publication without overwriting immutable content", async () => {
+  const documents = initial();
+  documents[versionPath + "/claims/claim-1"] = {
+    versionId,
+    id: "claim-1",
+    statement: "pre-existing content",
+  };
+  const mock = createFirestoreMock(documents);
+  const db = new FirestoreRest("test-project", "owner-token", mock.fetchImpl);
+
+  const result = await finalizeExerciseResearch(db, input());
+
+  assert.equal(result.kind, "version_conflict");
+  assert.equal(writes(mock).length, 2);
+  assert.equal(writeForPath(mock, versionPath), undefined);
+  assert.equal(writeForPath(mock, versionPath + "/claims/claim-1"), undefined);
+  assert.equal(dataFromWrite(writeForPath(mock, requestPath)).status, "failed");
+  assert.equal((dataFromWrite(writeForPath(mock, requestPath)).failure as Record<string, unknown>).code, "version_child_id_conflict");
+  assert.equal(dataFromWrite(writeForPath(mock, rootPath)).activeRequestId, null);
 });
 
 test("missing exercise fails and releases the request lock", async () => {
