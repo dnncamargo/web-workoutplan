@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
-import { FirestoreRest, decodeDocument, writeDocument } from "@/features/enrichment/server/firestore-rest";
+import { FirestoreRest, decodeDocument } from "@/features/enrichment/server/firestore-rest";
 import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
 import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
 import { startExerciseResearch } from "@/features/enrichment/server/research-start";
 import { finalizeExerciseResearch } from "@/features/enrichment/server/research-finalization";
+import { failExerciseResearch } from "@/features/enrichment/server/research-failure";
 
 export const runtime = "nodejs";
 const LIMIT = 16 * 1024;
@@ -45,9 +46,7 @@ export async function POST(request: Request): Promise<Response> {
   let body: unknown; try { body = await readBounded(request); } catch (e) { return json({ error: "invalid_body" }, (e as { status?: number }).status ?? 400); }
   if (validateExerciseResearchRequest(body).length) return json({ error: "invalid_body" }, 400);
   const { exerciseId } = body as { exerciseId: string };
-  const rootPath = `users/${auth.uid}/exerciseEnrichments/${exerciseId}`;
   const requestId = hash([auth.uid, exerciseId, "research", key]);
-  const reqPath = `${rootPath}/requests/${requestId}`;
   const fingerprint = hash({ exerciseId });
 
   try {
@@ -121,11 +120,38 @@ export async function POST(request: Request): Promise<Response> {
       return json(data);
     }
 
-    const root = start.root;
     const reservation = start.request;
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
-    catch (e) { const indeterminate = e instanceof OpenRouterResearchError && ["timeout", "upstream"].includes(e.kind); await db.commit([writeDocument(reqPath, { ...reservation, status: indeterminate ? "indeterminate" : "failed", finishedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), failure: { code: indeterminate ? "provider_indeterminate" : "provider_failed" } }), writeDocument(rootPath, { ...root, activeRequestId: null, activeRequestLeaseExpiresAt: null, updatedAt: new Date().toISOString() })]); return json({ requestId, status: indeterminate ? "indeterminate" : "failed" }, indeterminate ? 504 : 502); }
+    catch (error) {
+      const indeterminate = error instanceof OpenRouterResearchError &&
+        ["timeout", "upstream"].includes(error.kind);
+      const failure = await failExerciseResearch(db, {
+        uid: auth.uid,
+        exerciseId,
+        requestId,
+        status: indeterminate ? "indeterminate" : "failed",
+        failureCode: indeterminate ? "provider_indeterminate" : "provider_failed",
+        now: new Date(),
+      });
+      if (failure.kind === "updated") {
+        return json(
+          { requestId, status: failure.status },
+          indeterminate ? 504 : 502,
+        );
+      }
+      if (failure.kind === "already_terminal") {
+        return json(
+          { requestId, status: failure.status },
+          failure.status === "indeterminate" ? 504 : 200,
+        );
+      }
+      if (failure.kind === "lock_lost") {
+        return json({ error: "research_lock_lost" }, 409);
+      }
+      if (failure.kind === "not_found") return json({ error: "not_found" }, 404);
+      return json({ error: "invalid_request_state", status: failure.status }, 409);
+    }
     const versionId = hash([requestId, dossier.id]);
     const finalized = await finalizeExerciseResearch(db, {
       uid: auth.uid,
