@@ -9,6 +9,7 @@ import {
 } from "../domain/model.ts";
 
 const OPENROUTER_RESPONSES_URL = "https://openrouter.ai/api/v1/responses";
+const MAX_OUTPUT_TOKENS = 8_000;
 
 const outputSchema = {
   type: "object",
@@ -66,6 +67,7 @@ interface OpenRouterUsage {
 
 interface OpenRouterResponse {
   status?: string;
+  incomplete_details?: { reason?: string } | null;
   output?: Array<{
     type?: string;
     content?: Array<{
@@ -172,7 +174,7 @@ export async function runExerciseResearch(args: {
       body: JSON.stringify({
         model: args.model,
         input,
-        max_output_tokens: 4500,
+        max_output_tokens: MAX_OUTPUT_TOKENS,
         max_tool_calls: 3,
         stream: false,
         provider: { require_parameters: true },
@@ -215,6 +217,19 @@ export async function runExerciseResearch(args: {
 
   if (!response.ok) {
     throw new OpenRouterResearchError("OpenRouter rejected the research request.", "upstream");
+  }
+  if (payload.status === "incomplete") {
+    const reason = payload.incomplete_details?.reason;
+    if (reason === "max_output_tokens") {
+      throw new OpenRouterResearchError(
+        "OpenRouter truncated the research response at max_output_tokens.",
+        "invalid_response",
+      );
+    }
+    throw new OpenRouterResearchError(
+      "OpenRouter returned an incomplete research response.",
+      "invalid_response",
+    );
   }
   if (payload.status && payload.status !== "completed") {
     throw new OpenRouterResearchError("OpenRouter did not complete the research response.", "invalid_response");
