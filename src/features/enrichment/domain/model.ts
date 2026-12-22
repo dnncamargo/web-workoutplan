@@ -1,4 +1,16 @@
-export const RESEARCH_PROMPT_VERSION = "exercise-research-v1";
+export const RESEARCH_PROMPT_VERSION = "exercise-research-v2";
+
+export const RESEARCH_OUTPUT_LIMITS = {
+  summaryChars: 1200,
+  claims: 12,
+  statementChars: 450,
+  evidenceSummaryChars: 600,
+  sourcesPerClaim: 3,
+  mediaCandidates: 3,
+  mediaTitleChars: 180,
+  limitations: 6,
+  limitationChars: 500,
+} as const;
 
 export const researchTopics = [
   "execution",
@@ -135,10 +147,10 @@ export function validateResearchAgentOutput(value: unknown): string[] {
   if (!hasOnlyKeys(value, ["summary", "claims", "mediaCandidates", "limitations"])) {
     errors.push("research output contains unknown fields");
   }
-  if (!isNonEmptyString(value.summary, 3000)) errors.push("summary is invalid");
+  if (!isNonEmptyString(value.summary, RESEARCH_OUTPUT_LIMITS.summaryChars)) errors.push("summary is invalid");
 
-  if (!Array.isArray(value.claims) || value.claims.length > 24) {
-    errors.push("claims must be an array with at most 24 items");
+  if (!Array.isArray(value.claims) || value.claims.length > RESEARCH_OUTPUT_LIMITS.claims) {
+    errors.push(`claims must be an array with at most ${RESEARCH_OUTPUT_LIMITS.claims} items`);
   } else {
     value.claims.forEach((claim, index) => {
       if (!isRecord(claim)) {
@@ -149,18 +161,18 @@ export function validateResearchAgentOutput(value: unknown): string[] {
         errors.push(`claims[${index}] contains unknown fields`);
       }
       if (!researchTopics.includes(claim.topic as ResearchTopic)) errors.push(`claims[${index}].topic is invalid`);
-      if (!isNonEmptyString(claim.statement, 700)) errors.push(`claims[${index}].statement is invalid`);
-      if (!isNonEmptyString(claim.evidenceSummary, 1200)) errors.push(`claims[${index}].evidenceSummary is invalid`);
+      if (!isNonEmptyString(claim.statement, RESEARCH_OUTPUT_LIMITS.statementChars)) errors.push(`claims[${index}].statement is invalid`);
+      if (!isNonEmptyString(claim.evidenceSummary, RESEARCH_OUTPUT_LIMITS.evidenceSummaryChars)) errors.push(`claims[${index}].evidenceSummary is invalid`);
       if (!["low", "medium", "high"].includes(String(claim.confidence))) errors.push(`claims[${index}].confidence is invalid`);
-      if (!Array.isArray(claim.sourceUrls) || claim.sourceUrls.length > 8 ||
+      if (!Array.isArray(claim.sourceUrls) || claim.sourceUrls.length > RESEARCH_OUTPUT_LIMITS.sourcesPerClaim ||
         !claim.sourceUrls.every((url) => isHttpsUrl(url))) {
-        errors.push(`claims[${index}].sourceUrls must contain at most 8 HTTPS URLs`);
+        errors.push(`claims[${index}].sourceUrls must contain at most ${RESEARCH_OUTPUT_LIMITS.sourcesPerClaim} HTTPS URLs`);
       }
     });
   }
 
-  if (!Array.isArray(value.mediaCandidates) || value.mediaCandidates.length > 8) {
-    errors.push("mediaCandidates must be an array with at most 8 items");
+  if (!Array.isArray(value.mediaCandidates) || value.mediaCandidates.length > RESEARCH_OUTPUT_LIMITS.mediaCandidates) {
+    errors.push(`mediaCandidates must be an array with at most ${RESEARCH_OUTPUT_LIMITS.mediaCandidates} items`);
   } else {
     value.mediaCandidates.forEach((candidate, index) => {
       if (!isRecord(candidate)) {
@@ -171,15 +183,15 @@ export function validateResearchAgentOutput(value: unknown): string[] {
         errors.push(`mediaCandidates[${index}] contains unknown fields`);
       }
       if (!["image", "video"].includes(String(candidate.kind))) errors.push(`mediaCandidates[${index}].kind is invalid`);
-      if (!isNonEmptyString(candidate.title, 180)) errors.push(`mediaCandidates[${index}].title is invalid`);
+      if (!isNonEmptyString(candidate.title, RESEARCH_OUTPUT_LIMITS.mediaTitleChars)) errors.push(`mediaCandidates[${index}].title is invalid`);
       if (!isHttpsUrl(candidate.url)) errors.push(`mediaCandidates[${index}].url must be HTTPS`);
       if (!isHttpsUrl(candidate.sourceUrl)) errors.push(`mediaCandidates[${index}].sourceUrl must be HTTPS`);
     });
   }
 
-  if (!Array.isArray(value.limitations) || value.limitations.length > 12 ||
-    !value.limitations.every((item) => isNonEmptyString(item, 500))) {
-    errors.push("limitations must contain at most 12 non-empty strings");
+  if (!Array.isArray(value.limitations) || value.limitations.length > RESEARCH_OUTPUT_LIMITS.limitations ||
+    !value.limitations.every((item) => isNonEmptyString(item, RESEARCH_OUTPUT_LIMITS.limitationChars))) {
+    errors.push(`limitations must contain at most ${RESEARCH_OUTPUT_LIMITS.limitations} non-empty strings`);
   }
   return errors;
 }
