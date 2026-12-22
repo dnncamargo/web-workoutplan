@@ -542,7 +542,7 @@ test("research dossier links claims only to URLs cited by OpenRouter and keeps u
       title: "Fonte institucional",
       excerpt: "Trecho citado.",
     }],
-    generation: { model: "deepseek/deepseek-v4.1-flash-1214", promptVersion: "exercise-research-v1", inputTokens: 10, outputTokens: 20, webSearchRequests: 1 },
+    generation: { model: "deepseek/deepseek-v4.1-flash-1214", promptVersion: "exercise-research-v2", inputTokens: 10, outputTokens: 20, webSearchRequests: 1 },
     id: "dossier-1",
     createdAt: "2026-12-19T12:00:00.000Z",
   });
