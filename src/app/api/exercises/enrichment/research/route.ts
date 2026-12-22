@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { authenticateOwnerRequest } from "@/features/auth/server/server-auth";
 import { decodeDocument } from "@/features/enrichment/server/firestore-rest";
 import { createOwnerFirestoreStore } from "@/features/enrichment/server/firestore-admin";
-import { validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
+import { RESEARCH_PROMPT_VERSION, validateExerciseResearchRequest } from "@/features/enrichment/domain/model";
 import { runExerciseResearch, OpenRouterResearchError } from "@/features/enrichment/server/openrouter-research";
 import { reserveExerciseResearch } from "@/features/enrichment/server/research-reservation";
 import { startExerciseResearch } from "@/features/enrichment/server/research-start";
@@ -59,7 +59,7 @@ export async function POST(request: Request): Promise<Response> {
       idempotencyKeyHash: hash(key),
       now,
       model,
-      promptVersion: "exercise-research-v1",
+      promptVersion: RESEARCH_PROMPT_VERSION,
     });
 
     if (reserved.kind === "not_found") return json({ error: "not_found" }, 404);
