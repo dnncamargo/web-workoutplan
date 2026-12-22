@@ -1,6 +1,7 @@
 import {
   createExerciseResearchDossier,
   RESEARCH_PROMPT_VERSION,
+  RESEARCH_OUTPUT_LIMITS,
   validateResearchAgentOutput,
   type ExerciseResearchDossier,
   type ExerciseResearchRequest,
@@ -16,39 +17,47 @@ const outputSchema = {
   additionalProperties: false,
   required: ["summary", "claims", "mediaCandidates", "limitations"],
   properties: {
-    summary: { type: "string" },
+    summary: { type: "string", maxLength: RESEARCH_OUTPUT_LIMITS.summaryChars },
     claims: {
       type: "array",
-      maxItems: 24,
+      maxItems: RESEARCH_OUTPUT_LIMITS.claims,
       items: {
         type: "object",
         additionalProperties: false,
         required: ["topic", "statement", "evidenceSummary", "confidence", "sourceUrls"],
         properties: {
           topic: { type: "string", enum: ["execution", "musculature", "joints", "biomechanics", "safety"] },
-          statement: { type: "string" },
-          evidenceSummary: { type: "string" },
+          statement: { type: "string", maxLength: RESEARCH_OUTPUT_LIMITS.statementChars },
+          evidenceSummary: { type: "string", maxLength: RESEARCH_OUTPUT_LIMITS.evidenceSummaryChars },
           confidence: { type: "string", enum: ["low", "medium", "high"] },
-          sourceUrls: { type: "array", items: { type: "string" }, maxItems: 8 },
+          sourceUrls: {
+            type: "array",
+            items: { type: "string", maxLength: 2048 },
+            maxItems: RESEARCH_OUTPUT_LIMITS.sourcesPerClaim,
+          },
         },
       },
     },
     mediaCandidates: {
       type: "array",
-      maxItems: 8,
+      maxItems: RESEARCH_OUTPUT_LIMITS.mediaCandidates,
       items: {
         type: "object",
         additionalProperties: false,
         required: ["kind", "title", "url", "sourceUrl"],
         properties: {
           kind: { type: "string", enum: ["image", "video"] },
-          title: { type: "string" },
-          url: { type: "string" },
-          sourceUrl: { type: "string" },
+          title: { type: "string", maxLength: RESEARCH_OUTPUT_LIMITS.mediaTitleChars },
+          url: { type: "string", maxLength: 2048 },
+          sourceUrl: { type: "string", maxLength: 2048 },
         },
       },
     },
-    limitations: { type: "array", maxItems: 12, items: { type: "string" } },
+    limitations: {
+      type: "array",
+      maxItems: RESEARCH_OUTPUT_LIMITS.limitations,
+      items: { type: "string", maxLength: RESEARCH_OUTPUT_LIMITS.limitationChars },
+    },
   },
 } as const;
 
@@ -150,6 +159,11 @@ export async function runExerciseResearch(args: {
     "A confiança é uma estimativa de trabalho do agente, não uma certificação científica. Distinga fatos apoiados, sínteses e incertezas.",
     "Não ofereça diagnóstico, reabilitação, prescrição personalizada ou promessa de prevenção de lesões. Não transforme pontos de atenção em aconselhamento médico.",
     "Referências visuais são candidatas não aprovadas. sourceUrl deve ser uma URL exata de página retornada pela pesquisa; url é o endereço HTTPS do recurso e pode ser diferente. Só inclua o recurso quando a página ou o resultado pesquisado identificar esse recurso; nunca invente links.",
+    "Produza uma resposta compacta e útil. Não repita no resumo o conteúdo detalhado das afirmações.",
+    "Limites obrigatórios: resumo até 1.200 caracteres; até 12 afirmações; cada afirmação até 450 caracteres; cada evidência até 600 caracteres; até 3 URLs de fonte por afirmação; até 3 candidatos visuais; até 6 limitações com até 500 caracteres cada.",
+    "Cubra somente os tópicos aplicáveis entre execução, musculatura, articulações, biomecânica e segurança. Prefira uma ou duas afirmações objetivas por tópico relevante, sem preencher categorias com informação especulativa.",
+    "Cada afirmação deve conter uma informação verificável e uma evidência breve. Não inclua introduções, conclusões repetidas, listas extensas, explicações do processo de raciocínio ou texto fora do JSON.",
+    "Se não houver fonte suficiente para uma afirmação, declare a limitação em vez de alongar ou completar por inferência.",
     "Devolva apenas o objeto JSON conforme o schema solicitado. Todo texto deve estar em pt-BR.",
   ].join("\n");
 
@@ -175,6 +189,7 @@ export async function runExerciseResearch(args: {
         model: args.model,
         input,
         max_output_tokens: MAX_OUTPUT_TOKENS,
+        reasoning: { effort: "low" },
         max_tool_calls: 3,
         stream: false,
         provider: { require_parameters: true },
