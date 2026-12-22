@@ -348,23 +348,32 @@ Repetir o POST com a mesma chave devolve o estado persistido. O cliente mantém 
 | Pesquisas ativas por exercício | 1 |
 | Buscas Exa por pesquisa | 3 |
 | Resultados totais de busca | 10 |
-| Tokens de saída por pesquisa | 4.500 |
+| Tokens de saída por pesquisa | 8.000 (inclui tokens de raciocínio) |
 | Afirmações por versão | 24 |
 | Fontes por versão | 20 |
 | Fontes associadas por afirmação | 8 |
-| Candidatos de mídia por versão | 8 |
+| Candidatos de mídia por versão — teto de persistência | 8 |
+| Candidatos visuais por saída do Research Agent | 3 |
 | Validação automática padrão | 1 run por versão + contentHash/modelo/prompt; repetição da mesma combinação reutiliza o resultado. |
 | Validation Agent | até 3 rodadas da Responses API, 4 consultas de fonte por parecer e 4.500 tokens de saída totais. |
 | Consulta de fonte | HTTPS em porta 443, até 2 redirects exatos permitidos, 7 segundos por DNS/consulta, 128 KiB por resposta e 8.000 caracteres de texto por fonte. |
 | Duração do Route Handler | 300 segundos no runtime Node.js; o lease de 360 segundos permite recuperar lazy após o limite da invocação. |
 | Lease de validação | 360 segundos; expiração lazy encerra como `indeterminate`, sem reenvio automático. |
-| Texto de uma afirmação | 700 caracteres |
-| Resumo de evidência | 1.200 caracteres |
+| Afirmações por saída do Research Agent | 12 |
+| Fontes por afirmação retornadas pelo Research Agent | 3 |
+| Resumo do Research Agent | 1.200 caracteres |
+| Texto de uma afirmação do Research Agent | 450 caracteres |
+| Resumo de evidência do Research Agent | 600 caracteres |
+| Limitações retornadas pelo Research Agent | até 6 itens de 500 caracteres |
+| Texto de uma afirmação — teto de persistência | 700 caracteres |
+| Resumo de evidência — teto de persistência | 1.200 caracteres |
 | Trecho de fonte | 2.400 caracteres |
 | Texto de resumo da versão | 3.000 caracteres |
 | Corpo HTTP | 16 KiB |
 | Documento Firestore individual — orçamento interno | 32 KiB |
 | Versão completa — orçamento agregado interno | 256 KiB |
+
+O Research Agent usa `exercise-research-v2`, `reasoning.effort=low` e limites de saída aplicados no prompt, JSON Schema e validador de domínio. Os limites de saída gerada são deliberadamente menores que os tetos de persistência/versionamento, que permanecem como salvaguardas para conteúdo legado ou futuras edições humanas. Os 8.000 tokens de saída incluem os tokens de raciocínio.
 
 Os 32 KiB por documento e 256 KiB por versão são limites internos conservadores, não limites máximos do Firestore. O limite técnico documentado de um documento Firestore Standard é 1 MiB; validar o tamanho serializado UTF-8 antes de gravar e manter margem para metadados.
 
