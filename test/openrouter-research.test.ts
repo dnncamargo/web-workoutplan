@@ -59,14 +59,21 @@ test("research requests allow 8000 output tokens and accept a completed dossier"
   assert.equal(requestBody?.max_output_tokens, 8_000);
   assert.deepEqual(requestBody?.reasoning, { effort: "low" });
   assert.equal(requestBody?.model, "deepseek/deepseek-v4.1-flash-1214");
-  const text = requestBody?.text as { format?: { schema?: Record<string, unknown> } };
-  const schema = text.format?.schema as {
-    properties?: Record<string, { maxLength?: number; maxItems?: number; items?: { maxLength?: number } }>;
+  const text = requestBody?.text as { format?: { schema?: Record<string, unknown> } } | undefined;
+  type SchemaNode = {
+    maxLength?: number;
+    maxItems?: number;
+    items?: SchemaNode;
+    properties?: Record<string, SchemaNode>;
   };
-  assert.equal(schema.properties?.summary?.maxLength, 1_200);
-  assert.equal(schema.properties?.claims?.maxItems, 12);
-  assert.equal(schema.properties?.mediaCandidates?.maxItems, 3);
-  assert.equal(schema.properties?.limitations?.maxItems, 6);
+  const schema = text?.format?.schema as { properties?: Record<string, SchemaNode> } | undefined;
+  assert.equal(schema?.properties?.summary?.maxLength, 1_200);
+  assert.equal(schema?.properties?.claims?.maxItems, 12);
+  assert.equal(schema?.properties?.claims?.items?.properties?.statement?.maxLength, 450);
+  assert.equal(schema?.properties?.claims?.items?.properties?.evidenceSummary?.maxLength, 600);
+  assert.equal(schema?.properties?.claims?.items?.properties?.sourceUrls?.maxItems, 3);
+  assert.equal(schema?.properties?.mediaCandidates?.maxItems, 3);
+  assert.equal(schema?.properties?.limitations?.maxItems, 6);
   assert.equal(dossier.id, "research-test-id");
   assert.equal(dossier.summary, validOutput.summary);
   assert.equal(dossier.generation.promptVersion, "exercise-research-v2");
@@ -187,4 +194,89 @@ test("research sends concise-output instructions and uses prompt version 2", asy
   assert.match(String(requestBody?.input), /até 12 afirmações/);
   assert.match(String(requestBody?.input), /Não inclua .*processo de raciocínio/);
   assert.equal(dossier.generation.promptVersion, "exercise-research-v2");
+});
+
+
+test("research rejects individual fields that exceed the compact output contract", async () => {
+  const invalidOutputs = [
+    {
+      ...validOutput,
+      summary: "s".repeat(1201),
+    },
+    {
+      ...validOutput,
+      claims: [{
+        topic: "execution",
+        statement: "s".repeat(451),
+        evidenceSummary: "Evidência breve.",
+        confidence: "medium",
+        sourceUrls: [],
+      }],
+    },
+    {
+      ...validOutput,
+      claims: [{
+        topic: "execution",
+        statement: "Execução controlada.",
+        evidenceSummary: "e".repeat(601),
+        confidence: "medium",
+        sourceUrls: [],
+      }],
+    },
+    {
+      ...validOutput,
+      claims: [{
+        topic: "execution",
+        statement: "Execução controlada.",
+        evidenceSummary: "Evidência breve.",
+        confidence: "medium",
+        sourceUrls: [
+          "https://example.org/1",
+          "https://example.org/2",
+          "https://example.org/3",
+          "https://example.org/4",
+        ],
+      }],
+    },
+    {
+      ...validOutput,
+      mediaCandidates: Array.from({ length: 4 }, (_, index) => ({
+        kind: "image",
+        title: "Imagem " + index,
+        url: "https://example.org/image-" + index,
+        sourceUrl: "https://example.org/source-" + index,
+      })),
+    },
+    {
+      ...validOutput,
+      limitations: Array.from({ length: 7 }, (_, index) => "Limitação " + index),
+    },
+  ];
+
+  for (const output of invalidOutputs) {
+    const fetchImpl = (async () => jsonResponse({
+      status: "completed",
+      output: [{
+        type: "message",
+        content: [{
+          type: "output_text",
+          text: JSON.stringify(output),
+          annotations: [],
+        }],
+      }],
+    })) as typeof fetch;
+
+    await assert.rejects(
+      runExerciseResearch({
+        request,
+        apiKey: "test-secret",
+        model: "deepseek/deepseek-v4.1-flash-1214",
+        fetchImpl,
+      }),
+      (error: unknown) =>
+        error instanceof OpenRouterResearchError &&
+        error.kind === "invalid_response" &&
+        error.message.includes("schema"),
+    );
+  }
 });
