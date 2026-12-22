@@ -122,6 +122,13 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 - A service account precisa de permissões IAM de privilégio mínimo para iniciar transações, ler/listar documentos e criar/atualizar documentos. Não conceder Editor, Owner ou permissões de exclusão. Preferir papel personalizado com datastore.databases.get, datastore.entities.get, datastore.entities.list, datastore.entities.create e datastore.entities.update.
 - Respostas para exercício inexistente ou não pertencente ao proprietário não devem revelar dados de outra conta.
 
+**Contrato de saída do Research Agent — exercício-research-v2:**
+
+- Usar o modelo configurado, com padrão `deepseek/deepseek-v4.1-flash-1214`, esforço de raciocínio `low` e orçamento de saída de 8.000 tokens (inclui raciocínio).
+- O prompt e o JSON Schema limitam o dossiê a 12 afirmações, 3 fontes por afirmação, 3 candidatos visuais, resumo de 1.200 caracteres e evidências de 600 caracteres por afirmação.
+- Os mesmos limites são verificados pelo validador de domínio. Respostas truncadas ou fora do schema não são persistidas como versões válidas.
+- Alterações nesses limites exigem nova versão de prompt/schema e testes correspondentes; os tetos maiores de persistência continuam sendo salvaguardas, não metas de geração.
+
 **Idempotência, concorrência e custo:**
 
 - Cada operação de pesquisa terá uma chave de idempotência estável, vinculada ao proprietário, exercício e operação. Repetir a mesma solicitação não pode iniciar outra chamada paga ao provedor nem criar outra versão.
