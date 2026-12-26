@@ -59,6 +59,7 @@ test("research requests allow 8000 output tokens and accept a completed dossier"
   assert.equal(requestBody?.max_output_tokens, 8_000);
   assert.deepEqual(requestBody?.reasoning, { effort: "low" });
   assert.equal(requestBody?.model, "deepseek/deepseek-v4.1-flash-1214");
+  assert.deepEqual(requestBody?.plugins, [{ id: "response-healing" }]);
   const text = requestBody?.text as { format?: { schema?: Record<string, unknown> } } | undefined;
   type SchemaNode = {
     maxLength?: number;
@@ -313,5 +314,37 @@ test("research preserves sanitized diagnostics for provider HTTP errors", async 
       error.diagnostics.providerErrorCode === 429 &&
       error.diagnostics.providerErrorType === "rate_limit" &&
       !JSON.stringify(error.diagnostics).includes("Sensitive provider message"),
+  );
+});
+
+
+test("research reports safe diagnostics when the provider returns fenced JSON", async () => {
+  const malformedText = "```json\\n" + JSON.stringify(validOutput) + "\\n```";
+  const fetchImpl = (async () => jsonResponse({
+    status: "completed",
+    output: [{
+      type: "message",
+      content: [{
+        type: "output_text",
+        text: malformedText,
+        annotations: [],
+      }],
+    }],
+  })) as typeof fetch;
+
+  await assert.rejects(
+    runExerciseResearch({
+      request,
+      apiKey: "test-secret",
+      model: "deepseek/deepseek-v4.1-flash-1214",
+      fetchImpl,
+    }),
+    (error: unknown) =>
+      error instanceof OpenRouterResearchError &&
+      error.kind === "invalid_response" &&
+      error.diagnostics.stage === "invalid_json" &&
+      error.diagnostics.outputFormatHint === "markdown_fence" &&
+      error.diagnostics.outputLength === malformedText.length &&
+      !JSON.stringify(error.diagnostics).includes("Resumo técnico do exercício."),
   );
 });
