@@ -106,6 +106,8 @@ export interface OpenRouterResearchDiagnostics {
   responseStatus?: string;
   incompleteReason?: string;
   outputLength?: number;
+  outputFormatHint?: "json_object" | "markdown_fence" | "non_json_text" | "unknown";
+  jsonErrorPosition?: number;
   validationIssueCount?: number;
   providerRequestId?: string;
 }
@@ -221,6 +223,7 @@ export async function runExerciseResearch(args: {
         max_tool_calls: 3,
         stream: false,
         provider: { require_parameters: true },
+        plugins: [{ id: "response-healing" }],
         tools: [{
           type: "openrouter:web_search",
           parameters: {
@@ -368,7 +371,20 @@ export async function runExerciseResearch(args: {
   let output: ResearchAgentOutput;
   try {
     output = JSON.parse(extracted.text) as ResearchAgentOutput;
-  } catch {
+  } catch (error) {
+    const normalizedText = extracted.text.trimStart();
+    const outputFormatHint = normalizedText.startsWith("```")
+      ? "markdown_fence"
+      : normalizedText.startsWith("{")
+        ? "json_object"
+        : normalizedText.startsWith("[")
+          ? "unknown"
+          : "non_json_text";
+    const jsonErrorPosition =
+      error instanceof SyntaxError
+        ? Number(error.message.match(/position\\s+(\\d+)/i)?.[1]) || undefined
+        : undefined;
+
     throw new OpenRouterResearchError(
       "Research output was not valid JSON.",
       "invalid_response",
@@ -376,6 +392,8 @@ export async function runExerciseResearch(args: {
         stage: "invalid_json",
         responseStatus: payload.status,
         outputLength: extracted.text.length,
+        outputFormatHint,
+        jsonErrorPosition,
         providerRequestId:
           response.headers.get("x-request-id") ??
           response.headers.get("x-openrouter-request-id") ??
