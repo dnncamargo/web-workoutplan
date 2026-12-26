@@ -86,19 +86,43 @@ interface OpenRouterResponse {
     }>;
   }>;
   usage?: OpenRouterUsage;
-  error?: { message?: string };
+  error?: { message?: string; code?: string | number; type?: string };
+}
+
+export interface OpenRouterResearchDiagnostics {
+  stage:
+    | "configuration"
+    | "network_timeout"
+    | "network_error"
+    | "provider_http_error"
+    | "incomplete_response"
+    | "unexpected_response_status"
+    | "empty_output"
+    | "invalid_json"
+    | "schema_mismatch";
+  httpStatus?: number;
+  providerErrorCode?: string | number;
+  providerErrorType?: string;
+  responseStatus?: string;
+  incompleteReason?: string;
+  outputLength?: number;
+  validationIssueCount?: number;
+  providerRequestId?: string;
 }
 
 export class OpenRouterResearchError extends Error {
   readonly kind: "configuration" | "timeout" | "upstream" | "invalid_response";
+  readonly diagnostics: OpenRouterResearchDiagnostics;
 
   constructor(
     message: string,
     kind: "configuration" | "timeout" | "upstream" | "invalid_response",
+    diagnostics: OpenRouterResearchDiagnostics,
   ) {
     super(message);
     this.name = "OpenRouterResearchError";
     this.kind = kind;
+    this.diagnostics = diagnostics;
   }
 }
 
@@ -144,7 +168,11 @@ export async function runExerciseResearch(args: {
   createId?: () => string;
 }): Promise<ExerciseResearchDossier> {
   if (!args.apiKey.trim() || !args.model.trim()) {
-    throw new OpenRouterResearchError("OpenRouter server configuration is missing.", "configuration");
+    throw new OpenRouterResearchError(
+      "OpenRouter server configuration is missing.",
+      "configuration",
+      { stage: "configuration" },
+    );
   }
 
   const fetchImpl = args.fetchImpl ?? fetch;
@@ -218,20 +246,52 @@ export async function runExerciseResearch(args: {
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      throw new OpenRouterResearchError("OpenRouter request timed out.", "timeout");
+      throw new OpenRouterResearchError(
+        "OpenRouter request timed out.",
+        "timeout",
+        { stage: "network_timeout" },
+      );
     }
-    throw new OpenRouterResearchError("OpenRouter could not be reached.", "upstream");
+    throw new OpenRouterResearchError(
+      "OpenRouter could not be reached.",
+      "upstream",
+      { stage: "network_error" },
+    );
   }
 
   let payload: OpenRouterResponse;
   try {
     payload = await response.json() as OpenRouterResponse;
   } catch {
-    throw new OpenRouterResearchError("OpenRouter returned an unreadable response.", "invalid_response");
+    throw new OpenRouterResearchError(
+      "OpenRouter returned an unreadable response.",
+      "invalid_response",
+      {
+        stage: "invalid_json",
+        httpStatus: response.status,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
 
   if (!response.ok) {
-    throw new OpenRouterResearchError("OpenRouter rejected the research request.", "upstream");
+    throw new OpenRouterResearchError(
+      "OpenRouter rejected the research request.",
+      "upstream",
+      {
+        stage: "provider_http_error",
+        httpStatus: response.status,
+        providerErrorCode: payload.error?.code,
+        providerErrorType: payload.error?.type,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
   if (payload.status === "incomplete") {
     const reason = payload.incomplete_details?.reason;
@@ -239,31 +299,107 @@ export async function runExerciseResearch(args: {
       throw new OpenRouterResearchError(
         "OpenRouter truncated the research response at max_output_tokens.",
         "invalid_response",
+        {
+          stage: "incomplete_response",
+          responseStatus: payload.status,
+          incompleteReason: reason,
+          outputLength: (payload.output ?? []).reduce(
+            (total, item) =>
+              total +
+              (item.content ?? []).reduce(
+                (partTotal, part) => partTotal + (part.text?.length ?? 0),
+                0,
+              ),
+            0,
+          ),
+          providerRequestId:
+            response.headers.get("x-request-id") ??
+            response.headers.get("x-openrouter-request-id") ??
+            undefined,
+        },
       );
     }
     throw new OpenRouterResearchError(
       "OpenRouter returned an incomplete research response.",
       "invalid_response",
+      {
+        stage: "incomplete_response",
+        responseStatus: payload.status,
+        incompleteReason: reason,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
     );
   }
   if (payload.status && payload.status !== "completed") {
-    throw new OpenRouterResearchError("OpenRouter did not complete the research response.", "invalid_response");
+    throw new OpenRouterResearchError(
+      "OpenRouter did not complete the research response.",
+      "invalid_response",
+      {
+        stage: "unexpected_response_status",
+        responseStatus: payload.status,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
 
   const extracted = extractMessage(payload);
   if (!extracted.text || extracted.text.length > 40_000) {
-    throw new OpenRouterResearchError("OpenRouter returned no usable research text.", "invalid_response");
+    throw new OpenRouterResearchError(
+      "OpenRouter returned no usable research text.",
+      "invalid_response",
+      {
+        stage: "empty_output",
+        responseStatus: payload.status,
+        outputLength: extracted.text.length,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
 
   let output: ResearchAgentOutput;
   try {
     output = JSON.parse(extracted.text) as ResearchAgentOutput;
   } catch {
-    throw new OpenRouterResearchError("Research output was not valid JSON.", "invalid_response");
+    throw new OpenRouterResearchError(
+      "Research output was not valid JSON.",
+      "invalid_response",
+      {
+        stage: "invalid_json",
+        responseStatus: payload.status,
+        outputLength: extracted.text.length,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
 
-  if (validateResearchAgentOutput(output).length > 0) {
-    throw new OpenRouterResearchError("Research output did not match the required schema.", "invalid_response");
+  const validationIssues = validateResearchAgentOutput(output);
+  if (validationIssues.length > 0) {
+    throw new OpenRouterResearchError(
+      "Research output did not match the required schema.",
+      "invalid_response",
+      {
+        stage: "schema_mismatch",
+        responseStatus: payload.status,
+        outputLength: extracted.text.length,
+        validationIssueCount: validationIssues.length,
+        providerRequestId:
+          response.headers.get("x-request-id") ??
+          response.headers.get("x-openrouter-request-id") ??
+          undefined,
+      },
+    );
   }
 
   const usage = readUsage(payload.usage);
