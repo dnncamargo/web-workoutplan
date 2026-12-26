@@ -382,7 +382,7 @@ export async function runExerciseResearch(args: {
           : "non_json_text";
     const jsonErrorPosition =
       error instanceof SyntaxError
-        ? Number(error.message.match(/position\\s+(\\d+)/i)?.[1]) || undefined
+        ? Number(error.message.match(/position\s+(\d+)/i)?.[1]) || undefined
         : undefined;
 
     throw new OpenRouterResearchError(
