@@ -319,7 +319,8 @@ test("research preserves sanitized diagnostics for provider HTTP errors", async 
 
 
 test("research reports safe diagnostics when the provider returns fenced JSON", async () => {
-  const malformedText = "```json\\n" + JSON.stringify(validOutput) + "\\n```";
+  const newline = String.fromCharCode(10);
+  const malformedText = "```json" + newline + JSON.stringify(validOutput) + newline + "```";
   const fetchImpl = (async () => jsonResponse({
     status: "completed",
     output: [{
