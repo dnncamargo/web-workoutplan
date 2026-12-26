@@ -102,7 +102,9 @@ test("research rejects a response truncated by the output-token limit", async ()
     (error: unknown) =>
       error instanceof OpenRouterResearchError &&
       error.kind === "invalid_response" &&
-      error.message.includes("max_output_tokens"),
+      error.message.includes("max_output_tokens") &&
+      error.diagnostics.stage === "incomplete_response" &&
+      error.diagnostics.incompleteReason === "max_output_tokens",
   );
 });
 
@@ -123,7 +125,9 @@ test("research rejects incomplete responses with an unexpected incomplete reason
     (error: unknown) =>
       error instanceof OpenRouterResearchError &&
       error.kind === "invalid_response" &&
-      error.message.includes("incomplete"),
+      error.message.includes("incomplete") &&
+      error.diagnostics.stage === "incomplete_response" &&
+      error.diagnostics.incompleteReason === "other",
   );
 });
 
@@ -276,7 +280,38 @@ test("research rejects individual fields that exceed the compact output contract
       (error: unknown) =>
         error instanceof OpenRouterResearchError &&
         error.kind === "invalid_response" &&
-        error.message.includes("schema"),
+        error.message.includes("schema") &&
+        error.diagnostics.stage === "schema_mismatch" &&
+        (error.diagnostics.validationIssueCount ?? 0) > 0,
     );
   }
+});
+
+
+test("research preserves sanitized diagnostics for provider HTTP errors", async () => {
+  const fetchImpl = (async () =>
+    jsonResponse({
+      error: {
+        code: 429,
+        type: "rate_limit",
+        message: "Sensitive provider message must not be logged.",
+      },
+    }, 429)) as typeof fetch;
+
+  await assert.rejects(
+    runExerciseResearch({
+      request,
+      apiKey: "test-secret",
+      model: "deepseek/deepseek-v4.1-flash-1214",
+      fetchImpl,
+    }),
+    (error: unknown) =>
+      error instanceof OpenRouterResearchError &&
+      error.kind === "upstream" &&
+      error.diagnostics.stage === "provider_http_error" &&
+      error.diagnostics.httpStatus === 429 &&
+      error.diagnostics.providerErrorCode === 429 &&
+      error.diagnostics.providerErrorType === "rate_limit" &&
+      !JSON.stringify(error.diagnostics).includes("Sensitive provider message"),
+  );
 });
