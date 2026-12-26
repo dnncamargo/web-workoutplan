@@ -122,14 +122,33 @@ export async function POST(request: Request): Promise<Response> {
     let dossier;
     try { dossier = await runExerciseResearch({ request: { exerciseId, exerciseName: exercise.name }, apiKey: process.env.OPENROUTER_API_KEY ?? "", model: reservation.model as string }); }
     catch (error) {
-      const indeterminate = error instanceof OpenRouterResearchError &&
-        ["timeout", "upstream"].includes(error.kind);
+      const providerError =
+        error instanceof OpenRouterResearchError ? error : null;
+      const indeterminate = providerError !== null &&
+        ["timeout", "upstream"].includes(providerError.kind);
+      const failureCode = indeterminate
+        ? "provider_indeterminate"
+        : providerError
+          ? "provider_" + providerError.diagnostics.stage
+          : "provider_failed";
+
+      // Log only bounded, structured diagnostics. Never log prompts, response
+      // bodies, Authorization headers, API keys, or exercise/user content.
+      console.error("[enrichment:research] provider failure", {
+        requestId,
+        kind: providerError?.kind ?? "unexpected",
+        ...(providerError?.diagnostics ?? {
+          stage: "unexpected_provider_error",
+          errorName: error instanceof Error ? error.name : "unknown",
+        }),
+      });
+
       const failure = await failExerciseResearch(db, {
         uid: auth.uid,
         exerciseId,
         requestId,
         status: indeterminate ? "indeterminate" : "failed",
-        failureCode: indeterminate ? "provider_indeterminate" : "provider_failed",
+        failureCode,
         now: new Date(),
       });
       if (failure.kind === "updated") {
