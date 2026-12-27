@@ -48,7 +48,10 @@ function canonicalExercise(exercise: DocumentData): DocumentData {
   return {
     id: exercise.id,
     name: exercise.name,
-    relationship: exercise.relationship,
+    // Keep the legacy field only when present so outstanding legacy requests
+    // retain their historical fingerprint; new records hash primaryClassification.
+    ...(exercise.relationship !== undefined ? { relationship: exercise.relationship } : {}),
+    ...(exercise.primaryClassification !== undefined ? { primaryClassification: exercise.primaryClassification } : {}),
     execution: exercise.execution,
     ...(exercise.anatomy ? { anatomy: exercise.anatomy } : {}),
     ...(exercise.biomechanics ? { biomechanics: exercise.biomechanics } : {}),

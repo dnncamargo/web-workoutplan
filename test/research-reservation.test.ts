@@ -88,8 +88,8 @@ const exercisePath = "users/owner/exercises/exercise-a";
 const exercise = {
   id: exerciseId,
   name: "Agachamento",
-  relationship: { type: "base" },
-  execution: { series: 3, repetitions: 10 },
+  primaryClassification: { kind: "muscle-group", name: "Quadríceps femoral" },
+  execution: { kind: "single" },
 };
 
 function input(overrides: Partial<Parameters<typeof reserveExerciseResearch>[1]> = {}) {
@@ -119,6 +119,15 @@ test("canonical snapshot hashing ignores unrelated fields but detects relevant e
   assert.notEqual(
     hashCanonicalExerciseSnapshot({ ...exercise, name: "Agachamento frontal" }),
     hashCanonicalExerciseSnapshot(exercise),
+  );
+  assert.notEqual(
+    hashCanonicalExerciseSnapshot({ ...exercise, primaryClassification: { kind: "specific-muscle", name: "Reto femoral" } }),
+    hashCanonicalExerciseSnapshot(exercise),
+  );
+  const legacy = { ...exercise, primaryClassification: undefined, relationship: { kind: "base" } };
+  assert.notEqual(
+    hashCanonicalExerciseSnapshot({ ...legacy, relationship: { kind: "variation", baseExerciseId: "old-base" } }),
+    hashCanonicalExerciseSnapshot(legacy),
   );
 });
 

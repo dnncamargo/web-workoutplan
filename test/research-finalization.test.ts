@@ -79,8 +79,8 @@ const versionPath = rootPath + "/versions/" + versionId;
 const exercise = {
   id: exerciseId,
   name: "Agachamento",
-  relationship: { type: "base" },
-  execution: { series: 3, repetitions: 10 },
+  primaryClassification: { kind: "muscle-group", name: "Quadríceps femoral" },
+  execution: { kind: "single" },
 };
 const exerciseSnapshotHash = hashCanonicalExerciseSnapshot(exercise);
 const leaseExpiresAt = new Date(now.getTime() + 180_000).toISOString();
