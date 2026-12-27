@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sortExercisesByName, validateExercise, validateExerciseCollection, type Exercise } from "../src/features/exercises/domain/model.ts";
+import {
+  groupExercisesByPrimaryClassification,
+  sortExercisesByName,
+  sortExercisesByPrimaryClassification,
+  validateExercise,
+  validateExerciseCollection,
+  type Exercise,
+} from "../src/features/exercises/domain/model.ts";
 import {
   createPublicWorkoutSheetView,
   createWorkoutSnapshot,
+  sortWorkoutSheetsByName,
   validatePrescription,
   validatePublicWorkoutSheetView,
   validateWorkoutSheet,
@@ -29,12 +37,22 @@ import { createExerciseResearchDossier, validateExerciseResearchRequest, validat
 import { verifyOwnerAuthorization } from "../src/features/auth/server/owner-auth.ts";
 import { runExerciseResearch } from "../src/features/enrichment/server/openrouter-research.ts";
 
-const base: Exercise = { id: "base" as Exercise["id"], name: "Squat", relationship: { kind: "base" }, execution: { kind: "single" } };
-const variation: Exercise = { id: "variation" as Exercise["id"], name: "Goblet squat", relationship: { kind: "variation", baseExerciseId: base.id }, execution: { kind: "single" } };
+const base: Exercise = {
+  id: "base" as Exercise["id"],
+  name: "Barbell squat",
+  primaryClassification: { kind: "muscle-group", name: "Quadríceps femoral" },
+  execution: { kind: "single" },
+};
+const variation: Exercise = {
+  id: "variation" as Exercise["id"],
+  name: "Goblet squat",
+  primaryClassification: { kind: "muscle-group", name: "Glúteos" },
+  execution: { kind: "single" },
+};
 const conjugated: Exercise = {
   id: "conjugated" as Exercise["id"],
   name: "Press conjugado",
-  relationship: { kind: "base" },
+  primaryClassification: { kind: "specific-muscle", name: "Peitoral maior" },
   execution: {
     kind: "conjugated",
     steps: [
@@ -82,18 +100,32 @@ test("exercise names sort in pt-BR order with case, accents and natural numbers"
   assert.deepEqual(items, original);
 });
 
-test("sorting exercises for presentation does not change stored circuit placement order", () => {
+test("exercise listings sort by primary classification and exercise name", () => {
+  const items = [
+    { ...base, id: "step-up" as Exercise["id"], name: "Step up", primaryClassification: { kind: "muscle-group" as const, name: "Glúteos" } },
+    { ...base, id: "squat" as Exercise["id"], name: "Barbell squat", primaryClassification: { kind: "muscle-group" as const, name: "Quadríceps femoral" } },
+    { ...base, id: "kickback" as Exercise["id"], name: "Cable kickback", primaryClassification: { kind: "muscle-group" as const, name: "Glúteos" } },
+    { ...base, id: "unclassified" as Exercise["id"], name: "Unclassified", primaryClassification: undefined },
+  ];
+  assert.deepEqual(sortExercisesByPrimaryClassification(items).map((item) => item.id), ["kickback", "step-up", "squat", "unclassified"]);
+  const groups = groupExercisesByPrimaryClassification(items);
+  assert.deepEqual(groups.map((group) => group.label), ["Glúteos", "Quadríceps femoral", "Classificação pendente"]);
+  assert.deepEqual(groups[0].exercises.map((item) => item.id), ["kickback", "step-up"]);
+});
+
+test("sorting exercises and sheets never changes placement or circuit order", () => {
   const sheet = makeSheet();
-  const sortedExercises = sortExercisesByName(exercises);
-  const snapshot = createWorkoutSnapshot(sheet, sortedExercises);
-  assert.deepEqual(
-    snapshot.circuits[0].placements.map((placement) => placement.placementId),
-    sheet.circuits[0].placements.map((placement) => placement.id),
-  );
-  assert.deepEqual(
-    sheet.circuits[0].placements.map((placement) => placement.exerciseId),
-    [base.id, variation.id, conjugated.id],
-  );
+  const snapshot = createWorkoutSnapshot(sheet, sortExercisesByName(exercises));
+  assert.deepEqual(snapshot.circuits[0].placements.map((placement) => placement.placementId), sheet.circuits[0].placements.map((placement) => placement.id));
+  assert.deepEqual(sheet.circuits[0].placements.map((placement) => placement.exerciseId), [base.id, variation.id, conjugated.id]);
+  assert.deepEqual(snapshot.circuits[0].placements.map((placement) => placement.exercise.selectedExerciseId), [base.id, variation.id, conjugated.id]);
+
+  const z = { ...makeSheet("z"), name: "Treino Z" };
+  const a = { ...makeSheet("a"), name: "Treino A" };
+  const sortedSheets = sortWorkoutSheetsByName([z, a]);
+  assert.deepEqual(sortedSheets.map((item) => item.name), ["Treino A", "Treino Z"]);
+  assert.deepEqual(sortedSheets[0].circuits.map((item) => item.id), a.circuits.map((item) => item.id));
+  assert.deepEqual(sortedSheets[0].circuits[0].placements.map((item) => item.id), a.circuits[0].placements.map((item) => item.id));
 });
 
 function activeFor(sheet = makeSheet(), id = "occ-1") {
@@ -107,11 +139,13 @@ function activeFor(sheet = makeSheet(), id = "occ-1") {
   }).active;
 }
 
-test("exercise accepts the approved base, variation, single and optional detail contracts", () => {
+test("exercise accepts one primary classification and legacy relationship data for reading", () => {
   assert.deepEqual(validateExercise(base), []);
-  assert.deepEqual(validateExercise(variation, [base]), []);
+  assert.deepEqual(validateExercise(variation), []);
   assert.deepEqual(validateExercise(conjugated), []);
   assert.deepEqual(validateExerciseCollection(exercises), []);
+  assert.deepEqual(validateExercise({ ...base, primaryClassification: { kind: "specific-muscle", name: "Bíceps braquial" } }), []);
+  assert.deepEqual(validateExercise({ ...variation, relationship: { kind: "variation", baseExerciseId: "already-removed-base" } }), []);
   assert.deepEqual(
     validateExercise({
       ...base,
@@ -130,12 +164,12 @@ test("local civil date uses device calendar fields rather than UTC", () => {
   assert.equal(getLocalCivilDate(localMorning), "2025-01-02");
 });
 
-test("snapshot presentation preserves variations, conjugated steps, prescriptions and markers", () => {
+test("snapshot presentation preserves exercise identity, conjugated steps, prescriptions and markers", () => {
   const snapshot = createWorkoutSnapshot(makeSheet(), exercises);
   const presentation = snapshotToPresentation(snapshot, { exerciseMarkers: { p1: "completed", p3: "partial" } as never });
   assert.equal(presentation.circuits[0].exercises[1].name, "Goblet squat");
   assert.equal(presentation.circuits[0].exercises[1].exerciseId, "variation");
-  assert.equal(presentation.circuits[0].exercises[1].relationship?.baseName, "Squat");
+  assert.equal("relationship" in presentation.circuits[0].exercises[1], false);
   assert.equal(presentation.circuits[0].exercises[0].execution.kind, "single");
   assert.equal(presentation.circuits[0].exercises[0].execution.kind === "single" && presentation.circuits[0].exercises[0].execution.prescription, "3 séries · 8 repetições");
   const conjugate = presentation.circuits[0].exercises[2];
@@ -235,14 +269,13 @@ test("exercise rejects malformed steps and unknown fields", () => {
   assert.ok(validateExercise({ ...base, unexpected: true }).length);
   assert.ok(validateExercise({ ...base, execution: { kind: "single", ownerId: "private" } }).length);
   assert.ok(validateExercise({ ...base, relationship: { kind: "base", ownerId: "private" } }).length);
-  assert.ok(validateExercise({ ...variation, relationship: { ...variation.relationship, email: "private" } }, [base]).length);
+  assert.ok(validateExercise({ ...variation, relationship: { kind: "variation", baseExerciseId: "base", email: "private" } }).length);
 });
-test("exercise collection rejects missing, variation, self, duplicate and invalid bases", () => {
-  assert.ok(validateExerciseCollection([{ ...variation, relationship: { kind: "variation", baseExerciseId: "missing" } }]).length);
-  assert.ok(validateExerciseCollection([base, { ...variation, relationship: { kind: "variation", baseExerciseId: variation.id } }]).length);
-  assert.ok(validateExerciseCollection([{ ...base, relationship: { kind: "variation", baseExerciseId: base.id } }]).length);
+test("exercise collection ignores legacy base references but validates exercise identity and classification", () => {
+  assert.deepEqual(validateExerciseCollection([{ ...variation, relationship: { kind: "variation", baseExerciseId: "deleted-legacy-base" } }]), []);
   assert.ok(validateExerciseCollection([base, base]).some((e) => e.includes("unique")));
   assert.ok(validateExerciseCollection([{ ...base, name: "" }]).length);
+  assert.ok(validateExerciseCollection([{ ...base, primaryClassification: { kind: "movement", name: "Curl" } }]).length);
 });
 test("anatomy and biomechanics enforce exact shapes and scalar values", () => {
   const catalog = { kind: "muscle-group", source: "catalog", id: "g", name: "Legs" };
@@ -288,37 +321,45 @@ test("workout validation checks identities, references and the complete exercise
     ),
   );
   assert.ok(validateWorkoutSheet({ ...sheet, circuits: [{ ...sheet.circuits[0], placements: [{ ...sheet.circuits[0].placements[0], exerciseId: "missing" as never }] }] }, exercises).length);
-  assert.ok(validateWorkoutSheet(sheet, [base, { ...variation, relationship: { kind: "variation", baseExerciseId: "bad" as never } }]).length);
+  assert.deepEqual(validateWorkoutSheet(sheet, [base, { ...variation, relationship: { kind: "variation", baseExerciseId: "deleted-legacy-base" } }, conjugated]), []);
 });
 
-test("snapshot validates internal consistency and remains independent of source mutations", () => {
+test("new snapshots preserve exercise ID/name and historical snapshots remain readable", () => {
   const sheet = makeSheet();
   const snapshot = createWorkoutSnapshot(sheet, exercises);
   assert.deepEqual(validateWorkoutSnapshot(snapshot), []);
-  assert.equal(snapshot.circuits[0].placements[1].exercise.variation?.name, "Goblet squat");
+  const selected = snapshot.circuits[0].placements[1].exercise;
+  assert.equal(selected.selectedExerciseId, variation.id);
+  assert.equal(selected.selectedName, "Goblet squat");
+  assert.equal("baseExerciseId" in selected, false);
+  assert.equal("variation" in selected, false);
   assert.equal(snapshot.circuits[0].placements[2].exercise.execution.kind, "conjugated");
-  if (snapshot.circuits[0].placements[2].exercise.execution.kind === "conjugated") assert.equal(snapshot.circuits[0].placements[2].exercise.execution.steps[1].instruction, "Alternar");
-  const variationWithoutRelationship = structuredClone(snapshot);
-  delete variationWithoutRelationship.circuits[0].placements[1].exercise.variation;
-  assert.ok(validateWorkoutSnapshot(variationWithoutRelationship).length, "variation is required when selected and base IDs differ");
-  const variationOnBase = structuredClone(snapshot);
-  variationOnBase.circuits[0].placements[0].exercise.variation = { id: "base" as never, name: "Squat" };
-  assert.ok(validateWorkoutSnapshot(variationOnBase).length, "variation is forbidden when IDs are equal");
-  const variationIdMismatch = structuredClone(snapshot);
-  variationIdMismatch.circuits[0].placements[1].exercise.variation!.id = "wrong" as never;
-  assert.ok(validateWorkoutSnapshot(variationIdMismatch).length);
-  const variationNameMismatch = structuredClone(snapshot);
-  variationNameMismatch.circuits[0].placements[1].exercise.variation!.name = "wrong";
-  assert.ok(validateWorkoutSnapshot(variationNameMismatch).length);
-  const baseNameMismatch = structuredClone(snapshot);
-  baseNameMismatch.circuits[0].placements[0].exercise.selectedName = "Different";
-  assert.ok(validateWorkoutSnapshot(baseNameMismatch).length);
+  if (snapshot.circuits[0].placements[2].exercise.execution.kind === "conjugated") {
+    assert.equal(snapshot.circuits[0].placements[2].exercise.execution.steps[1].instruction, "Alternar");
+  }
+
+  const legacySnapshot = structuredClone(snapshot) as unknown as {
+    circuits: Array<{ placements: Array<{ exercise: Record<string, unknown> }> }>;
+  };
+  const legacyBase = legacySnapshot.circuits[0].placements[0].exercise;
+  legacyBase.baseExerciseId = legacyBase.selectedExerciseId;
+  legacyBase.baseName = legacyBase.selectedName;
+  const legacyVariation = legacySnapshot.circuits[0].placements[1].exercise;
+  legacyVariation.baseExerciseId = "old-base-id";
+  legacyVariation.baseName = "Old generic base";
+  legacyVariation.variation = { id: legacyVariation.selectedExerciseId, name: legacyVariation.selectedName };
+  assert.deepEqual(validateWorkoutSnapshot(legacySnapshot), []);
+  const invalidLegacySnapshot = structuredClone(legacySnapshot);
+  invalidLegacySnapshot.circuits[0].placements[1].exercise.variation = { id: "wrong", name: "Goblet squat" };
+  assert.ok(validateWorkoutSnapshot(invalidLegacySnapshot).length);
+
   const extraField = structuredClone(snapshot) as unknown as Record<string, unknown>;
   (extraField.circuits as Array<Record<string, unknown>>)[0].private = true;
   assert.ok(validateWorkoutSnapshot(extraField).length);
   const invalidExecution = structuredClone(snapshot);
-  if (invalidExecution.circuits[0].placements[2].exercise.execution.kind === "conjugated")
+  if (invalidExecution.circuits[0].placements[2].exercise.execution.kind === "conjugated") {
     invalidExecution.circuits[0].placements[2].exercise.execution.steps[0] = { id: "x" as never, name: "X", private: true } as never;
+  }
   assert.ok(validateWorkoutSnapshot(invalidExecution).length);
   sheet.name = "Changed";
   sheet.circuits[0].placements[0].prescription = undefined;
