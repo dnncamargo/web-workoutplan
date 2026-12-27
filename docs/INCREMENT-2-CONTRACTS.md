@@ -49,16 +49,17 @@ type ExerciseExecutionDefinition =
 interface Exercise {
   id: ExerciseId;
   name: string; // único campo de conteúdo obrigatório
-  relationship:
-    | { kind: "base" }
-    | { kind: "variation"; baseExerciseId: ExerciseId };
+  primaryClassification?: {
+    kind: "muscle-group" | "specific-muscle";
+    name: string;
+  }; // temporariamente opcional enquanto registros existentes são classificados
   execution: ExerciseExecutionDefinition; // single é o padrão de cadastro
   anatomy?: ExerciseAnatomy;
   biomechanics?: BiomechanicalAttribute[];
 }
 ```
 
-Os IDs, a relação de base/variação e metadados necessários para referência são identidade/estrutura, não campos adicionais obrigatórios de cadastro. Informações técnicas, inclusive anatomia e biomecânica, são opcionais. Os atributos biomecânicos são extensíveis; não há vocabulário, valores permitidos, catálogo anatômico, cardinalidade máxima ou classificação científica adicional aprovada. Uma variação tem identidade própria e referência a um exercício-base; este contrato não presume herança automática de campos.
+Os IDs e metadados necessários para referência são identidade/estrutura, não campos adicionais obrigatórios de cadastro. A classificação primária é única, acadêmica e composta por tipo (grupo muscular ou músculo específico) e nome; os dois tipos ocupam o mesmo nível, sem hierarquia obrigatória. Durante a transição dos registros existentes, a classificação pode estar ausente e deve ser apresentada como pendente. Informações anatômicas complementares e biomecânicas são opcionais.
 
 ## Ficha, circuitos, posições e prescrição
 
@@ -115,7 +116,7 @@ interface WorkoutSheet {
 }
 ```
 
-A prescrição pertence à posição ExercisePlacement, nunca ao registro reutilizável Exercise. A posição pode referenciar exercício-base ou variação. Para exercício simples, a prescrição mantém séries, carga e um único alvo opcionais. Para exercício conjugado, a prescrição identifica as etapas configuradas e permite informar séries, carga e alvo de execução independentemente por etapa. O alvo de cada etapa é opcional quando ainda não prescrito ou não aplicável; quando informado, é exatamente um dos modos da união. A falha é um modo genérico, sem subtipo.
+A prescrição pertence à posição ExercisePlacement, nunca ao registro reutilizável Exercise. A posição referencia diretamente a identidade executável do exercício. Para exercício simples, a prescrição mantém séries, carga e um único alvo opcionais. Para exercício conjugado, a prescrição identifica as etapas configuradas e permite informar séries, carga e alvo de execução independentemente por etapa. O alvo de cada etapa é opcional quando ainda não prescrito ou não aplicável; quando informado, é exatamente um dos modos da união. A falha é um modo genérico, sem subtipo.
 
 Séries e repetições são inteiros positivos quando informadas. Duração é um inteiro positivo em segundos. Carga fixa e carga de referência do drop set são números finitos positivos em quilogramas. Não há limites máximos, regra de arredondamento ou passos de carga definidos. O contrato não permite combinar dois modos de execução no mesmo alvo. A variante de prescrição (single/conjugated) deve corresponder à estrutura de execução definida no exercício.
 
@@ -130,7 +131,7 @@ interface PublicExerciseSummary {
   id: ExerciseId;
   name: string;
   execution: ExerciseExecutionDefinition;
-  baseExercise?: { id: ExerciseId; name: string };
+
 }
 
 interface PublicExercisePlacement {
@@ -152,11 +153,11 @@ interface PublicWorkoutSheetView {
 }
 ```
 
-PublicWorkoutSheetView é um contrato de leitura, não uma nova identidade de ficha nem uma estrutura Firestore prescrita. Não contém ownerId, marcações, ocorrências, histórico ou dados pessoais. A projeção inclui os nomes de exercícios/variações necessários para apresentar a ficha sem depender de uma leitura pública de registros pessoais da biblioteca. Como Firebase Security Rules autorizam documentos inteiros e não filtram campos individuais, qualquer documento futuramente lido publicamente deve conter somente dados públicos seguros; metadados privados não podem ser misturados no mesmo documento público.
+PublicWorkoutSheetView é um contrato de leitura, não uma nova identidade de ficha nem uma estrutura Firestore prescrita. Não contém ownerId, marcações, ocorrências, histórico ou dados pessoais. A projeção inclui os nomes de exercícios necessários para apresentar a ficha sem depender de uma leitura pública de registros pessoais da biblioteca. Como Firebase Security Rules autorizam documentos inteiros e não filtram campos individuais, qualquer documento futuramente lido publicamente deve conter somente dados públicos seguros; metadados privados não podem ser misturados no mesmo documento público.
 
 ## Snapshot
 
-O snapshot é um valor capturado ao selecionar a ficha, preservado independentemente de mudanças posteriores nos documentos atuais. Ele copia estrutura e ordem dos circuitos, identidade e nome do exercício escolhido, identidade/nome do exercício-base e variação quando houver, e a prescrição tal como estava na seleção.
+O snapshot é um valor capturado ao selecionar a ficha, preservado independentemente de mudanças posteriores nos documentos atuais. Ele copia estrutura e ordem dos circuitos, identidade e nome do exercício escolhido, execução conjugada e prescrição tal como estavam na seleção.
 
 ```ts
 interface ConjugatedExerciseStepSnapshot {
@@ -172,9 +173,6 @@ type ExerciseExecutionSnapshot =
 interface ExerciseDisplaySnapshot {
   selectedExerciseId: ExerciseId;
   selectedName: string;
-  baseExerciseId: ExerciseId;
-  baseName: string;
-  variation?: { id: ExerciseId; name: string };
   execution: ExerciseExecutionSnapshot;
 }
 
@@ -197,7 +195,7 @@ interface WorkoutSnapshot {
 }
 ```
 
-Os IDs e nomes capturados permitem exibir a identidade histórica sem depender exclusivamente das fichas/exercícios atuais. selectedName é o nome efetivamente exibido na posição. Se o exercício selecionado for a identidade-base, selectedExerciseId e baseExerciseId coincidem, selectedName e baseName coincidem e variation fica ausente. Se for uma variação, variation.id e selectedExerciseId coincidem, enquanto baseExerciseId identifica a base. execution também é copiado para o snapshot: em um exercício conjugado, preserva a identidade, os nomes, as instruções opcionais e a ordem de todas as etapas internas. A prescrição da posição preserva as configurações próprias de cada etapa. A ordem dos arrays é normativa; não se recalcula consultando a ficha atual. Dados pessoais ou histórico não pertencem ao snapshot público da ficha.
+Os IDs e nomes capturados permitem exibir a identidade histórica sem depender exclusivamente das fichas/exercícios atuais. selectedName é o nome efetivamente exibido na posição. execution também é copiado para o snapshot: em um exercício conjugado, preserva a identidade, os nomes, as instruções opcionais e a ordem de todas as etapas internas. A prescrição da posição preserva as configurações próprias de cada etapa. A ordem dos arrays é normativa; não se recalcula consultando a ficha atual. Dados pessoais ou histórico não pertencem ao snapshot público da ficha.
 
 ## Marcações, ocorrência e conclusão
 
@@ -255,7 +253,7 @@ Várias ocorrências concluídas podem compartilhar selectedOn. A regra de no m�
 
 - IDs de exercício, etapa interna, ficha, circuito, posição, ocorrência e elementos anatômicos são estáveis no respectivo domínio; identidades de posição e de etapa não se confundem com a identidade do exercício.
 - Elemento anatômico customizado tem origem custom, proprietário e ID próprios; catálogo do sistema tem origem catalog. Grupo muscular e músculo específico são tipos separados mesmo em nível de tipo, e IDs únicos dentro de sua origem/tipo.
-- Variação referencia um exercício-base existente, não a si própria nem a outra variação como base. Não há herança implícita de conteúdo.
+- Cada exercício tem uma única classificação primária; grupos musculares e músculos específicos ocupam o mesmo nível. Classificação ausente é permitida apenas durante a transição de registros existentes.
 - A execução do exercício é single ou conjugated. A forma conjugated contém pelo menos duas etapas internas ordenadas, com IDs distintos e nomes; instruções podem ser omitidas. Etapas são componentes da identidade do exercício, não registros Exercise independentes.
 - A estrutura da prescrição deve corresponder ao tipo de execução do exercício. Na forma conjugated, cada configuração de etapa referencia uma etapa existente no exercício, sem duplicidade; configurações de algumas etapas podem permanecer ausentes.
 - O nome do exercício está presente. Não há limite de tamanho aprovado. Informações técnicas são opcionais.
@@ -268,7 +266,7 @@ Várias ocorrências concluídas podem compartilhar selectedOn. A regra de no m�
 - Carga bilateral é simétrica; não há carga ou execução independente por lado. Drop set contém apenas carga de referência e marcador, sem reduções individuais.
 - Só a ocorrência active pode ser concluída ou substituída. Conclusão tem origem manual/automática; substituição não é conclusão.
 - Para cada proprietário existe no máximo uma ocorrência active; IDs de ocorrência são distintos mesmo quando ficha e data civil se repetem.
-- Ocorrência guarda snapshot suficiente para renderizar estrutura, nomes/variações e prescrição histórica sem depender exclusivamente de entidades atuais.
+- Ocorrência guarda snapshot suficiente para renderizar estrutura, nomes e prescrição histórica sem depender exclusivamente de entidades atuais.
 - Marcações podem ser alteradas em ocorrências active ou completed, mas não em replaced; corrigir marcações não altera estado, conclusão ou snapshot.
 - selectedOn é a data local da atividade; selectedAt é um instante ISO 8601 UTC. Para conclusão automática, completedOn é o dia civil seguinte a selectedOn, independentemente do atraso de persistência; o histórico agrupa pela data da atividade.
 - Ficha disponível e circuitos são publicamente legíveis por uma projeção segura sem ownerId e dados pessoais. Edição e operações de ocorrência são privadas; histórico e dados pessoais não são expostos publicamente.
