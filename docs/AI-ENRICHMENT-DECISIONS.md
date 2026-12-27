@@ -73,7 +73,7 @@ Referência de preço consultada em 19/12/2026: a página do OpenRouter para Qwe
 ## Persistência, versionamento e segurança
 
 - Manter o enriquecimento separado do agregado estrutural `Exercise`; não ampliar silenciosamente seu schema estrito com conteúdo gerado.
-- Não alterar automaticamente nome, identidade base/variação, etapas conjugadas, anatomia estrutural, biomecânica cadastrada manualmente, prescrições, fichas ou snapshots históricos.
+- Não alterar automaticamente nome, classificação primária, identidade do exercício executável, etapas conjugadas, anatomia estrutural, biomecânica cadastrada manualmente, prescrições, fichas ou snapshots históricos.
 - Preservar versões do dossiê, afirmações, fontes, pareceres, edições e decisões humanas.
 - A aprovação é por afirmação/recurso quando fizer sentido; não obrigar o usuário a aceitar o dossiê inteiro.
 - Segredos OpenRouter permanecem exclusivamente no servidor, sem prefixo `NEXT_PUBLIC_`.
@@ -109,12 +109,12 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 - Pareceres do Validation Agent são registros imutáveis vinculados à versão e ao conteúdo avaliado. Revalidação gera outro registro; não substitui o parecer anterior.
 - Decisões humanas são eventos append-only vinculados à versão e ao item específico (afirmação ou mídia). Devem registrar tipo de item, identidade, ação, autor, instante e observação opcional. Edições criam nova versão; não alteram a afirmação histórica.
 - O estado atual exibido pela interface deve ser derivável da sequência de decisões. Uma projeção de leitura pode ser adicionada por desempenho, mas não substitui o histórico de decisões como trilha de auditoria. O schema dessa projeção e a ordem de precedência dos eventos serão fechados antes da implementação.
-- O enriquecimento é vinculado ao `exerciseId`. Exercícios-base e variações têm enriquecimentos independentes; uma variação não herda automaticamente o conteúdo do exercício-base.
+- O enriquecimento é vinculado diretamente ao `exerciseId` de cada exercício executável. Não existe relação estrutural base/variação nem herança de enriquecimento entre exercícios.
 - A política para exclusão de exercício ainda não está aprovada. Não implementar exclusão em cascata, retenção de dossiê órfão ou bloqueio da exclusão até que essa escolha seja decidida.
 
 **Leitura do exercício e autenticação do acesso a dados:**
 
-- O contrato-alvo da solicitação de pesquisa conterá somente `exerciseId`; não aceitar `exerciseName` como autoridade do cliente. A rota da primeira fatia ainda aceita `exerciseName` no corpo e deverá ser ajustada para consultar o nome canônico no Firestore.
+- A rota de pesquisa recebe somente `exerciseId`; nome e demais dados canônicos são recuperados pelo servidor no documento privado do exercício. O cliente não define o nome usado pelos agentes.
 - Depois de verificar o Firebase ID token com Firebase Admin Auth e comparar o UID com `FIREBASE_OWNER_UID`, o servidor recuperará o exercício canônico e seu nome a partir do documento privado do proprietário.
 - As rotas server-side de pesquisa e validação usam Firebase Admin Firestore com credenciais da service account do mesmo projeto. A autenticação continua usando o Firebase ID token enviado pelo cliente, verificado por Firebase Admin Auth; o UID decodificado precisa coincidir com FIREBASE_OWNER_UID antes de criar a camada de persistência.
 - O Firestore Admin SDK opera por IAM e ignora as Security Rules. A camada de persistência recebe exclusivamente o UID autenticado, rejeita caminhos fora de users/{uid}/ e não aceita UID, caminhos ou referências de documentos fornecidos pelo corpo da requisição.

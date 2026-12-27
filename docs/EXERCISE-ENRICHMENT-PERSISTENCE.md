@@ -1,6 +1,6 @@
 # Incremento 6 — contrato de persistência, versionamento e operações
 
-**Status:** contrato aprovado em 19/12/2026; persistência, versionamento, cotas, Security Rules e revisão humana básica estão implementados na branch de trabalho. A integração do Validation Agent e a consulta segura às fontes estão sendo implementadas nesta branch; aguardar CI e validação local antes de considerar a fatia concluída.
+**Status:** contrato aprovado em 19/12/2026. Na branch de trabalho estão implementados Research Agent, Validation Agent textual, consulta restrita às fontes por `fetch_dossier_source`, persistência/versionamento, cotas, Security Rules, revisão humana e edição de afirmações em novas versões. A homologação visual, o histórico visual completo e a validação operacional real com OpenRouter permanecem etapas separadas; não considerar o código da branch como implantação em produção.
 **Escopo:** contrato normativo para armazenamento privado, integridade e revisão humana. A existência do código na branch não significa ativação ou implantação em produção.
 
 Complementa [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md). O enriquecimento permanece privado, separado do agregado estrutural `Exercise`, associado ao `exerciseId` e sujeito à aprovação humana.
@@ -33,7 +33,7 @@ users/{uid}/exerciseEnrichments/{exerciseId}
 users/{uid}/exerciseEnrichmentUsage/{periodId}
 ```
 
-Exercícios-base e variações possuem agregados de enriquecimento independentes. Uma variação não herda automaticamente dados da base.
+Cada exercício executável possui seu próprio agregado de enriquecimento, identificado diretamente pelo `exerciseId`. Não há entidade base/variação nem herança de dados entre exercícios.
 
 ### 2.1 Documento raiz do enriquecimento
 

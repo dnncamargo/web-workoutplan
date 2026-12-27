@@ -1,5 +1,7 @@
 # Handoff — Continuação do Incremento 6
 
+> **Atualização documental — 27/12/2026:** este handoff é um registro histórico da etapa em que foi produzido. Referências a exercício-base/variação e estados de implementação anteriores foram supersedidas pela refatoração para exercícios executáveis com classificação primária acadêmica. Para o estado atual, use `IMPLEMENTATION-ROADMAP.md`, `DOMAIN-DECISIONS.md`, `DOMAIN-MODEL.md`, `AI-ENRICHMENT-DECISIONS.md` e `EXERCISE-ENRICHMENT-PERSISTENCE.md`. O enriquecimento continua associado diretamente ao ID de cada exercício executável; não existe herança base/variação.
+
 ## Objetivo deste handoff
 
 Dar continuidade ao projeto WorkoutPlan na branch de trabalho do **Incremento 6 — Inteligência e enriquecimento dos exercícios**.
@@ -92,7 +94,7 @@ Enriquecer a biblioteca de exercícios com informações complementares que ajud
 ### Regras de produto
 
 - Separar conteúdo complementar de IA dos dados estruturais e da identidade do exercício.
-- Não modificar automaticamente nome, exercício-base/variação, etapas conjugadas, prescrições ou dados revisados pelo usuário.
+- Não modificar automaticamente nome, classificação primária, identidade do exercício executável, etapas conjugadas, prescrições ou dados revisados pelo usuário.
 - Distinguir claramente conteúdo sugerido/gerado de conteúdo revisado e aceito.
 - Preservar a possibilidade de revisão e correção pelo usuário. Definir o fluxo de aprovação antes de publicar conteúdo como orientação confiável.
 - Evitar afirmações médicas, diagnósticos ou promessas de prevenção/reabilitação. Orientações devem ser informativas, seguras e proporcionais à evidência disponível.
@@ -108,8 +110,8 @@ A auditoria remota da base após a PR #17 foi realizada em 19/12/2026. Foram ins
 Decisões de arquitetura aprovadas:
 1. Persistir enriquecimentos em `users/{uid}/exerciseEnrichments/{exerciseId}`, separados do agregado `Exercise`.
 2. Manter versões, pareceres e decisões históricas imutáveis/append-only; edições geram nova versão.
-3. Vincular enriquecimento ao `exerciseId`; variações têm enriquecimentos próprios e não herdam automaticamente o do exercício-base.
-4. Ajustar a rota para receber somente `exerciseId` e recuperar nome/dados canônicos do documento privado no servidor. A rota atual da primeira fatia ainda aceita `exerciseName`; esse campo deverá ser removido do contrato.
+3. Vincular o enriquecimento diretamente ao `exerciseId` de cada exercício executável. Não há relação base/variação nem herança entre exercícios.
+4. A rota recebe somente `exerciseId` e recupera nome/dados canônicos do documento privado no servidor. `exerciseName` não é aceito como autoridade enviada pelo cliente.
 5. Usar Firebase Admin Auth apenas para validar o ID token e conferir o UID; operações Firestore usam a API REST com o Firebase ID token do usuário, sujeitas às Security Rules.
 6. Usar requests persistidas e chave de idempotência para impedir chamadas pagas duplicadas e serializar pesquisas concorrentes do mesmo exercício.
 7. Substituir a regra recursiva ampla de `users/{uid}` por regras explícitas antes de persistir, pois regras coincidentes são combinadas com OR e a regra ampla impediria imutabilidade real.
@@ -131,9 +133,9 @@ Pendências que permanecem fora da próxima fatia:
 - Avaliar limites de requisição, consumo, cache e proteção contra chamadas repetidas antes de habilitar geração.
 - Se a arquitetura depender de serviço pago além do plano Firebase atual, apresentar opções e pedir decisão em vez de migrar plano ou habilitar recurso por conta própria.
 
-### Critérios de aceite pendentes para a implementação
+### Critérios de aceite e homologação
 
-O conteúdo da primeira versão, a governança com dois agentes e a aprovação humana estão decididos. A especificação operacional está fechada em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**. A implementação deve cumprir seus critérios de aceite, incluindo apresentação de afirmações/fontes/mídias em fatia própria, estados vazios/falhas, proveniência, autorização, imutabilidade, idempotência, concorrência, limites e testes de domínio/integração/Security Rules/rotas/interface.
+O contrato operacional está registrado em **docs/EXERCISE-ENRICHMENT-PERSISTENCE.md**, e os agentes, a consulta restrita de fontes, a persistência/versionamento, a revisão humana e a edição em nova versão estão implementados na branch atual. Permanecem a visualização completa do histórico de versões/decisões, a homologação visual em desktop/mobile e a validação operacional com OpenRouter mediante autorização específica.
 
 Não expandir automaticamente para chatbot, planejamento de treino por IA, diagnóstico, prescrição personalizada, imagens geradas ou geração de vídeos. São funcionalidades distintas e exigem decisão própria.
 
@@ -230,4 +232,4 @@ Consultar [AI-ENRICHMENT-DECISIONS.md](AI-ENRICHMENT-DECISIONS.md) como registro
 - Limites conservadores de tokens/buscas e registro de consumo real quando disponível; modelos configuráveis por ambiente server-only.
 - O enriquecimento fica separado do modelo estrutural `Exercise`, com fontes e versões rastreáveis e aprovação humana explícita.
 
-Os modelos e a autenticação server-side estão implementados na primeira fatia; o mecanismo restrito de consulta às fontes continua decidido, mas ainda precisa ser implementado e testado. A especificação de persistência, versionamento, idempotência, recuperação e limites está aprovada em `EXERCISE-ENRICHMENT-PERSISTENCE.md`. Permanecem pendentes implementação/testes, política de exclusão, harmonização dos nomes original/pt-BR e auditoria condicional de armazenamento de mídia.
+Research Agent, Validation Agent, consulta restrita às fontes, persistência/versionamento, idempotência, recuperação, limites e edição humana em novas versões estão implementados e cobertos por testes automatizados na branch. Permanecem pendentes o histórico visual completo de versões/decisões, a política de retenção/exclusão do enriquecimento quando o exercício for removido, a harmonização dos nomes original/pt-BR, a homologação visual e a validação operacional real com OpenRouter. A auditoria de Vercel Blob só será necessária se armazenamento de mídia própria/licenciada entrar no escopo.
