@@ -208,9 +208,9 @@ export function validateWorkoutSnapshot(value: unknown): string[] {
         errors.push(`${path}.exercise identity is invalid`);
       }
       if (exercise.primaryClassification !== undefined) {
-         validateSnapshotPrimaryClassification(exercise.primaryClassification, `${path}.exercise.primaryClassification`, errors);
-       }
-       const hasLegacyBaseId = exercise.baseExerciseId !== undefined;
+        validateSnapshotPrimaryClassification(exercise.primaryClassification, `${path}.exercise.primaryClassification`, errors);
+      }
+      const hasLegacyBaseId = exercise.baseExerciseId !== undefined;
       const hasLegacyBaseName = exercise.baseName !== undefined;
       if (hasLegacyBaseId !== hasLegacyBaseName) errors.push(`${path}.exercise legacy base identity is incomplete`);
       if (hasLegacyBaseId && (typeof exercise.baseExerciseId !== "string" || !exercise.baseExerciseId ||

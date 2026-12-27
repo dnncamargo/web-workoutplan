@@ -366,15 +366,15 @@ test("anonymous and other accounts cannot write public documents", async () => {
 test("the owner can access private records only under the matching UID", async () => {
   const ownerDb = environment.authenticatedContext(ownerUid).firestore();
   const ownerPaths = [
-    "users/" + ownerUid,
-    "users/" + ownerUid + "/exercises/squat",
-    "users/" + ownerUid + "/workoutSheets/sheet-a",
-    "users/" + ownerUid + "/workoutOccurrences/occurrence-a",
-    "users/" + ownerUid + "/activeWorkout/current",
+    { path: "users/" + ownerUid, data: { privateValue: true } },
+    { path: "users/" + ownerUid + "/exercises/squat", data: baseExercise() },
+    { path: "users/" + ownerUid + "/workoutSheets/sheet-a", data: { privateValue: true } },
+    { path: "users/" + ownerUid + "/workoutOccurrences/occurrence-a", data: { privateValue: true } },
+    { path: "users/" + ownerUid + "/activeWorkout/current", data: { privateValue: true } },
   ];
 
-  for (const path of ownerPaths) {
-    await assertSucceeds(setDoc(doc(ownerDb, path), { privateValue: true }));
+  for (const { path, data } of ownerPaths) {
+    await assertSucceeds(setDoc(doc(ownerDb, path), data));
     await assertSucceeds(getDoc(doc(ownerDb, path)));
   }
 
