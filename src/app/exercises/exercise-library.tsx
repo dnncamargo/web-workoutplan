@@ -13,7 +13,7 @@ import {
   deleteExercise,
 } from "@/features/exercises/data/firestore-repository";
 import { listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
-import { sortExercisesByName } from "@/features/exercises/domain/model";
+import { groupExercisesByPrimaryClassification, type ExercisePrimaryClassification } from "@/features/exercises/domain/model";
 import { ExerciseEnrichmentPanel } from "@/features/enrichment/ui/exercise-enrichment-panel";
 import type {
   Exercise,
@@ -29,8 +29,8 @@ type StepDraft = { id: ExerciseStepId; name: string; instruction: string };
 type ExerciseDraft = {
   id?: ExerciseId;
   name: string;
-  relationship: "base" | "variation";
-  baseExerciseId: string;
+  classificationKind: "" | ExercisePrimaryClassification["kind"];
+  classificationName: string;
   execution: "single" | "conjugated";
   steps: StepDraft[];
 };
@@ -43,8 +43,8 @@ function createDraft(exercise?: Exercise): ExerciseDraft {
   return {
     id: exercise?.id,
     name: exercise?.name ?? "",
-    relationship: exercise?.relationship.kind ?? "base",
-    baseExerciseId: exercise?.relationship.kind === "variation" ? exercise.relationship.baseExerciseId : "",
+    classificationKind: exercise?.primaryClassification?.kind ?? "",
+    classificationName: exercise?.primaryClassification?.name ?? "",
     execution: exercise?.execution.kind ?? "single",
     steps: exercise?.execution.kind === "conjugated"
       ? exercise.execution.steps.map((step) => ({ id: step.id, name: step.name, instruction: step.instruction ?? "" }))
@@ -53,18 +53,13 @@ function createDraft(exercise?: Exercise): ExerciseDraft {
 }
 
 function describeExercise(exercise: Exercise): string {
-  const relationship = exercise.relationship.kind === "variation" ? "Variação" : "Base";
-  const execution = exercise.execution.kind === "conjugated" ? "Conjugado" : "Simples";
-  return relationship + " · " + execution;
+  return exercise.execution.kind === "conjugated" ? "Execução conjugada" : "Execução simples";
 }
 
 function friendlyError(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("referenced by a workout sheet")) {
     return "Este exercício está vinculado a uma ficha. Remova-o das fichas antes de excluí-lo.";
-  }
-  if (message.includes("referenced by") || message.includes("baseExerciseId")) {
-    return "Não foi possível alterar este exercício porque outra variação depende dele.";
   }
   if (message.includes("permission") || message.includes("insufficient")) {
     return "A operação não foi autorizada. Confirme se esta é a conta proprietária.";
@@ -127,15 +122,12 @@ export function ExerciseLibrary() {
     return () => { active = false; };
   }, [authLoading, ownerMatches, user]);
 
-  const filteredPersonal = useMemo(() => sortExercisesByName(personalExercises.filter((exercise) =>
+  const filteredPersonal = useMemo(() => groupExercisesByPrimaryClassification(personalExercises.filter((exercise) =>
     exercise.name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))
   )), [personalExercises, search]);
-  const filteredCatalog = useMemo(() => sortExercisesByName(catalogExercises.filter((exercise) =>
+  const filteredCatalog = useMemo(() => groupExercisesByPrimaryClassification(catalogExercises.filter((exercise) =>
     exercise.name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))
   )), [catalogExercises, search]);
-  const baseExercises = sortExercisesByName(personalExercises.filter((exercise) =>
-    exercise.relationship.kind === "base" && exercise.id !== draft?.id
-  ));
   const exerciseIsReferenced = Boolean(draft?.id && referencedExerciseIds.has(draft.id));
 
   function startNew() {
@@ -197,8 +189,8 @@ export function ExerciseLibrary() {
       setError("Informe o nome do exercício.");
       return;
     }
-    if (draft.relationship === "variation" && !draft.baseExerciseId) {
-      setError("Selecione o exercício-base desta variação.");
+    if (!draft.classificationKind || !draft.classificationName.trim()) {
+      setError("Informe a classificação primária do exercício (músculo ou grupo muscular).");
       return;
     }
     if (draft.execution === "conjugated" &&
@@ -223,9 +215,10 @@ export function ExerciseLibrary() {
       ...(existing?.biomechanics ? { biomechanics: existing.biomechanics } : {}),
       id: draft.id ?? crypto.randomUUID() as ExerciseId,
       name: draft.name.trim(),
-      relationship: draft.relationship === "base"
-        ? { kind: "base" }
-        : { kind: "variation", baseExerciseId: draft.baseExerciseId as ExerciseId },
+      primaryClassification: {
+        kind: draft.classificationKind,
+        name: draft.classificationName.trim(),
+      },
       execution,
     };
 
@@ -256,19 +249,12 @@ export function ExerciseLibrary() {
   }
 
   function renderExercise(exercise: Exercise, personal: boolean) {
-    const baseExerciseId = exercise.relationship.kind === "variation"
-      ? exercise.relationship.baseExerciseId
-      : null;
-    const baseExerciseName = baseExerciseId
-      ? [...personalExercises, ...catalogExercises].find((item) => item.id === baseExerciseId)?.name ?? "Exercício relacionado"
-      : null;
     return (
       <div className={styles.exerciseEntry} key={(personal ? "personal-" : "catalog-") + exercise.id}>
         <article className={styles.exerciseRow}>
           <div className={styles.exerciseCopy}>
             <strong>{exercise.name}</strong>
             <span>{describeExercise(exercise)}</span>
-            {baseExerciseName && <small>Base: {baseExerciseName}</small>}
             {exercise.execution.kind === "conjugated" && (
               <small>{exercise.execution.steps.map((step) => step.name).join(" → ")}</small>
             )}
@@ -289,11 +275,22 @@ export function ExerciseLibrary() {
     );
   }
 
+  function renderExerciseGroups(groups: ReturnType<typeof groupExercisesByPrimaryClassification>, personal: boolean) {
+    return groups.map((group) => (
+      <section className={styles.classificationGroup} key={group.key} aria-label={group.label}>
+        <h3 className={styles.classificationHeading}>{group.label}</h3>
+        <div className={styles.exerciseList}>
+          {group.exercises.map((exercise) => renderExercise(exercise, personal))}
+        </div>
+      </section>
+    ));
+  }
+
   return (
     <div className={styles.page}>
       <PageHeading
         title="Exercícios"
-        description="Cadastre seus movimentos, organize variações e defina exercícios conjugados."
+        description="Cadastre exercícios concretos, classificados pelo músculo ou grupo muscular predominante."
         action={ownerMatches ? (
           <button className={styles.primaryButton} type="button" onClick={startNew}>
             <Icon name="plus" size={18} /> Novo exercício
@@ -325,7 +322,7 @@ export function ExerciseLibrary() {
             <div className={styles.editorHeading}>
               <div>
                 <h2>{draft.id ? "Editar exercício" : "Novo exercício"}</h2>
-                <p>O nome é obrigatório. As demais definições são opcionais ou estruturais.</p>
+                <p>Informe o nome concreto e sua classificação muscular predominante. A execução pode ser simples ou conjugada.</p>
               </div>
               <button className={styles.closeButton} type="button" onClick={() => setDraft(null)} aria-label="Fechar editor">×</button>
             </div>
@@ -336,24 +333,26 @@ export function ExerciseLibrary() {
 
             <div className={styles.formGrid}>
               <label className={styles.field}>
-                <span>Relação</span>
+                <span>Tipo da classificação primária</span>
                 <select
-                  value={draft.relationship}
-                  onChange={(event) => updateDraft({ relationship: event.currentTarget.value as "base" | "variation", baseExerciseId: "" })}
+                  value={draft.classificationKind}
+                  onChange={(event) => updateDraft({ classificationKind: event.currentTarget.value as ExerciseDraft["classificationKind"] })}
+                  required
                 >
-                  <option value="base">Exercício-base</option>
-                  <option value="variation">Variação</option>
+                  <option value="">Selecione o tipo</option>
+                  <option value="muscle-group">Grupo muscular</option>
+                  <option value="specific-muscle">Músculo individual</option>
                 </select>
               </label>
-              {draft.relationship === "variation" && (
-                <label className={styles.field}>
-                  <span>Exercício-base</span>
-                  <select value={draft.baseExerciseId} onChange={(event) => updateDraft({ baseExerciseId: event.currentTarget.value })} required>
-                    <option value="">Selecione a base</option>
-                    {baseExercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
-                  </select>
-                </label>
-              )}
+              <label className={styles.field}>
+                <span>Classificação primária</span>
+                <input
+                  value={draft.classificationName}
+                  onChange={(event) => updateDraft({ classificationName: event.currentTarget.value })}
+                  placeholder="Ex.: Glúteos ou Bíceps braquial"
+                  required
+                />
+              </label>
               <label className={styles.field}>
                 <span>Execução</span>
                 <select value={draft.execution} onChange={(event) => changeExecution(event.currentTarget.value as "single" | "conjugated")} disabled={exerciseIsReferenced}>
@@ -411,7 +410,7 @@ export function ExerciseLibrary() {
                   <span>{filteredPersonal.length}</span>
                 </div>
                 {filteredPersonal.length ? (
-                  <div className={styles.exerciseList}>{filteredPersonal.map((exercise) => renderExercise(exercise, true))}</div>
+                  <div className={styles.exerciseList}>{renderExerciseGroups(filteredPersonal, true)}</div>
                 ) : (
                   <EmptyState
                     icon="dumbbell"
@@ -428,7 +427,7 @@ export function ExerciseLibrary() {
                 <span>{filteredCatalog.length}</span>
               </div>
               {filteredCatalog.length ? (
-                <div className={styles.exerciseList}>{filteredCatalog.map((exercise) => renderExercise(exercise, false))}</div>
+                <div className={styles.exerciseList}>{renderExerciseGroups(filteredCatalog, false)}</div>
               ) : (
                 <p className={styles.stateMessage}>O catálogo público ainda não contém exercícios.</p>
               )}

@@ -10,6 +10,7 @@ import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import { deleteWorkoutSheet, listPublicWorkoutSheets, listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
 import type { PublicWorkoutSheetView, WorkoutSheet, WorkoutSheetId } from "@/features/workouts/domain/model";
 import type { OwnerId } from "@/features/exercises/domain/model";
+import { sortWorkoutSheetsByName } from "@/features/workouts/domain/model";
 import { getFirebaseFirestore } from "@/lib/firebase/client";
 import styles from "./workouts.module.css";
 
@@ -84,9 +85,9 @@ export function WorkoutSheetList() {
   }, [authLoading, ownerMatches, user]);
 
   const ownedIds = useMemo(() => new Set(ownedSheets.map((sheet) => sheet.id)), [ownedSheets]);
-  const filteredSheets = useMemo(() => sheets.filter((sheet) =>
+  const filteredSheets = useMemo(() => sortWorkoutSheetsByName(sheets.filter((sheet) =>
     sheet.name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))
-  ), [sheets, search]);
+  )), [sheets, search]);
 
   async function handleDelete(sheet: PublicWorkoutSheetView) {
     if (!user || !ownerMatches) return;

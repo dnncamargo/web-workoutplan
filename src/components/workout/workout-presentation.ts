@@ -8,7 +8,6 @@ type ExercisePresentationBase = {
   placementId: string;
   exerciseId: string;
   name: string;
-  relationship?: { baseExerciseId: string; baseName: string; variationId?: string; variationName?: string };
   preview?: { src: string; alt: string };
   marker?: ExerciseMarker;
 };
@@ -57,9 +56,6 @@ export function snapshotToPresentation(snapshot: WorkoutSnapshot, occurrence?: P
           placementId: placement.placementId,
           exerciseId: exercise.selectedExerciseId,
           name: exercise.selectedName,
-          relationship: exercise.variation
-            ? { baseExerciseId: exercise.baseExerciseId, baseName: exercise.baseName, variationId: exercise.variation.id, variationName: exercise.variation.name }
-            : { baseExerciseId: exercise.baseExerciseId, baseName: exercise.baseName },
           ...(occurrence?.exerciseMarkers[placement.placementId] ? { marker: occurrence.exerciseMarkers[placement.placementId] } : {}),
         };
         if (exercise.execution.kind === "single") return { ...common, execution: { kind: "single" as const, prescription: formatPrescription(placement.prescription), instruction: undefined } };

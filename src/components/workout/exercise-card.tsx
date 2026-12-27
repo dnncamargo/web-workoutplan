@@ -33,14 +33,6 @@ export function ExerciseCard({ exercise, compact = false, disabled = false, hist
           {conjugated ? <span className={styles.kind}>Conjugado</span> : null}
         </div>
 
-        {exercise.relationship ? (
-          <p className={styles.relationship}>
-            {exercise.relationship.variationName
-              ? `Variação de ${exercise.relationship.baseName}`
-              : "Exercício-base"}
-          </p>
-        ) : null}
-
         {exercise.execution.kind === "single" ? (
           <div className={styles.details}>
             {exercise.execution.prescription ? (

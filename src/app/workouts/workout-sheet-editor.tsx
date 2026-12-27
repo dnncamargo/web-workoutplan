@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { InlineNotice } from "@/components/ui/inline-notice";
 import { getConfiguredOwnerUid, useAuth } from "@/features/auth/auth-provider";
 import { listExercises } from "@/features/exercises/data/firestore-repository";
-import { sortExercisesByName, type Exercise, type ExerciseId, type OwnerId } from "@/features/exercises/domain/model";
+import { groupExercisesByPrimaryClassification, type Exercise, type ExerciseId, type OwnerId } from "@/features/exercises/domain/model";
 import {
   getWorkoutSheet,
   saveWorkoutSheet,
@@ -471,7 +471,7 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
                             <div>
                               <span className={styles.placementNumber}>{placementIndex + 1}</span>
                               <strong>{exercise.name}</strong>
-                              <small>{exercise.relationship.kind === "variation" ? "Variação" : "Base"} · {exercise.execution.kind === "conjugated" ? "Conjugado" : "Simples"}</small>
+                              <small>{exercise.execution.kind === "conjugated" ? "Conjugado" : "Simples"}</small>
                             </div>
                             <div className={styles.iconActions}>
                               <button className={styles.iconButton} type="button" onClick={() => movePlacement(circuit, placementIndex, -1)} disabled={placementIndex === 0} aria-label={"Mover " + exercise.name + " para cima"}>↑</button>
@@ -515,7 +515,11 @@ export function WorkoutSheetEditor({ sheetId = null }: { sheetId?: string | null
                       setAddSelections((current) => ({ ...current, [circuit.id]: selectedExerciseId }));
                     }}>
                       <option value="">Selecione um exercício</option>
-                      {sortExercisesByName(exercises).map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
+                      {groupExercisesByPrimaryClassification(exercises).map((group) => (
+                        <optgroup key={group.key} label={group.label}>
+                          {group.exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}
+                        </optgroup>
+                      ))}
                     </select>
                   </label>
                   <button className={styles.secondaryButton} type="button" onClick={() => addPlacement(circuit)} disabled={!addSelections[circuit.id]}><Icon name="plus" size={16} /> Adicionar</button>
