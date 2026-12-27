@@ -6,7 +6,7 @@ Este documento organiza as decisões de produto aprovadas para orientar contrato
 
 ### Exercício
 
-Exercício tem identidade própria, separada de qualquer uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Cada exercício tem identidade própria e pode ser reutilizado em várias fichas. Possui uma única classificação primária acadêmica, que pode ser um grupo muscular ou um músculo individual; ambos ocupam o mesmo nível, sem hierarquia obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. Não existem relações de exercício-base/variação nem uma entidade intermediária de família.
+Exercício tem identidade própria, separada de qualquer uso em ficha, e pode ser reutilizado em várias fichas. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Possui uma única classificação primária acadêmica, que pode ser um grupo muscular ou um músculo individual; ambos ocupam o mesmo nível, sem hierarquia obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. Não existem relações de exercício-base/variação nem uma entidade intermediária de família.
 
 A execução pode ser simples ou conjugada. Um exercício conjugado continua sendo uma única identidade reutilizável e contém duas ou mais etapas internas, nomeadas e ordenadas, com instruções opcionais. Essas etapas descrevem as execuções/técnicas que compõem o exercício (por exemplo, barra e halteres); não criam exercícios independentes nem posições próprias na ficha.
 
