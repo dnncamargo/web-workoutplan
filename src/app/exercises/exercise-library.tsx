@@ -275,7 +275,7 @@ export function ExerciseLibrary() {
     );
   }
 
-  function renderExerciseGroups(groups: ReturnType<typeof groupExercisesByPrimaryClassification>, personal: boolean) {
+  function renderExerciseGroups(groups: ReturnType<typeof groupExercisesByPrimaryClassification<Exercise>>, personal: boolean) {
     return groups.map((group) => (
       <section className={styles.classificationGroup} key={group.key} aria-label={group.label}>
         <h3 className={styles.classificationHeading}>{group.label}</h3>
