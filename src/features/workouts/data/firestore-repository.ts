@@ -12,6 +12,7 @@ import {
   createPublicWorkoutSheetView,
   validatePublicWorkoutSheetView,
   validateWorkoutSheet,
+  sortWorkoutSheetsByName,
   type ConjugatedExercisePrescription,
   type ExercisePrescription,
   type ExecutionTarget,
@@ -134,10 +135,6 @@ function placementDocument(
     executionKind: placement.exercise.execution.kind,
     hasPrescription: placement.prescription !== undefined,
   };
-  if (placement.exercise.baseExercise) {
-    data.baseExerciseId = placement.exercise.baseExercise.id;
-    data.baseExerciseName = placement.exercise.baseExercise.name;
-  }
   if (placement.prescription) {
     data.prescriptionKind = placement.prescription.kind;
     if (placement.prescription.kind === "single") {
@@ -269,18 +266,12 @@ async function readPublicPlacement(
     };
   }
 
+  // Legacy public placements may still contain baseExerciseId/baseExerciseName.
+  // Ignore those fields; the selected exercise is now an independent identity.
   const exercise = {
     id: data.exerciseId as ExerciseId,
     name: data.exerciseName,
     execution,
-    ...(typeof data.baseExerciseId === "string" && typeof data.baseExerciseName === "string"
-      ? {
-          baseExercise: {
-            id: data.baseExerciseId as ExerciseId,
-            name: data.baseExerciseName,
-          },
-        }
-      : {}),
   };
 
   let prescription: ExercisePrescription | undefined;
@@ -498,7 +489,7 @@ export async function listWorkoutSheets(
     return sheet;
   });
   for (const sheet of sheets) assertSheet(sheet, ownerId, exercises);
-  return sheets;
+  return sortWorkoutSheetsByName(sheets);
 }
 
 export async function getPublicWorkoutSheet(
@@ -553,7 +544,7 @@ export async function listPublicWorkoutSheets(
   const projections = await Promise.all(snapshot.docs.map((item) =>
     getPublicWorkoutSheet(db, item.id)
   ));
-  return projections.filter((item): item is PublicWorkoutSheetView => item !== null);
+  return sortWorkoutSheetsByName(projections.filter((item): item is PublicWorkoutSheetView => item !== null));
 }
 
 async function deletePublicRevision(

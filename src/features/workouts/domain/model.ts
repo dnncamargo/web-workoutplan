@@ -13,15 +13,26 @@ export interface ExercisePlacement { id: PlacementId; exerciseId: ExerciseId; pr
 export interface Circuit { id: CircuitId; name?: string; placements: ExercisePlacement[] }
 export interface WorkoutSheet { id: WorkoutSheetId; ownerId: OwnerId; name: string; circuits: Circuit[] }
 
-export interface PublicExerciseSummary { id: ExerciseId; name: string; execution: ExerciseExecutionDefinition; baseExercise?: { id: ExerciseId; name: string } }
+const workoutSheetNameCollator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
+
+export function sortWorkoutSheetsByName<T extends Pick<WorkoutSheet, "name">>(sheets: readonly T[]): T[] {
+  return [...sheets].sort((left, right) => workoutSheetNameCollator.compare(left.name, right.name));
+}
+
+export interface PublicExerciseSummary { id: ExerciseId; name: string; execution: ExerciseExecutionDefinition }
 export interface PublicExercisePlacement { id: PlacementId; exercise: PublicExerciseSummary; prescription?: ExercisePrescription }
 export interface PublicCircuitView { id: CircuitId; name?: string; placements: PublicExercisePlacement[] }
 export interface PublicWorkoutSheetView { id: WorkoutSheetId; name: string; circuits: PublicCircuitView[] }
 export interface ConjugatedExerciseStepSnapshot { id: ExerciseStepId; name: string; instruction?: string }
 export type ExerciseExecutionSnapshot = ExerciseExecutionDefinition;
 export interface ExerciseDisplaySnapshot {
-  selectedExerciseId: ExerciseId; selectedName: string; baseExerciseId: ExerciseId; baseName: string;
-  variation?: { id: ExerciseId; name: string }; execution: ExerciseExecutionSnapshot;
+  selectedExerciseId: ExerciseId;
+  selectedName: string;
+  execution: ExerciseExecutionSnapshot;
+  /** Legacy fields accepted only when reading historical snapshots created before base/variation was removed. */
+  baseExerciseId?: ExerciseId;
+  baseName?: string;
+  variation?: { id: ExerciseId; name: string };
 }
 export interface ExercisePlacementSnapshot { placementId: PlacementId; exercise: ExerciseDisplaySnapshot; prescription?: ExercisePrescription }
 export interface CircuitSnapshot { circuitId: CircuitId; name?: string; placements: ExercisePlacementSnapshot[] }
@@ -113,18 +124,26 @@ export function validateWorkoutSheet(value: unknown, exercises: readonly Exercis
 export function createWorkoutSnapshot(sheet: WorkoutSheet, exercises: readonly Exercise[]): WorkoutSnapshot {
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
   return {
-    workoutSheetId: sheet.id, workoutName: sheet.name,
-    circuits: sheet.circuits.map((circuit) => ({ circuitId: circuit.id, ...(circuit.name === undefined ? {} : { name: circuit.name }), placements: circuit.placements.map((placement) => {
-      const selected = byId.get(placement.exerciseId);
-      if (!selected) throw new Error(`Exercise ${placement.exerciseId} was not found`);
-      const base = selected.relationship.kind === "base" ? selected : byId.get(selected.relationship.baseExerciseId);
-      if (!base || base.relationship.kind !== "base") throw new Error(`Base exercise for ${selected.id} was not found`);
-      return { placementId: placement.id, exercise: {
-        selectedExerciseId: selected.id, selectedName: selected.name, baseExerciseId: base.id, baseName: base.name,
-        ...(selected.relationship.kind === "variation" ? { variation: { id: selected.id, name: selected.name } } : {}),
-        execution: copy(selected.execution),
-      }, ...(placement.prescription === undefined ? {} : { prescription: copy(placement.prescription) }) };
-    }) }))
+    workoutSheetId: sheet.id,
+    workoutName: sheet.name,
+    circuits: sheet.circuits.map((circuit) => ({
+      circuitId: circuit.id,
+      ...(circuit.name === undefined ? {} : { name: circuit.name }),
+      // Circuit and placement arrays are copied in their existing user-defined order.
+      placements: circuit.placements.map((placement) => {
+        const selected = byId.get(placement.exerciseId);
+        if (!selected) throw new Error(`Exercise ${placement.exerciseId} was not found`);
+        return {
+          placementId: placement.id,
+          exercise: {
+            selectedExerciseId: selected.id,
+            selectedName: selected.name,
+            execution: copy(selected.execution),
+          },
+          ...(placement.prescription === undefined ? {} : { prescription: copy(placement.prescription) }),
+        };
+      }),
+    })),
   };
 }
 
@@ -132,13 +151,23 @@ export function createPublicWorkoutSheetView(sheet: WorkoutSheet, exercises: rea
   const errors = validateWorkoutSheet(sheet, exercises);
   if (errors.length > 0) throw new Error(`Cannot project invalid workout sheet: ${errors.join("; ")}`);
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-  return { id: sheet.id, name: sheet.name, circuits: sheet.circuits.map((circuit) => ({ id: circuit.id, ...(circuit.name === undefined ? {} : { name: circuit.name }), placements: circuit.placements.map((placement) => {
-    const exercise = byId.get(placement.exerciseId);
-    if (!exercise) throw new Error(`Exercise ${placement.exerciseId} was not found`);
-    const base = exercise.relationship.kind === "variation" ? byId.get(exercise.relationship.baseExerciseId) : undefined;
-    if (exercise.relationship.kind === "variation" && (!base || base.relationship.kind !== "base")) throw new Error(`Base exercise for ${exercise.id} was not found`);
-    return { id: placement.id, exercise: { id: exercise.id, name: exercise.name, execution: publicExecution(exercise.execution), ...(base ? { baseExercise: { id: base.id, name: base.name } } : {}) }, ...(placement.prescription === undefined ? {} : { prescription: publicPrescription(placement.prescription) }) };
-  }) })) };
+  return {
+    id: sheet.id,
+    name: sheet.name,
+    circuits: sheet.circuits.map((circuit) => ({
+      id: circuit.id,
+      ...(circuit.name === undefined ? {} : { name: circuit.name }),
+      placements: circuit.placements.map((placement) => {
+        const exercise = byId.get(placement.exerciseId);
+        if (!exercise) throw new Error(`Exercise ${placement.exerciseId} was not found`);
+        return {
+          id: placement.id,
+          exercise: { id: exercise.id, name: exercise.name, execution: publicExecution(exercise.execution) },
+          ...(placement.prescription === undefined ? {} : { prescription: publicPrescription(placement.prescription) }),
+        };
+      }),
+    })),
+  };
 }
 
 export function validateWorkoutSnapshot(value: unknown): string[] {
@@ -148,26 +177,58 @@ export function validateWorkoutSnapshot(value: unknown): string[] {
   if (typeof value.workoutSheetId !== "string" || !value.workoutSheetId) errors.push("workoutSheetId is required");
   if (typeof value.workoutName !== "string" || !value.workoutName) errors.push("workoutName is required");
   if (!Array.isArray(value.circuits)) return [...errors, "circuits must be an array"];
-  const circuitIds = new Set<unknown>(); const placementIds = new Set<unknown>();
+  const circuitIds = new Set<unknown>();
+  const placementIds = new Set<unknown>();
   value.circuits.forEach((circuit, ci) => {
-    if (!isRecord(circuit) || typeof circuit.circuitId !== "string" || !Array.isArray(circuit.placements)) { errors.push(`circuits[${ci}] is invalid`); return; }
+    if (!isRecord(circuit) || typeof circuit.circuitId !== "string" || !Array.isArray(circuit.placements)) {
+      errors.push(`circuits[${ci}] is invalid`);
+      return;
+    }
     onlyKeys(circuit, ["circuitId", "name", "placements"], `circuits[${ci}]`, errors);
     if (circuit.name !== undefined && typeof circuit.name !== "string") errors.push(`circuits[${ci}].name must be a string`);
-    if (circuitIds.has(circuit.circuitId)) errors.push(`circuits[${ci}].circuitId must be unique`); circuitIds.add(circuit.circuitId);
+    if (circuitIds.has(circuit.circuitId)) errors.push(`circuits[${ci}].circuitId must be unique`);
+    circuitIds.add(circuit.circuitId);
     circuit.placements.forEach((placement, pi) => {
-      if (!isRecord(placement) || typeof placement.placementId !== "string" || !isRecord(placement.exercise)) { errors.push(`circuits[${ci}].placements[${pi}] is invalid`); return; }
+      if (!isRecord(placement) || typeof placement.placementId !== "string" || !isRecord(placement.exercise)) {
+        errors.push(`circuits[${ci}].placements[${pi}] is invalid`);
+        return;
+      }
       const path = `circuits[${ci}].placements[${pi}]`;
       onlyKeys(placement, ["placementId", "exercise", "prescription"], path, errors);
-      if (placementIds.has(placement.placementId)) errors.push(`circuits[${ci}].placements[${pi}].placementId must be unique`); placementIds.add(placement.placementId);
-      const e = placement.exercise;
-      onlyKeys(e, ["selectedExerciseId", "selectedName", "baseExerciseId", "baseName", "variation", "execution"], `${path}.exercise`, errors);
-      if (typeof e.selectedExerciseId !== "string" || !e.selectedExerciseId || typeof e.baseExerciseId !== "string" || !e.baseExerciseId || typeof e.selectedName !== "string" || !e.selectedName || typeof e.baseName !== "string" || !e.baseName) errors.push(`${path}.exercise identity is invalid`);
-      if (e.variation === undefined) {
-        if (e.selectedExerciseId !== e.baseExerciseId || e.selectedName !== e.baseName) errors.push(`${path}.exercise base identity is inconsistent`);
-      } else if (!isRecord(e.variation) || Object.keys(e.variation).some((key) => !["id", "name"].includes(key)) || e.variation.id !== e.selectedExerciseId || e.variation.name !== e.selectedName || e.selectedExerciseId === e.baseExerciseId) errors.push(`${path}.exercise variation relationship is invalid`);
-      const executionErrors = validateExecution(e.execution);
+      if (placementIds.has(placement.placementId)) errors.push(`${path}.placementId must be unique`);
+      placementIds.add(placement.placementId);
+      const exercise = placement.exercise;
+      // Legacy base/variation fields remain optional for snapshots already stored in history.
+      onlyKeys(exercise, ["selectedExerciseId", "selectedName", "execution", "baseExerciseId", "baseName", "variation"], `${path}.exercise`, errors);
+      if (typeof exercise.selectedExerciseId !== "string" || !exercise.selectedExerciseId ||
+          typeof exercise.selectedName !== "string" || !exercise.selectedName) {
+        errors.push(`${path}.exercise identity is invalid`);
+      }
+      const hasLegacyBaseId = exercise.baseExerciseId !== undefined;
+      const hasLegacyBaseName = exercise.baseName !== undefined;
+      if (hasLegacyBaseId !== hasLegacyBaseName) errors.push(`${path}.exercise legacy base identity is incomplete`);
+      if (hasLegacyBaseId && (typeof exercise.baseExerciseId !== "string" || !exercise.baseExerciseId ||
+          typeof exercise.baseName !== "string" || !exercise.baseName)) {
+        errors.push(`${path}.exercise legacy base identity is invalid`);
+      }
+      if (exercise.variation !== undefined) {
+        if (!isRecord(exercise.variation) ||
+            Object.keys(exercise.variation).some((key) => !["id", "name"].includes(key)) ||
+            exercise.variation.id !== exercise.selectedExerciseId ||
+            exercise.variation.name !== exercise.selectedName ||
+            exercise.selectedExerciseId === exercise.baseExerciseId) {
+          errors.push(`${path}.exercise legacy variation relationship is invalid`);
+        }
+      } else if (hasLegacyBaseId && (exercise.selectedExerciseId !== exercise.baseExerciseId ||
+          exercise.selectedName !== exercise.baseName)) {
+        errors.push(`${path}.exercise legacy base identity is inconsistent`);
+      }
+      const executionErrors = validateExecution(exercise.execution);
       errors.push(...executionErrors.map((error) => `${path}.exercise.execution.${error}`));
-      if (placement.prescription !== undefined && executionErrors.length === 0) errors.push(...validatePrescriptionForExecution(placement.prescription, e.execution as ExerciseExecutionDefinition).map((error) => `${path}.${error}`));
+      if (placement.prescription !== undefined && executionErrors.length === 0) {
+        errors.push(...validatePrescriptionForExecution(placement.prescription, exercise.execution as ExerciseExecutionDefinition)
+          .map((error) => `${path}.${error}`));
+      }
     });
   });
   return errors;
@@ -194,15 +255,12 @@ export function validatePublicWorkoutSheetView(value: unknown): string[] {
       placementIds.add(String(placement.id));
       if (!isRecord(placement.exercise) || typeof placement.exercise.id !== "string" || typeof placement.exercise.name !== "string") errors.push(`${path}.exercise identity is invalid`);
       else {
-        for (const key of Object.keys(placement.exercise)) if (!["id", "name", "execution", "baseExercise"].includes(key)) errors.push(`${path}.exercise.${key} is not public data`);
+        for (const key of Object.keys(placement.exercise)) if (!["id", "name", "execution"].includes(key)) errors.push(`${path}.exercise.${key} is not public data`);
         const executionErrors = validateExecution(placement.exercise.execution);
         errors.push(...executionErrors.map((error) => `${path}.exercise.execution.${error}`));
-        if (placement.exercise.baseExercise !== undefined && (!isRecord(placement.exercise.baseExercise) || Object.keys(placement.exercise.baseExercise).some((key) => !["id", "name"].includes(key)) || typeof (placement.exercise.baseExercise as Record<string, unknown>).id !== "string" || typeof (placement.exercise.baseExercise as Record<string, unknown>).name !== "string")) errors.push(`${path}.exercise.baseExercise is invalid`);
-        if (placement.exercise.baseExercise !== undefined && isRecord(placement.exercise.baseExercise) && placement.exercise.baseExercise.id === placement.exercise.id) errors.push(`${path}.exercise.baseExercise must differ from selected exercise`);
-        const baseSummary = placement.exercise.baseExercise;
         const executionValid = executionErrors.length === 0;
         if (placement.prescription !== undefined && executionValid) {
-          const summary = { id: placement.exercise.id, name: placement.exercise.name, relationship: isRecord(baseSummary) ? { kind: "variation" as const, baseExerciseId: baseSummary.id as ExerciseId } : { kind: "base" as const }, execution: placement.exercise.execution };
+          const summary = { id: placement.exercise.id, name: placement.exercise.name, execution: placement.exercise.execution };
           errors.push(...validatePrescription(placement.prescription, summary as Exercise).map((error) => `${path}.${error}`));
         }
       }

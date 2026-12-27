@@ -10,6 +10,17 @@ export type SpecificMuscleElement =
   | { kind: "specific-muscle"; source: "catalog"; id: string; name: string }
   | { kind: "specific-muscle"; source: "custom"; ownerId: OwnerId; id: string; name: string };
 export type MuscleRole = "primary" | "secondary" | "stabilizer";
+
+/**
+ * Primary classification is a single academic muscle or muscle-group label.
+ * Both kinds occupy the same classification level; there is no parent/child
+ * hierarchy between a muscle group and an individual muscle.
+ */
+export interface ExercisePrimaryClassification {
+  kind: "muscle-group" | "specific-muscle";
+  name: string;
+}
+
 export interface ExerciseAnatomy {
   muscleGroups?: MuscleGroupElement[];
   muscles?: Array<{ muscle: SpecificMuscleElement; role: MuscleRole }>;
@@ -20,44 +31,102 @@ export interface ConjugatedExerciseStepDefinition { id: ExerciseStepId; name: st
 export type ExerciseExecutionDefinition =
   | { kind: "single" }
   | { kind: "conjugated"; steps: ConjugatedExerciseStepDefinition[] };
-export type ExerciseRelationship = { kind: "base" } | { kind: "variation"; baseExerciseId: ExerciseId };
 
 const exerciseNameCollator = new Intl.Collator("pt-BR", { sensitivity: "base", numeric: true });
 
-export function sortExercisesByName<T extends Pick<Exercise, "name">>(exercises: readonly T[]): T[] {
-  return [...exercises].sort((left, right) => exerciseNameCollator.compare(left.name, right.name));
-}
 export interface Exercise {
   id: ExerciseId;
   name: string;
-  relationship: ExerciseRelationship;
+  /** Optional only while existing Firebase records are being classified. */
+  primaryClassification?: ExercisePrimaryClassification;
   execution: ExerciseExecutionDefinition;
   anatomy?: ExerciseAnatomy;
   biomechanics?: BiomechanicalAttribute[];
 }
 
-export function validateExercise(value: unknown, exercises: readonly Exercise[] = []): string[] {
+export interface ExerciseClassificationGroup<T extends Pick<Exercise, "name" | "primaryClassification"> = Exercise> {
+  key: string;
+  label: string;
+  classification?: ExercisePrimaryClassification;
+  exercises: T[];
+}
+
+export function sortExercisesByName<T extends Pick<Exercise, "name">>(exercises: readonly T[]): T[] {
+  return [...exercises].sort((left, right) => exerciseNameCollator.compare(left.name, right.name));
+}
+
+/** Sort by primary classification name, then by exercise name. Unclassified records come last. */
+export function sortExercisesByPrimaryClassification<T extends Pick<Exercise, "name" | "primaryClassification">>(exercises: readonly T[]): T[] {
+  return [...exercises].sort((left, right) => {
+    const leftClass = left.primaryClassification?.name.trim() ?? "";
+    const rightClass = right.primaryClassification?.name.trim() ?? "";
+    if (!leftClass && rightClass) return 1;
+    if (leftClass && !rightClass) return -1;
+    const byClassification = exerciseNameCollator.compare(leftClass, rightClass);
+    return byClassification || exerciseNameCollator.compare(left.name, right.name);
+  });
+}
+
+/** Group the library alphabetically by primary classification, preserving no caller-owned array order. */
+export function groupExercisesByPrimaryClassification<T extends Pick<Exercise, "name" | "primaryClassification">>(exercises: readonly T[]): ExerciseClassificationGroup<T>[] {
+  const groups = new Map<string, ExerciseClassificationGroup<T>>();
+  for (const exercise of exercises) {
+    const classification = exercise.primaryClassification;
+    const label = classification?.name.trim() || "Classificação pendente";
+    const key = classification
+      ? classification.kind + ":" + label.toLocaleLowerCase("pt-BR")
+      : "unclassified";
+    const existing = groups.get(key);
+    if (existing) existing.exercises.push(exercise);
+    else groups.set(key, { key, label, ...(classification ? { classification } : {}), exercises: [exercise] });
+  }
+
+  return [...groups.values()]
+    .sort((left, right) => {
+      if (!left.classification && right.classification) return 1;
+      if (left.classification && !right.classification) return -1;
+      return exerciseNameCollator.compare(left.label, right.label);
+    })
+    .map((group) => ({ ...group, exercises: sortExercisesByName(group.exercises) }));
+}
+
+export function validateExercise(value: unknown): string[] {
   const errors: string[] = [];
   if (!record(value)) return ["exercise must be an object"];
-  onlyKeys(value, ["id", "name", "relationship", "execution", "anatomy", "biomechanics"], "exercise", errors);
+  // relationship is accepted only as a legacy read-compatibility field. It is
+  // not part of the Exercise contract and is never written by the application.
+  onlyKeys(value, ["id", "name", "relationship", "primaryClassification", "execution", "anatomy", "biomechanics"], "exercise", errors);
   if (!nonEmptyString(value.id)) errors.push("id must be a non-empty string");
   if (!nonEmptyString(value.name)) errors.push("name must be a non-empty string");
-  if (!record(value.relationship) || (value.relationship.kind !== "base" && value.relationship.kind !== "variation")) {
-    errors.push("relationship.kind must be base or variation");
-  } else if (value.relationship.kind === "base") {
-    onlyKeys(value.relationship, ["kind"], "relationship", errors);
-  } else {
-    onlyKeys(value.relationship, ["kind", "baseExerciseId"], "relationship", errors);
-    const baseId = value.relationship.baseExerciseId;
-    if (baseId === value.id) errors.push("relationship.baseExerciseId cannot reference itself");
-    const base = exercises.find((item) => item.id === baseId);
-    if (!base) errors.push("relationship.baseExerciseId must reference an existing exercise");
-    else if (base.relationship.kind !== "base") errors.push("relationship.baseExerciseId must reference a base exercise");
+  if (value.relationship !== undefined) validateLegacyRelationship(value.relationship, errors);
+  if (value.primaryClassification !== undefined) {
+    if (!record(value.primaryClassification)) errors.push("primaryClassification must be an object");
+    else {
+      onlyKeys(value.primaryClassification, ["kind", "name"], "primaryClassification", errors);
+      if (value.primaryClassification.kind !== "muscle-group" && value.primaryClassification.kind !== "specific-muscle") {
+        errors.push("primaryClassification.kind must be muscle-group or specific-muscle");
+      }
+      if (!nonEmptyString(value.primaryClassification.name) || value.primaryClassification.name.trim().length === 0) {
+        errors.push("primaryClassification.name must be a non-empty string");
+      }
+    }
   }
   if (!validateExecution(value.execution, errors)) { /* errors collected */ }
   if (value.anatomy !== undefined) validateAnatomy(value.anatomy, errors);
   if (value.biomechanics !== undefined) validateBiomechanics(value.biomechanics, errors);
   return errors;
+}
+
+function validateLegacyRelationship(value: unknown, errors: string[]): void {
+  if (!record(value)) { errors.push("legacy relationship must be an object"); return; }
+  if (value.kind === "base") {
+    onlyKeys(value, ["kind"], "legacy relationship", errors);
+  } else if (value.kind === "variation") {
+    onlyKeys(value, ["kind", "baseExerciseId"], "legacy relationship", errors);
+    if (!nonEmptyString(value.baseExerciseId)) errors.push("legacy relationship.baseExerciseId must be a non-empty string");
+  } else {
+    errors.push("legacy relationship.kind is invalid");
+  }
 }
 
 export function validateExerciseCollection(exercises: readonly unknown[]): string[] {
@@ -68,10 +137,7 @@ export function validateExerciseCollection(exercises: readonly unknown[]): strin
       if (ids.has(item.id)) errors.push(`exercises[${index}].id must be unique`);
       ids.add(item.id);
     }
-  });
-  exercises.forEach((item, index) => {
-    const references = exercises.filter((candidate): candidate is Exercise => record(candidate) && typeof candidate.id === "string" && record(candidate.relationship) && candidate.relationship.kind === "base" && validateExercise(candidate).length === 0);
-    const valueErrors = validateExercise(item, references);
+    const valueErrors = validateExercise(item);
     errors.push(...valueErrors.map((error) => `exercises[${index}].${error}`));
   });
   return errors;
