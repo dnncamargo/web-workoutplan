@@ -13,7 +13,7 @@ import {
   deleteExercise,
 } from "@/features/exercises/data/firestore-repository";
 import { listWorkoutSheets } from "@/features/workouts/data/firestore-repository";
-import { groupExercisesByPrimaryClassification, type ExercisePrimaryClassification } from "@/features/exercises/domain/model";
+import { groupExercisesByPrimaryClassification, type ExercisePrimaryClassification, type ExerciseClassificationGroup } from "@/features/exercises/domain/model";
 import { ExerciseEnrichmentPanel } from "@/features/enrichment/ui/exercise-enrichment-panel";
 import type {
   Exercise,
@@ -275,7 +275,7 @@ export function ExerciseLibrary() {
     );
   }
 
-  function renderExerciseGroups(groups: ReturnType<typeof groupExercisesByPrimaryClassification<Exercise>>, personal: boolean) {
+  function renderExerciseGroups(groups: ExerciseClassificationGroup<Exercise>[], personal: boolean) {
     return groups.map((group) => (
       <section className={styles.classificationGroup} key={group.key} aria-label={group.label}>
         <h3 className={styles.classificationHeading}>{group.label}</h3>
