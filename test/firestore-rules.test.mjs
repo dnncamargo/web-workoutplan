@@ -426,7 +426,7 @@ test("clients cannot access appConfig or paths without explicit rules", async ()
   await assertFails(setDoc(doc(ownerDb, "admin/secrets"), { value: "blocked" }));
 });
 
-test("exercise persistence is private, validates variations, and protects referenced bases", async () => {
+test("exercise persistence is private and legacy relationships do not block independent deletion", async () => {
   const ownerDb = environment.authenticatedContext(ownerUid).firestore();
   const variation = {
     id: "goblet",
@@ -439,7 +439,7 @@ test("exercise persistence is private, validates variations, and protects refere
   await saveExercise(ownerDb, ownerUid, variation);
   const exercises = await listExercises(ownerDb, ownerUid);
   assert.deepEqual(exercises.map((item) => item.id).sort(), ["goblet", "squat"]);
-  await assert.rejects(deleteExercise(ownerDb, ownerUid, "squat"), /Invalid exercise collection/);
+  assert.equal(await deleteExercise(ownerDb, ownerUid, "squat"), true);
 
   const otherDb = environment.authenticatedContext(otherUid).firestore();
   await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exercises/squat")));
@@ -1112,8 +1112,8 @@ test("successful research publishes immutable version documents atomically", asy
     ownerDb,
     base + "/versions/" + versionId + "/validations/" + validationRunId,
   );
-  const validationStartedAt = Timestamp.fromDate(new Date("2026-12-21T12:04:00.000Z"));
-  const validationLease = Timestamp.fromDate(new Date("2026-12-21T12:10:00.000Z"));
+  const validationStartedAt = Timestamp.fromMillis(Date.now() + 60_000);
+  const validationLease = Timestamp.fromMillis(Date.now() + 10 * 60_000);
   const validationRunBatch = writeBatch(ownerDb);
   validationRunBatch.set(validationRunRef, {
     schemaVersion: 1,
@@ -1132,7 +1132,7 @@ test("successful research publishes immutable version documents atomically", asy
   await assertSucceeds(validationRunBatch.commit());
   await assertSucceeds(getDoc(validationRunRef));
 
-  const validationFinishedAt = Timestamp.fromDate(new Date("2026-12-21T12:05:00.000Z"));
+  const validationFinishedAt = Timestamp.fromMillis(Date.now() + 2 * 60_000);
   const validationFinishBatch = writeBatch(ownerDb);
   validationFinishBatch.set(validationRef, {
     runId: validationRunId,
@@ -1180,8 +1180,8 @@ test("successful research publishes immutable version documents atomically", asy
     ownerDb,
     base + "/versions/" + versionId + "/validations/" + indeterminateRunId,
   );
-  const indeterminateStartedAt = Timestamp.fromDate(new Date("2026-12-21T12:10:00.000Z"));
-  const indeterminateLease = Timestamp.fromDate(new Date("2026-12-21T12:16:00.000Z"));
+  const indeterminateStartedAt = Timestamp.fromMillis(Date.now() + 3 * 60_000);
+  const indeterminateLease = Timestamp.fromMillis(Date.now() + 12 * 60_000);
   const indeterminateStart = writeBatch(ownerDb);
   indeterminateStart.set(indeterminateRunRef, {
     schemaVersion: 1,
