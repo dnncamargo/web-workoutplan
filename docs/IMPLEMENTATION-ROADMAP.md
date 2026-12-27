@@ -156,8 +156,8 @@ Planejar consultas e visualizações sobre a evolução do treinamento e avalia�
 
 **Decisões ainda necessárias antes da implementação:**
 
-- Definir a identidade da série acompanhada: exercício-base, variação, posição em uma ficha ou outra unidade coerente com o domínio existente.
-- Definir como tratar o mesmo exercício em fichas diferentes e variações distintas, sem misturar progressões que não representem a mesma sequência.
+- Definir a identidade da série acompanhada a partir do ID estável do exercício executável; não há mais identidade de exercício-base/variação.
+- Definir se a progressão é compartilhada entre fichas que referenciam o mesmo exercício ou se há contexto adicional por ficha, sem duplicar o exercício nem alterar seu ID.
 - Definir em quais operações a alteração será registrada, como a edição da carga na prescrição, e como serão tratados valores iniciais, remoções, ausência de carga e correções.
 - Definir a persistência do histórico, ordenação temporal, fuso/data civil, importação retroativa e política de correção sem perda da trilha.
 - Definir quais avaliações físicas serão registradas, sua periodicidade e como serão consultadas.
