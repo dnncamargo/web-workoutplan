@@ -11,7 +11,7 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 
 ## Exercícios e fichas
 
-- Há uma biblioteca de exercícios com identidade de exercício-base e variações. A identidade do exercício pode ser reutilizada em fichas diferentes.
+- Há uma biblioteca de exercícios executáveis, cada um com identidade própria e reutilizável em fichas diferentes. A organização usa uma única classificação primária por exercício, baseada em nomenclatura acadêmica. A classificação pode representar um grupo muscular ou um músculo individual, ambos no mesmo nível, sem hierarquia obrigatória entre eles. Músculos secundários/estabilizadores e articulações são informações complementares. Não há entidade de exercício-base/variação nem agrupamento intermediário de famílias.
 - Um exercício pode ter execução simples ou conjugada. Um conjugado é uma única identidade de exercício formada por duas ou mais etapas internas, nomeadas e ordenadas; cada etapa pode ter instrução opcional. As etapas não são cadastradas como exercícios independentes.
 - A anatomia combina catálogos controlados do sistema com elementos customizados pelo usuário. Identidades oficiais e customizadas são distintas. Grupos musculares e músculos específicos são entidades distintas; músculos específicos podem ter papel principal, secundário ou estabilizador.
 - O nome é o único campo de conteúdo obrigatório no cadastro do exercício. Informações técnicas, anatômicas e biomecânicas são opcionais. A identidade do exercício não depende de seu uso em uma ficha.
@@ -26,9 +26,17 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 - Cada posição de exercício na ficha recebe uma única marcação: não marcada, realizada ou parcialmente realizada. Em exercício conjugado, a marcação abrange todas as etapas internas; não há check individual por etapa. A conclusão do treino é uma decisão independente dessas marcações.
 - O proprietário pode corrigir marcações de exercícios enquanto a ocorrência estiver ativa ou depois de concluída. A correção não reabre a ocorrência, não muda sua conclusão e não altera o snapshot da ficha. Ocorrências substituídas não recebem novas correções.
 
+## Classificação e ordenação
+
+- A classificação primária usa nomenclatura acadêmica; nomes fitness convencionais podem ser termos alternativos de busca, não o cânone.
+- Cada exercício tem uma única classificação primária. Grupos musculares e músculos individuais ocupam o mesmo nível.
+- Listagens de exercícios são agrupadas alfabeticamente pela classificação primária e, dentro de cada grupo, alfabeticamente pelo nome do exercício. Registros sem classificação ficam em grupo pendente.
+- Fichas são listadas alfabeticamente pelo nome.
+- A ordem dos circuitos e dos exercícios dentro de cada ficha é definida pelo usuário e deve ser preservada exatamente; nenhuma ordenação automática pode alterá-la.
+
 ## Ocorrência e histórico
 
-- Uma ocorrência é criada quando o proprietário seleciona uma ficha para treinar. Ela preserva snapshot da estrutura da ficha e circuitos ordenados, identidade/nome do exercício e variação, estrutura e ordem das etapas internas de exercícios conjugados, instruções opcionais e valores de prescrição por etapa como estavam no momento da seleção. Histórico nunca depende somente dos documentos atuais de ficha ou exercício para renderizar esses dados.
+- Uma ocorrência é criada quando o proprietário seleciona uma ficha para treinar. Ela preserva snapshot da estrutura da ficha e circuitos ordenados, identidade/nome do exercício, sua classificação primária e estrutura e ordem das etapas internas de exercícios conjugados, instruções opcionais e valores de prescrição por etapa como estavam no momento da seleção. Histórico nunca depende somente dos documentos atuais de ficha ou exercício para renderizar esses dados.
 - Cada ocorrência registra **selectedOn** como data civil local e **selectedAt** como instante ISO 8601 UTC da seleção. **selectedOn** identifica o dia da atividade; **selectedAt** preserva a ordem temporal de seleções no mesmo dia, sem determinar a apresentação visual do histórico.
 - Cada ocorrência tem identidade estável. Há somente uma ocorrência ativa por proprietário. Selecionar novamente a ficha que já está ativa reabre a mesma ocorrência, sem criar outra.
 - Selecionar uma ficha diferente enquanto há ocorrência ativa exige confirmação e substitui a ocorrência ativa; a substituída não conta como conclusão.
