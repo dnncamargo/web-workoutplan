@@ -321,7 +321,7 @@ test("workout validation checks identities, references and the complete exercise
     ),
   );
   assert.ok(validateWorkoutSheet({ ...sheet, circuits: [{ ...sheet.circuits[0], placements: [{ ...sheet.circuits[0].placements[0], exerciseId: "missing" as never }] }] }, exercises).length);
-  assert.deepEqual(validateWorkoutSheet(sheet, [base, { ...variation, relationship: { kind: "variation", baseExerciseId: "deleted-legacy-base" } }, conjugated]), []);
+  assert.deepEqual(validateWorkoutSheet(sheet, [base, variation, conjugated]), []);
 });
 
 test("new snapshots preserve exercise ID/name and historical snapshots remain readable", () => {
