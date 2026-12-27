@@ -6,7 +6,7 @@ Este documento organiza as decisões de produto aprovadas para orientar contrato
 
 ### Exercício
 
-Exercício tem identidade própria, separada de qualquer uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Um exercício pode ser base ou variação de uma identidade-base, e a mesma identidade pode ser usada em várias fichas.
+Exercício tem identidade própria, separada de qualquer uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Cada exercício tem identidade própria e pode ser reutilizado em várias fichas. Possui uma única classificação primária acadêmica, que pode ser um grupo muscular ou um músculo individual; ambos ocupam o mesmo nível, sem hierarquia obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. Não existem relações de exercício-base/variação nem uma entidade intermediária de família.
 
 A execução pode ser simples ou conjugada. Um exercício conjugado continua sendo uma única identidade reutilizável e contém duas ou mais etapas internas, nomeadas e ordenadas, com instruções opcionais. Essas etapas descrevem as execuções/técnicas que compõem o exercício (por exemplo, barra e halteres); não criam exercícios independentes nem posições próprias na ficha.
 
@@ -31,6 +31,10 @@ Histórico é a consulta das ocorrências concluídas preservadas; uma ocorrênc
 ## Acesso e publicação
 
 Não há estado ou fluxo separado de rascunho/publicação no modelo inicial. Fichas disponíveis e circuitos podem ser lidos publicamente; a projeção pública inclui as etapas nomeadas de exercícios conjugados necessárias para exibição, sem dados privados. Edição de ficha, seleção, conclusão e marcações pessoais são privadas ao proprietário autenticado. A leitura pública usa uma representação segura que contém nomes/variações e prescrições necessários para exibir circuitos, mas omite **ownerId**, marcações pessoais, ocorrências, histórico e demais dados pessoais. Como Firebase Security Rules autorizam documentos inteiros e não filtram campos individuais, a representação persistida para leitura pública não pode misturar campos privados no mesmo documento público.
+
+## Classificação e ordenação
+
+A classificação primária é única por exercício e usa nomenclatura acadêmica. Grupos musculares e músculos individuais são opções equivalentes no mesmo nível; musculatura secundária/estabilizadora e articulações ficam em campos complementares. Exercícios são apresentados agrupados alfabeticamente pela classificação e ordenados pelo nome dentro do grupo. Fichas são ordenadas alfabeticamente pelo nome. A ordem dos circuitos e das posições de exercício dentro de cada ficha é personalizada e imutável por ordenação automática.
 
 ## Experiência
 
