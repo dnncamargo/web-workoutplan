@@ -11,6 +11,34 @@ service cloud.firestore {
         && get(ownerPath).data.uid == uid;
     }
 
+    function validPrivateExercise(exerciseId) {
+      let data = request.resource.data;
+      let keys = data.keys();
+      return keys.hasAll(['id', 'name', 'primaryClassification', 'execution'])
+        && keys.hasOnly(['id', 'name', 'primaryClassification', 'execution', 'anatomy', 'biomechanics'])
+        && data.id == exerciseId
+        && data.name is string
+        && data.name.size() > 0
+        && data.primaryClassification is map
+        && data.primaryClassification.keys().hasAll(['kind', 'name'])
+        && data.primaryClassification.keys().hasOnly(['kind', 'name'])
+        && data.primaryClassification.kind in ['muscle-group', 'specific-muscle']
+        && data.primaryClassification.name is string
+        && data.primaryClassification.name.size() > 0
+        && data.execution is map
+        && (
+          (data.execution.kind == 'single'
+            && data.execution.keys().hasOnly(['kind']))
+          || (data.execution.kind == 'conjugated'
+            && data.execution.keys().hasAll(['kind', 'steps'])
+            && data.execution.keys().hasOnly(['kind', 'steps'])
+            && data.execution.steps is list
+            && data.execution.steps.size() >= 2)
+        )
+        && (!keys.hasAny(['anatomy']) || data.anatomy is map)
+        && (!keys.hasAny(['biomechanics']) || data.biomechanics is list);
+    }
+
     function validPublicPlanRoot(sheetId) {
       let data = request.resource.data;
       return data.keys().hasAll(['id', 'name', 'revisionId'])
@@ -94,9 +122,8 @@ service cloud.firestore {
         ])
         && keys.hasOnly([
           'id', 'circuitId', 'order', 'exerciseId', 'exerciseName',
-          'executionKind', 'hasPrescription', 'baseExerciseId',
-          'baseExerciseName', 'prescriptionKind', 'sets', 'loadKind',
-          'loadKg', 'targetKind', 'targetValue'
+          'executionKind', 'hasPrescription', 'prescriptionKind',
+          'sets', 'loadKind', 'loadKg', 'targetKind', 'targetValue'
         ])
         && data.id == placementId
         && data.circuitId is string
@@ -106,15 +133,6 @@ service cloud.firestore {
         && data.exerciseName is string
         && data.executionKind in ['single', 'conjugated']
         && data.hasPrescription is bool
-        && (
-          !keys.hasAny(['baseExerciseId', 'baseExerciseName'])
-          || (
-            keys.hasAll(['baseExerciseId', 'baseExerciseName'])
-            && data.baseExerciseId is string
-            && data.baseExerciseName is string
-            && data.baseExerciseId != data.exerciseId
-          )
-        )
         && (
           (!data.hasPrescription && !keys.hasAny(prescriptionFields))
           || (
@@ -932,7 +950,9 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if isConfiguredOwner(uid);
       match /exercises/{exerciseId} {
-        allow read, write: if isConfiguredOwner(uid);
+        allow read: if isConfiguredOwner(uid);
+        allow create, update: if isConfiguredOwner(uid) && validPrivateExercise(exerciseId);
+        allow delete: if isConfiguredOwner(uid);
       }
       match /workoutSheets/{sheetId} {
         allow read, write: if isConfiguredOwner(uid);

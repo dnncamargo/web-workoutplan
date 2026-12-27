@@ -49,17 +49,25 @@ type ExerciseExecutionDefinition =
 interface Exercise {
   id: ExerciseId;
   name: string; // único campo de conteúdo obrigatório
-  primaryClassification?: {
-    kind: "muscle-group" | "specific-muscle";
-    name: string;
-  }; // temporariamente opcional enquanto registros existentes são classificados
-  execution: ExerciseExecutionDefinition; // single é o padrão de cadastro
+  primaryClassification?: ExercisePrimaryClassification; // opcional somente na leitura de registros legados
+  execution: ExerciseExecutionDefinition;
   anatomy?: ExerciseAnatomy;
   biomechanics?: BiomechanicalAttribute[];
 }
+
+interface ExercisePrimaryClassification {
+  kind: "muscle-group" | "specific-muscle";
+  name: string;
+}
+
+// O campo é obrigatório em novos cadastros/salvamentos; a ausência é aceita
+// somente durante a leitura e classificação manual dos registros antigos.
+type ExerciseForWrite = Exercise & {
+  primaryClassification: ExercisePrimaryClassification;
+};
 ```
 
-Os IDs e metadados necessários para referência são identidade/estrutura, não campos adicionais obrigatórios de cadastro. A classificação primária é única, acadêmica e composta por tipo (grupo muscular ou músculo específico) e nome; os dois tipos ocupam o mesmo nível, sem hierarquia obrigatória. Durante a transição dos registros existentes, a classificação pode estar ausente e deve ser apresentada como pendente. Informações anatômicas complementares e biomecânicas são opcionais.
+Os IDs e metadados necessários para referência são identidade/estrutura, não campos adicionais obrigatórios de cadastro. A classificação primária é única, acadêmica e composta por tipo (grupo muscular ou músculo específico) e nome; os dois tipos ocupam o mesmo nível, sem hierarquia obrigatória. Durante a transição, registros antigos sem classificação devem ser apresentados como pendentes e podem ser lidos, mas não podem ser gravados novamente sem classificação. Informações anatômicas complementares e biomecânicas são opcionais.
 
 ## Ficha, circuitos, posições e prescrição
 
@@ -157,7 +165,7 @@ PublicWorkoutSheetView é um contrato de leitura, não uma nova identidade de fi
 
 ## Snapshot
 
-O snapshot é um valor capturado ao selecionar a ficha, preservado independentemente de mudanças posteriores nos documentos atuais. Ele copia estrutura e ordem dos circuitos, identidade e nome do exercício escolhido, execução conjugada e prescrição tal como estavam na seleção.
+O snapshot é um valor capturado ao selecionar a ficha, preservado independentemente de mudanças posteriores nos documentos atuais. Ele copia estrutura e ordem dos circuitos, identidade, nome e classificação primária do exercício escolhido, execução conjugada e prescrição tal como estavam na seleção. Snapshots anteriores à classificação não recebem a classificação atual retroativamente.
 
 ```ts
 interface ConjugatedExerciseStepSnapshot {
@@ -173,6 +181,7 @@ type ExerciseExecutionSnapshot =
 interface ExerciseDisplaySnapshot {
   selectedExerciseId: ExerciseId;
   selectedName: string;
+  primaryClassification?: ExercisePrimaryClassification; // ausente apenas em snapshots antigos/legados
   execution: ExerciseExecutionSnapshot;
 }
 
@@ -195,7 +204,7 @@ interface WorkoutSnapshot {
 }
 ```
 
-Os IDs e nomes capturados permitem exibir a identidade histórica sem depender exclusivamente das fichas/exercícios atuais. selectedName é o nome efetivamente exibido na posição. execution também é copiado para o snapshot: em um exercício conjugado, preserva a identidade, os nomes, as instruções opcionais e a ordem de todas as etapas internas. A prescrição da posição preserva as configurações próprias de cada etapa. A ordem dos arrays é normativa; não se recalcula consultando a ficha atual. Dados pessoais ou histórico não pertencem ao snapshot público da ficha.
+Os IDs, nomes e classificação primária capturados permitem exibir a identidade histórica sem depender exclusivamente das fichas/exercícios atuais. A classificação é opcional apenas para leitura de snapshots antigos. selectedName é o nome efetivamente exibido na posição. execution também é copiado para o snapshot: em um exercício conjugado, preserva a identidade, os nomes, as instruções opcionais e a ordem de todas as etapas internas. A prescrição da posição preserva as configurações próprias de cada etapa. A ordem dos arrays é normativa; não se recalcula consultando a ficha atual. Dados pessoais ou histórico não pertencem ao snapshot público da ficha.
 
 ## Marcações, ocorrência e conclusão
 

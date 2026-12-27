@@ -1,4 +1,4 @@
-import { validateExerciseCollection, type Exercise, type ExerciseExecutionDefinition, type ExerciseId, type ExerciseStepId, type Id, type OwnerId } from "../../exercises/domain/model.ts";
+import { validateExerciseCollection, type Exercise, type ExerciseExecutionDefinition, type ExerciseId, type ExercisePrimaryClassification, type ExerciseStepId, type Id, type OwnerId } from "../../exercises/domain/model.ts";
 
 export type WorkoutSheetId = Id<"WorkoutSheetId">;
 export type CircuitId = Id<"CircuitId">;
@@ -28,6 +28,8 @@ export type ExerciseExecutionSnapshot = ExerciseExecutionDefinition;
 export interface ExerciseDisplaySnapshot {
   selectedExerciseId: ExerciseId;
   selectedName: string;
+  /** Captured for new snapshots; absent only in older records or legacy unclassified exercises. */
+  primaryClassification?: ExercisePrimaryClassification;
   execution: ExerciseExecutionSnapshot;
   /** Legacy fields accepted only when reading historical snapshots created before base/variation was removed. */
   baseExerciseId?: ExerciseId;
@@ -138,6 +140,7 @@ export function createWorkoutSnapshot(sheet: WorkoutSheet, exercises: readonly E
           exercise: {
             selectedExerciseId: selected.id,
             selectedName: selected.name,
+            ...(selected.primaryClassification ? { primaryClassification: copy(selected.primaryClassification) } : {}),
             execution: copy(selected.execution),
           },
           ...(placement.prescription === undefined ? {} : { prescription: copy(placement.prescription) }),
@@ -199,12 +202,15 @@ export function validateWorkoutSnapshot(value: unknown): string[] {
       placementIds.add(placement.placementId);
       const exercise = placement.exercise;
       // Legacy base/variation fields remain optional for snapshots already stored in history.
-      onlyKeys(exercise, ["selectedExerciseId", "selectedName", "execution", "baseExerciseId", "baseName", "variation"], `${path}.exercise`, errors);
+      onlyKeys(exercise, ["selectedExerciseId", "selectedName", "primaryClassification", "execution", "baseExerciseId", "baseName", "variation"], `${path}.exercise`, errors);
       if (typeof exercise.selectedExerciseId !== "string" || !exercise.selectedExerciseId ||
           typeof exercise.selectedName !== "string" || !exercise.selectedName) {
         errors.push(`${path}.exercise identity is invalid`);
       }
-      const hasLegacyBaseId = exercise.baseExerciseId !== undefined;
+      if (exercise.primaryClassification !== undefined) {
+         validateSnapshotPrimaryClassification(exercise.primaryClassification, `${path}.exercise.primaryClassification`, errors);
+       }
+       const hasLegacyBaseId = exercise.baseExerciseId !== undefined;
       const hasLegacyBaseName = exercise.baseName !== undefined;
       if (hasLegacyBaseId !== hasLegacyBaseName) errors.push(`${path}.exercise legacy base identity is incomplete`);
       if (hasLegacyBaseId && (typeof exercise.baseExerciseId !== "string" || !exercise.baseExerciseId ||
@@ -313,6 +319,19 @@ function publicTarget(target: ExecutionTarget): ExecutionTarget {
   if (target.kind === "repetitions") return { kind: "repetitions", count: target.count };
   if (target.kind === "duration") return { kind: "duration", seconds: target.seconds };
   return { kind: "failure" };
+}
+function validateSnapshotPrimaryClassification(value: unknown, path: string, errors: string[]): void {
+  if (!isRecord(value)) {
+    errors.push(`${path} must be an object`);
+    return;
+  }
+  onlyKeys(value, ["kind", "name"], path, errors);
+  if (value.kind !== "muscle-group" && value.kind !== "specific-muscle") {
+    errors.push(`${path}.kind is invalid`);
+  }
+  if (typeof value.name !== "string" || value.name.trim().length === 0) {
+    errors.push(`${path}.name must be a non-empty string`);
+  }
 }
 function copy<T>(value: T): T { return structuredClone(value); }
 function positiveInteger(value: unknown): boolean { return typeof value === "number" && Number.isInteger(value) && value > 0; }

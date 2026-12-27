@@ -8,6 +8,7 @@ import {
 } from "firebase/firestore";
 import {
   validateExerciseCollection,
+  validateExerciseForWrite,
   type Exercise,
   type OwnerId,
 } from "../domain/model.ts";
@@ -81,6 +82,10 @@ export async function saveExercise(
   exercise: Exercise,
 ): Promise<void> {
   assertFirestoreDocumentId(exercise.id, "exercise.id");
+  const writeErrors = validateExerciseForWrite(exercise);
+  if (writeErrors.length > 0) {
+    throw new Error("Invalid exercise for write: " + writeErrors.join("; "));
+  }
   const snapshot = await getDocs(collection(db, exercisesPath(ownerId)));
   const current = mapExerciseDocuments(snapshot.docs);
   const next = current.filter((item) => item.id !== exercise.id).concat(exercise);

@@ -29,7 +29,7 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 ## Classificação e ordenação
 
 - A classificação primária usa nomenclatura acadêmica; nomes fitness convencionais podem ser termos alternativos de busca, não o cânone.
-- Cada exercício tem uma única classificação primária. Grupos musculares e músculos individuais ocupam o mesmo nível.
+- Cada exercício tem uma única classificação primária. Grupos musculares e músculos individuais ocupam o mesmo nível. Novos cadastros e salvamentos devem informar essa classificação; sua ausência é tolerada somente na leitura de registros anteriores ainda não classificados.
 - Listagens de exercícios são agrupadas alfabeticamente pela classificação primária e, dentro de cada grupo, alfabeticamente pelo nome do exercício. Registros sem classificação ficam em grupo pendente.
 - Fichas são listadas alfabeticamente pelo nome.
 - A ordem dos circuitos e dos exercícios dentro de cada ficha é definida pelo usuário e deve ser preservada exatamente; nenhuma ordenação automática pode alterá-la.

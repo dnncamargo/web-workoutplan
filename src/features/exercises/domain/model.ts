@@ -63,7 +63,8 @@ export function sortExercisesByPrimaryClassification<T extends Pick<Exercise, "n
     if (!leftClass && rightClass) return 1;
     if (leftClass && !rightClass) return -1;
     const byClassification = exerciseNameCollator.compare(leftClass, rightClass);
-    return byClassification || exerciseNameCollator.compare(left.name, right.name);
+    const byKind = (left.primaryClassification?.kind ?? "").localeCompare(right.primaryClassification?.kind ?? "");
+    return byClassification || byKind || exerciseNameCollator.compare(left.name, right.name);
   });
 }
 
@@ -85,7 +86,8 @@ export function groupExercisesByPrimaryClassification<T extends Pick<Exercise, "
     .sort((left, right) => {
       if (!left.classification && right.classification) return 1;
       if (left.classification && !right.classification) return -1;
-      return exerciseNameCollator.compare(left.label, right.label);
+      const byLabel = exerciseNameCollator.compare(left.label, right.label);
+      return byLabel || (left.classification?.kind ?? "").localeCompare(right.classification?.kind ?? "");
     })
     .map((group) => ({ ...group, exercises: sortExercisesByName(group.exercises) }));
 }
@@ -127,6 +129,20 @@ function validateLegacyRelationship(value: unknown, errors: string[]): void {
   } else {
     errors.push("legacy relationship.kind is invalid");
   }
+}
+
+/**
+ * Validates a new exercise write. Legacy relationships and unclassified records
+ * remain readable during cleanup, but cannot be created or saved again.
+ */
+export function validateExerciseForWrite(value: unknown): string[] {
+  const errors = validateExercise(value);
+  if (!record(value)) return errors;
+  if ("relationship" in value) errors.push("relationship is legacy and cannot be written");
+  if (value.primaryClassification === undefined) {
+    errors.push("primaryClassification is required for new exercise writes");
+  }
+  return errors;
 }
 
 export function validateExerciseCollection(exercises: readonly unknown[]): string[] {

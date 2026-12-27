@@ -89,11 +89,19 @@ Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizan
 
 Preservar os contratos de ocorrência e os limites de registro aprovados. Não adicionar registro individual de séries, repetições ou alterações de carga, cronômetro obrigatório, automação de circuitos ou marcações independentes para etapas de conjugados.
 
-## Refatoração de classificação primária dos exercícios (em andamento)
+## Refatoração de classificação primária dos exercícios
 
-A branch `feat/exercise-primary-classification` substitui o modelo de exercício-base/variação por exercícios executáveis com classificação primária acadêmica. IDs existentes são preservados; registros legados podem ser lidos durante a transição, mas não serão recriados nem migrados automaticamente. O proprietário corrigirá os cadastros e eliminará os antigos agrupamentos.
+A branch `feat/exercise-primary-classification` substitui o modelo ativo de exercício-base/variação por exercícios executáveis com classificação primária acadêmica. IDs existentes são preservados; não há migração automática nem alteração de dados de produção. Registros antigos podem continuar sendo lidos durante a correção manual.
 
-Regras obrigatórias de apresentação: exercícios agrupados alfabeticamente por classificação primária e, dentro do grupo, por nome; fichas alfabeticamente por nome; ordem dos circuitos e dos exercícios em cada ficha permanece personalizada e nunca é reordenada. Antes de concluir: corrigir CI integral, auditar referências legadas em código/testes/documentos, atualizar os contratos e roadmap, revisar todas as listagens e validar que snapshots históricos permanecem legíveis sem alterar dados de produção.
+**Etapa 2 — Consolidar o domínio:** contrato atual sem relação base/variação; cada novo salvamento exige classificação primária acadêmica. O campo permanece opcional no tipo de leitura apenas para acomodar registros antigos ainda não classificados. Novos snapshots capturam a classificação vigente no momento da seleção; snapshots históricos sem esse dado continuam legíveis.
+
+**Etapa 3 — Consolidar as listagens:** concluída. Exercícios são agrupados alfabeticamente pela classificação e ordenados pelo nome dentro do grupo; fichas são ordenadas pelo nome. A ordem dos circuitos e dos exercícios dentro de cada ficha permanece personalizada.
+
+**Etapa 4 — Revisar persistência e compatibilidade:** novos salvamentos privados rejeitam `relationship` e exigem classificação; Security Rules não permitem esses campos legados nem nas posições públicas. A leitura de documentos/snapshots antigos continua compatível, sem os regravar automaticamente.
+
+**Etapa 5 — Revisar interface e documentação:** formulário e apresentações não expõem base/variação; o seletor de exercícios usa os grupos da classificação. Contratos, especificação, decisões e este roadmap registram o comportamento atual.
+
+**Etapa 6 — Validação final:** CI integral, auditoria do diff e homologação visual. O CI deve ser confirmado no commit final; a validação visual manual em celular/desktop permanece uma verificação separada. Não alterar IDs, documentos de produção ou a ordem personalizada das fichas.
 
 ## Incremento em andamento e planejamento futuro
 

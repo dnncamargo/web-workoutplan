@@ -5,6 +5,7 @@ import {
   sortExercisesByName,
   sortExercisesByPrimaryClassification,
   validateExercise,
+  validateExerciseForWrite,
   validateExerciseCollection,
   type Exercise,
 } from "../src/features/exercises/domain/model.ts";
@@ -111,6 +112,11 @@ test("exercise listings sort by primary classification and exercise name", () =>
   const groups = groupExercisesByPrimaryClassification(items);
   assert.deepEqual(groups.map((group) => group.label), ["Glúteos", "Quadríceps femoral", "Classificação pendente"]);
   assert.deepEqual(groups[0].exercises.map((item) => item.id), ["kickback", "step-up"]);
+  const sameLabel = groupExercisesByPrimaryClassification([
+    { ...base, id: "specific" as Exercise["id"], primaryClassification: { kind: "specific-muscle" as const, name: "Bíceps braquial" } },
+    { ...base, id: "group" as Exercise["id"], primaryClassification: { kind: "muscle-group" as const, name: "Bíceps braquial" } },
+  ]);
+  assert.deepEqual(sameLabel.map((group) => group.classification?.kind), ["muscle-group", "specific-muscle"]);
 });
 
 test("sorting exercises and sheets never changes placement or circuit order", () => {
@@ -146,6 +152,9 @@ test("exercise accepts one primary classification and legacy relationship data f
   assert.deepEqual(validateExerciseCollection(exercises), []);
   assert.deepEqual(validateExercise({ ...base, primaryClassification: { kind: "specific-muscle", name: "Bíceps braquial" } }), []);
   assert.deepEqual(validateExercise({ ...variation, relationship: { kind: "variation", baseExerciseId: "already-removed-base" } }), []);
+  assert.deepEqual(validateExerciseForWrite(base), []);
+  assert.ok(validateExerciseForWrite({ ...base, primaryClassification: undefined }).some((error) => error.includes("primaryClassification is required")));
+  assert.ok(validateExerciseForWrite({ ...variation, relationship: { kind: "variation", baseExerciseId: "base" } }).some((error) => error.includes("relationship is legacy")));
   assert.deepEqual(
     validateExercise({
       ...base,
@@ -331,6 +340,7 @@ test("new snapshots preserve exercise ID/name and historical snapshots remain re
   const selected = snapshot.circuits[0].placements[1].exercise;
   assert.equal(selected.selectedExerciseId, variation.id);
   assert.equal(selected.selectedName, "Goblet squat");
+  assert.deepEqual(selected.primaryClassification, variation.primaryClassification);
   assert.equal("baseExerciseId" in selected, false);
   assert.equal("variation" in selected, false);
   assert.equal(snapshot.circuits[0].placements[2].exercise.execution.kind, "conjugated");
@@ -342,6 +352,9 @@ test("new snapshots preserve exercise ID/name and historical snapshots remain re
     circuits: Array<{ placements: Array<{ exercise: Record<string, unknown> }> }>;
   };
   const legacyBase = legacySnapshot.circuits[0].placements[0].exercise;
+  for (const circuit of legacySnapshot.circuits) {
+    for (const placement of circuit.placements) delete placement.exercise.primaryClassification;
+  }
   legacyBase.baseExerciseId = legacyBase.selectedExerciseId;
   legacyBase.baseName = legacyBase.selectedName;
   const legacyVariation = legacySnapshot.circuits[0].placements[1].exercise;

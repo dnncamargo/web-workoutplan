@@ -85,7 +85,7 @@ function baseExercise() {
   return {
     id: "squat",
     name: "Agachamento",
-    relationship: { kind: "base" },
+    primaryClassification: { kind: "muscle-group", name: "Quadríceps femoral" },
     execution: { kind: "single" },
   };
 }
@@ -94,7 +94,7 @@ function conjugatedExercise() {
   return {
     id: "complex",
     name: "Complexo de força",
-    relationship: { kind: "base" },
+    primaryClassification: { kind: "muscle-group", name: "Peitoral maior" },
     execution: {
       kind: "conjugated",
       steps: [
@@ -426,23 +426,49 @@ test("clients cannot access appConfig or paths without explicit rules", async ()
   await assertFails(setDoc(doc(ownerDb, "admin/secrets"), { value: "blocked" }));
 });
 
-test("exercise persistence is private and legacy relationships do not block independent deletion", async () => {
+test("new private exercise writes require classification and reject legacy relationship fields", async () => {
+  await configureOwner();
   const ownerDb = environment.authenticatedContext(ownerUid).firestore();
-  const variation = {
+  const valid = baseExercise();
+  await assertSucceeds(setDoc(doc(ownerDb, "users/" + ownerUid + "/exercises/" + valid.id), valid));
+
+  const unclassified = { ...baseExercise(), id: "unclassified" };
+  delete unclassified.primaryClassification;
+  await assertFails(setDoc(doc(ownerDb, "users/" + ownerUid + "/exercises/unclassified"), unclassified));
+
+  const legacyWrite = { ...baseExercise(), id: "legacy-write", relationship: { kind: "base" } };
+  await assertFails(setDoc(doc(ownerDb, "users/" + ownerUid + "/exercises/legacy-write"), legacyWrite));
+  await assert.rejects(saveExercise(ownerDb, ownerUid, unclassified), /primaryClassification is required/);
+  await assert.rejects(saveExercise(ownerDb, ownerUid, legacyWrite), /relationship is legacy/);
+});
+
+test("legacy exercises remain readable but cannot be rewritten with the old relationship contract", async () => {
+  const ownerDb = environment.authenticatedContext(ownerUid).firestore();
+  const legacyBase = {
+    id: "squat",
+    name: "Agachamento",
+    relationship: { kind: "base" },
+    execution: { kind: "single" },
+  };
+  const legacyVariation = {
     id: "goblet",
     name: "Agachamento goblet",
     relationship: { kind: "variation", baseExerciseId: "squat" },
     execution: { kind: "single" },
   };
 
-  await saveExercise(ownerDb, ownerUid, baseExercise());
-  await saveExercise(ownerDb, ownerUid, variation);
+  await environment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "users/" + ownerUid + "/exercises/squat"), legacyBase);
+    await setDoc(doc(db, "users/" + ownerUid + "/exercises/goblet"), legacyVariation);
+  });
+
   const exercises = await listExercises(ownerDb, ownerUid);
   assert.deepEqual(exercises.map((item) => item.id).sort(), ["goblet", "squat"]);
+  await assert.rejects(saveExercise(ownerDb, ownerUid, legacyVariation), /relationship is legacy/);
   assert.equal(await deleteExercise(ownerDb, ownerUid, "squat"), true);
-
   const otherDb = environment.authenticatedContext(otherUid).firestore();
-  await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exercises/squat")));
+  await assertFails(getDoc(doc(otherDb, "users/" + ownerUid + "/exercises/goblet")));
 });
 
 test("saving sheets writes private source and flat public projection for simple and conjugated exercises", async () => {
@@ -517,6 +543,15 @@ test("saving sheets writes private source and flat public projection for simple 
   ));
   assert.equal(publicPlacements.size, 2);
   assert.equal(publicPlacements.docs.every((item) => !("ownerId" in item.data())), true);
+  const firstPlacement = publicPlacements.docs.find((item) => item.id === "placement-a");
+  assert.ok(firstPlacement);
+  assert.equal("baseExerciseId" in firstPlacement.data(), false);
+  assert.equal("baseExerciseName" in firstPlacement.data(), false);
+  await assertFails(setDoc(firstPlacement.ref, {
+    ...firstPlacement.data(),
+    baseExerciseId: "legacy-base",
+    baseExerciseName: "Agrupamento legado",
+  }));
 
   const anonymousDb = environment.unauthenticatedContext().firestore();
   await assertSucceeds(getDoc(doc(anonymousDb, "workoutPlans/sheet-a")));
