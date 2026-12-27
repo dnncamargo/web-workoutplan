@@ -18,7 +18,7 @@ A experiência prioriza celular. A interface desktop adapta a mesma hierarquia, 
 
 ## 3. Biblioteca de exercícios
 
-A biblioteca contém exercícios-base e variações com identidades próprias. Um exercício existe independentemente de seu uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais.
+A biblioteca contém exercícios executáveis com identidades próprias. Cada exercício tem uma única classificação primária acadêmica (grupo muscular ou músculo individual, no mesmo nível); musculatura secundária/estabilizadora e articulações são informações complementares. Não há relações de exercício-base/variação nem nível intermediário de família. Um exercício existe independentemente de seu uso em ficha. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais.
 
 Um exercício pode ter execução simples ou conjugada. O exercício conjugado é uma única identidade composta por duas ou mais etapas internas nomeadas e ordenadas, com instruções opcionais. Exemplo: supino conjugado 30º com barra e halteres. As etapas são componentes do exercício, não exercícios independentes nem posições separadas na ficha. A identidade conjugada pode ser reutilizada em fichas diferentes.
 
@@ -26,9 +26,13 @@ A anatomia combina catálogos controlados pelo sistema e elementos customizados 
 
 O cadastro pode conter informações de execução e referência que sejam pertinentes, mas não exige detalhes científicos, mídia ou campos anatômicos em todos os exercícios. Nenhuma integração com IA é requisito do Incremento 2.
 
+## 3.1 Classificação e ordenação da biblioteca
+
+Cada exercício possui uma única classificação primária acadêmica. Grupos musculares e músculos individuais ocupam o mesmo nível, sem relação pai/filho obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. A biblioteca é agrupada alfabeticamente pela classificação primária e ordenada alfabeticamente pelo nome do exercício dentro de cada grupo. Fichas são listadas alfabeticamente pelo nome. Essas regras de ordenação se aplicam somente às listagens; nunca reordenam circuitos ou exercícios dentro de uma ficha, cuja sequência é personalizada.
+
 ## 4. Fichas e circuitos
 
-Ficha é uma prescrição editável e reutilizável, composta por circuitos. Cada circuito contém exercícios ordenados. A ordem pertence ao circuito; a mesma identidade de exercício pode aparecer em fichas diferentes.
+Ficha é uma prescrição editável e reutilizável, composta por circuitos. Cada circuito contém exercícios em ordem personalizada pelo proprietário. A mesma identidade de exercício pode aparecer em fichas diferentes; a ordem dos circuitos e de suas posições jamais deve ser alterada por ordenação automática.
 
 Para exercício simples, a prescrição da posição pode registrar séries, carga em kg e um único modo de execução: quantidade definida de repetições, falha genérica ou duração em segundos. Para exercício conjugado, cada etapa interna pode ter suas próprias séries, carga e alvo de execução, mantendo a ordem definida no cadastro do exercício. Séries e repetições são inteiros positivos; duração é um inteiro positivo em segundos; carga é um número finito positivo em kg. Não há limites máximos definidos. Para execução bilateral, a carga é simétrica nos dois lados (exemplo: 10/10 kg), sem acompanhamento lateral independente. Drop set registra a carga de referência/máxima e um marcador da técnica, sem armazenar reduções individuais. Cada posição de exercício na ficha recebe uma única marcação de realizado ou parcialmente realizado; em um conjugado, essa marcação abrange todas as etapas. As marcações não determinam a conclusão do treino.
 
@@ -48,7 +52,7 @@ A solução permanece no plano Firebase Spark e não usa Cloud Functions nem Clo
 
 ## 8. Acesso e privacidade
 
-Não há fluxo separado de rascunho/publicação no modelo inicial. Fichas disponíveis e circuitos podem ser visualizados publicamente por uma representação segura, contendo nomes/variações, etapas conjugadas e prescrições necessários à exibição, sem **ownerId** ou dados pessoais. Edição, seleção de treino, marcações e conclusão são privadas ao proprietário autenticado. Histórico e informações pessoais não são expostos por leitura pública. Como Security Rules não filtram campos individuais de um documento, documentos acessíveis publicamente não podem conter dados privados. Interface e configuração pública do Firebase não são mecanismos de autorização.
+Não há fluxo separado de rascunho/publicação no modelo inicial. Fichas disponíveis e circuitos podem ser visualizados publicamente por uma representação segura, contendo nomes e etapas conjugadas e prescrições necessários à exibição, sem **ownerId** ou dados pessoais. Edição, seleção de treino, marcações e conclusão são privadas ao proprietário autenticado. Histórico e informações pessoais não são expostos por leitura pública. Como Security Rules não filtram campos individuais de um documento, documentos acessíveis publicamente não podem conter dados privados. Interface e configuração pública do Firebase não são mecanismos de autorização.
 
 ## 9. Limites aprovados
 
