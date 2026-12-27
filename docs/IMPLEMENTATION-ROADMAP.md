@@ -34,14 +34,14 @@ Concluído e integrado. Os contratos aprovados estão implementados em:
 - `src/features/workouts/domain/model.ts`
 - `src/features/occurrences/domain/model.ts`
 
-Os testes de domínio verificam validação estrita, relações base/variação, anatomia, prescrições, projeção pública, snapshots, datas civis e transições de ocorrência. A implementação foi integrada pela [PR #7](https://github.com/dnncamargo/web-workoutplan/pull/7).
+Os testes de domínio verificam validação estrita, classificação primária, anatomia, prescrições, projeção pública, snapshots, datas civis e transições de ocorrência. A implementação foi integrada pela [PR #7](https://github.com/dnncamargo/web-workoutplan/pull/7).
 
 ### Incremento 3 — Persistência Firestore e segurança
 
 Concluído e integrado pela [PR #8](https://github.com/dnncamargo/web-workoutplan/pull/8).
 
 - Inicialização reutilizável do Firestore no cliente, com opção local para conexão ao Emulator.
-- Repositório privado de exercícios, com validação da coleção e proteção de referências usadas por variações ou fichas.
+- Repositório privado de exercícios, com validação da coleção e proteção de referências usadas por fichas.
 - Repositório de fichas com revisão pública normalizada e publicação por troca atômica do ponteiro da raiz.
 - Repositório de ocorrências com snapshot, marcações, conclusão manual, reconciliação automática e histórico.
 - Documento `users/{uid}/activeWorkout/current` como ponto único de serialização transacional da ocorrência ativa.
@@ -58,7 +58,7 @@ Concluído e integrado pela [PR #9](https://github.com/dnncamargo/web-workoutpla
 
 - Busca e consulta ao catálogo público.
 - CRUD dos exercícios pessoais.
-- Relações entre exercício-base e variações.
+- Classificação primária acadêmica por grupo muscular ou músculo individual; musculatura complementar permanece separada.
 - Definição de exercícios conjugados com etapas ordenadas.
 - Proteção contra exclusão ou alteração estrutural que invalide referências usadas por fichas.
 
@@ -88,6 +88,12 @@ Implementar a experiência mobile-first do fluxo cotidiano de treino, reutilizan
 - **Calendário:** consultar o histórico por data, usando a data da atividade (`selectedOn`). O calendário é para consulta, não para agendamento futuro.
 
 Preservar os contratos de ocorrência e os limites de registro aprovados. Não adicionar registro individual de séries, repetições ou alterações de carga, cronômetro obrigatório, automação de circuitos ou marcações independentes para etapas de conjugados.
+
+## Refatoração de classificação primária dos exercícios (em andamento)
+
+A branch `feat/exercise-primary-classification` substitui o modelo de exercício-base/variação por exercícios executáveis com classificação primária acadêmica. IDs existentes são preservados; registros legados podem ser lidos durante a transição, mas não serão recriados nem migrados automaticamente. O proprietário corrigirá os cadastros e eliminará os antigos agrupamentos.
+
+Regras obrigatórias de apresentação: exercícios agrupados alfabeticamente por classificação primária e, dentro do grupo, por nome; fichas alfabeticamente por nome; ordem dos circuitos e dos exercícios em cada ficha permanece personalizada e nunca é reordenada. Antes de concluir: corrigir CI integral, auditar referências legadas em código/testes/documentos, atualizar os contratos e roadmap, revisar todas as listagens e validar que snapshots históricos permanecem legíveis sem alterar dados de produção.
 
 ## Incremento em andamento e planejamento futuro
 
