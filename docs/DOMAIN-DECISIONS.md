@@ -106,3 +106,13 @@ A matriz visual de braço e antebraço amplia o catálogo-base de 22 para **25 c
 Os grupos **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos** não incluem pronadores, braquiorradial, supinador, ancôneo ou abdutor longo do polegar. A classificação deve seguir a ação e a identidade anatômica da musculatura, não apenas o compartimento em que ela se encontra.
 
 A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
+
+## Ampliação do catálogo — tórax e costas
+
+A matriz visual de tórax e costas amplia o catálogo de 25 para **27 classificações**, acrescentando:
+- **Serrátil anterior** — músculo individual da parede torácica lateral, visualmente identificável por suas digitizações costais e relevante na protração/rotação superior e estabilização da escápula.
+- **Redondo maior** — músculo individual posterior da axila, distinto do redondo menor e do manguito rotador, com relevância em extensão, adução e rotação medial do braço.
+
+O peitoral menor, subclávio e músculos intercostais permanecem como estruturas complementares nesta revisão, sem classificação própria no mapa de exercícios gerais. As porções do peitoral maior permanecem sub-regiões visuais de uma única classificação.
+
+A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
