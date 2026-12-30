@@ -1,6 +1,6 @@
 # Inventário anatômico visual — primeira revisão aprovada
 
-Status: decisões de granularidade aprovadas; inventário de componentes e limites visuais em refinamento.
+Status: inventário regional e decisões de granularidade preservados como registro de evolução. Para a produção visual vigente, a especificação normativa é [ANATOMICAL-PRODUCTION-MATRIX.md](ANATOMICAL-PRODUCTION-MATRIX.md), que cobre as 45 classificações em 20 famílias regionais e 44 configurações de vista/camada. Quando um quadro histórico abaixo divergir da matriz definitiva ou das decisões consolidadas do catálogo, prevalece a matriz definitiva.
 
 Catálogo de referência: [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md).
 
@@ -260,7 +260,8 @@ Quando esses critérios forem atendidos, a matriz pode propor e registrar a nova
 | Braquiorradial | Braquiorradial. | Face lateral do antebraço proximal, vista lateral e anterior oblíqua; camada superficial. | Ventre superficial e contorno característico entre braço distal e antebraço. Não é extensor do punho/dedos; atua principalmente na flexão do cotovelo. | **Nova entrada de catálogo.** A distinção visual e a utilidade em exercícios com pegada neutra justificam destaque próprio. |
 | Flexores do punho e dos dedos | Flexor radial do carpo, palmar longo (quando presente), flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. | Antebraço anterior superficial, intermediário e profundo. Vistas anterior e profunda. | Grupo amplo; músculos individuais têm trajetos distinguíveis em atlas, mas há sobreposição de ventres e tendões. | Manter como grupo visual. Não incluir pronador redondo/quadrado, braquial ou braquiorradial. |
 | Extensores do punho e dos dedos | Extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. | Antebraço posterior superficial e profundo. Vistas posterior, lateral e profunda. | Os extensores superficiais formam o relevo posterior; os músculos profundos são mais visíveis após remoção da camada superficial. | Manter como grupo visual. Não incluir braquiorradial, supinador, ancôneo ou abdutor longo do polegar. |
-| Pronadores do antebraço | Pronador redondo e pronador quadrado. | Vista anterior superficial para o pronador redondo; vista anterior profunda distal para o pronador quadrado. | São músculos separados, em níveis e regiões diferentes, mas compartilham a função de pronação. O pronador quadrado não é visível na superfície. | **Nova entrada de catálogo.** Grupo funcional coerente, visualmente explicável em duas camadas e útil para movimentos/exercícios específicos de pronação. |
+| Pronadores do antebraço | Pronador redondo e pronador quadrado. | Vista anterior superficial para o pronador redondo; vista anterior profunda distal para o pronador quadrado. | São músculos separados, em níveis e regiões diferentes, mas compartilham a função de pronação. O pronador quadrado não é visível na superfície. | Grupo funcional aprovado; a seleção do grupo alcança os dois componentes em suas respectivas vistas. |
+| **Supinador** | Músculo supinador. | Antebraço proximal posterolateral; vista lateral/posterolateral profunda. | Músculo profundo que envolve o rádio proximal; exige afastar os planos extensores superficiais e mostrar rádio, ulna e cotovelo como referências. | **Classificação própria nº 44**, aprovada após a auditoria por exercícios sentinela. Não integra os extensores do punho/dedos. |
 
 ### Estruturas complementares — não classificadas separadamente nesta revisão
 
@@ -268,7 +269,7 @@ Quando esses critérios forem atendidos, a matriz pode propor e registrar a nova
 |---|---|---|
 | Coracobraquial | Braço anterior proximal, profundo ao bíceps; pode ser exposto na vista profunda. | Manter como informação complementar. Sua utilidade para o mapa de exercícios é menos distinta que a do braquial. |
 | Ancôneo | Pequeno músculo posterior do cotovelo, adjacente ao tríceps. | Mostrar como contexto em camada posterior profunda, sem entrada própria nesta etapa. |
-| Supinador | Região proximal profunda/posterolateral do antebraço, envolvendo o rádio. | Informação complementar. A supinação também envolve o bíceps braquial e o músculo é pequeno/profundo; reavaliar se houver exercícios específicos suficientes. |
+
 | Abdutor longo do polegar | Compartimento posterior profundo, com tendão direcionado ao polegar. | Não incluir no grupo de extensores; manter complementar até haver utilidade para uma classificação própria ou grupo funcional de polegar. |
 | Músculos intrínsecos da mão | Eminências tenar/hipotenar e regiões interósseas/lumbricais. | Fora do escopo desta matriz do antebraço; podem ser avaliados em etapa própria da mão se houver exercícios relevantes. |
 
@@ -294,7 +295,7 @@ A divisão em compartimentos não equivale diretamente à divisão do catálogo 
 | Extensão de punho | Extensores do punho e dos dedos | Mostrar o compartimento posterior superficial. |
 | Extensão dos dedos | Extensores do punho e dos dedos | Incluir os tendões extensores que chegam aos dedos. |
 | Pronação com halter/alavanca | Pronadores do antebraço | Explicar a contribuição do pronador redondo superficial e do quadrado profundo. |
-| Supinação resistida | Supinador como informação complementar; bíceps braquial conforme posição do cotovelo | Avaliar se há demanda futura para uma entrada própria de supinadores. |
+| Supinação resistida | Supinador (#44); bíceps braquial pode participar conforme a posição do cotovelo | Validar o recorte profundo posterolateral do Supinador e sua distinção dos extensores superficiais. |
 
 As associações listadas são alvos para validação do enriquecimento, não atribuições automáticas. A predominância depende da execução concreta, da pegada, da posição articular e do objetivo do exercício.
 
@@ -314,7 +315,7 @@ As fontes sustentam a organização anatômica e as relações entre camadas. A 
 - Bíceps e tríceps permanecem como entradas únicas, com cabeças representadas em sub-regiões/camadas.
 - Flexores e extensores de punho/dedos permanecem como grupos, com escopo corrigido para não confundir músculos por compartimento.
 - Pronador redondo e pronador quadrado passam a compor uma classificação funcional própria.
-- Coracobraquial, ancôneo, supinador e músculos intrínsecos da mão permanecem complementares nesta revisão.
+- Coracobraquial, ancôneo e músculos intrínsecos da mão permanecem complementares. O Supinador foi posteriormente aprovado como classificação própria nº 44 na auditoria por exercícios sentinela.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
 ## Matriz visual — tórax e costas
@@ -473,7 +474,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 4. **Quadril anterolateral superficial:** tensor da fáscia lata, desde a crista ilíaca/espinha ilíaca anterossuperior até sua continuidade no trato iliotibial.
 5. **Coxa medial:** grupo adutor em vista anterior-medial, com adutor longo, curto, magno, grácil e pectíneo identificáveis como componentes; obturador externo fica no contexto profundo dos rotadores laterais.
 6. **Quadril anterior profundo:** iliopsoas, com psoas maior e ilíaco convergindo para o tendão comum; manter a referência ao compartimento lombar e à fossa ilíaca.
-7. **Quadril posterior profundo:** rotadores laterais profundos como contexto anatômico complementar, abaixo do glúteo mínimo.
+7. **Quadril posterior profundo:** rotadores laterais profundos como classificação própria nº 45; afastar glúteo máximo, médio e mínimo para a vista posterior. Acrescentar recorte anterior/medial profundo para o obturador externo, que integra o grupo funcional aprovado.
 
 ### Matriz por classificação
 
@@ -485,7 +486,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 | Tensor da fáscia lata | Tensor da fáscia lata bilateral. | Vista anterior-lateral do quadril e coxa proximal; camada superficial. | Pequeno ventre muscular anterolateral, próximo à espinha ilíaca anterossuperior, continuando no trato iliotibial. É distinguível do glúteo médio e do máximo. | **Nova entrada própria.** O trato iliotibial é estrutura fascial, não parte muscular a colorir como ventre. |
 | Adutores do quadril | Adutor longo, curto, magno, grácil e pectíneo. | Vista medial/anterior-medial da coxa; camadas superficial e profunda. | Componentes individualizáveis em atlas por dissecção/camadas; o grupo mantém boa utilidade para o mapa geral de adução. | Manter grupo; não incluir obturador externo. |
 | Iliopsoas | Psoas maior e ilíaco; outros músculos podem auxiliar a flexão sem integrar esta classificação. | Vista anterior profunda do quadril, com extensão para parede posterior abdominal. | Psoas maior e ilíaco são músculos separados que convergem em tendão comum; reto femoral e sartório são distintos. | Manter como Iliopsoas, restrito a psoas maior e ilíaco. |
-| Rotadores laterais profundos (complementar) | Piriforme, obturador interno, obturador externo, gêmeos superior/inferior e quadrado femoral. | Vista posterior profunda, abaixo do glúteo mínimo; algumas estruturas exigem vista pélvica/interna. | Músculos pequenos, próximos e sobrepostos; piriforme é referência anatômica importante. A distinção individual é possível em atlas, mas requer detalhe de dissecção maior que o necessário para o mapa geral atual. | Manter como contexto complementar, sem entrada de catálogo nesta revisão. |
+| **Rotadores laterais profundos do quadril** | Piriforme, obturador interno, obturador externo, gêmeo superior, gêmeo inferior e quadrado femoral. | Vista posterior profunda para os músculos posteriores, abaixo dos planos glúteos; vista anterior/medial profunda adicional para o obturador externo. | Grupo funcional pequeno e profundo. A vista posterior não deve simular o obturador externo como se estivesse no mesmo plano dos músculos posteriores; sua posição exige um recorte complementar. | **Classificação própria nº 45**, aprovada na auditoria por exercícios sentinela. Uma seleção destaca os componentes do grupo nas vistas pertinentes; obturador externo permanece excluído de Adutores do quadril. |
 
 ### Exercícios sentinela para validar quadril e glúteos
 
@@ -499,7 +500,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 | Adução de quadril na máquina/polia | Adutores do quadril | Mostrar o compartimento medial como grupo, com músculos superficiais e profundos. |
 | Cadeira adutora | Adutores do quadril | Manter a classificação coletiva e não criar uma entrada por músculo adutor. |
 | Elevação de joelhos / flexão de quadril | Iliopsoas e/ou reto femoral conforme execução | Diferenciar o iliopsoas profundo do reto femoral anterior. |
-| Rotação externa do quadril | Rotadores laterais profundos como possíveis participantes | Manter como detalhe complementar, sem associação automática a todos os exercícios de rotação externa. |
+| Rotação externa resistida do quadril | Rotadores laterais profundos do quadril (#45), quando a execução justificar | A matriz precisa permitir inspecionar o grupo na vista posterior profunda e o obturador externo na vista anterior/medial; a associação continua dependendo da execução concreta e de revisão humana. |
 
 As associações são hipóteses de validação visual, não prescrições nem atribuições finais. A ordem deve considerar a execução concreta, amplitude, posição da pelve, rotação e trajetória do membro.
 
@@ -520,7 +521,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 - Glúteo médio e glúteo mínimo passam a ser classificações separadas.
 - Tensor da fáscia lata é acrescentado como classificação própria.
 - Catálogo ampliado de 30 para **32 classificações**.
-- Adutores do quadril permanece grupo; Iliopsoas é restrito a psoas maior e ilíaco; rotadores laterais profundos ficam como contexto complementar.
+- Adutores do quadril permanece grupo; Iliopsoas é restrito a psoas maior e ilíaco. Os rotadores laterais profundos foram aprovados posteriormente como classificação própria nº 45, com vistas posterior profunda e anterior/medial complementar.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
 ## Matriz visual — coxas e pernas
@@ -681,7 +682,7 @@ As fontes sustentam a anatomia, compartimentos e camadas. A licença de cada ima
 
 ## Auditoria de cobertura — estado consolidado
 
-**Catálogo vigente: 43 classificações.** Esta auditoria distingue entradas associáveis de estruturas que aparecem apenas como contexto anatômico. O inventário não pretende representar todos os músculos humanos.
+**Registro histórico da auditoria intermediária: 43 classificações.** A consolidação posterior por exercícios sentinela elevou o catálogo vigente para 45; ver a seção seguinte e a matriz definitiva. Esta auditoria distingue entradas associáveis de estruturas que aparecem apenas como contexto anatômico. O inventário não pretende representar todos os músculos humanos.
 
 ### Limites e não duplicação
 
