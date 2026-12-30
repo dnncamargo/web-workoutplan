@@ -1,0 +1,318 @@
+# Matriz definitiva de produção visual anatômica
+
+**Projeto:** WorkoutPlan  
+**Branch:** \`feat/exercise-primary-classification\`  
+**Estado:** especificação documental consolidada; produção e validação visual dos assets ainda não iniciadas.  
+**Catálogo de referência:** 45 classificações, conforme \`ANATOMICAL-CLASSIFICATION-CATALOG.md\`.
+
+## 1. Finalidade, escopo e autoridade
+
+Esta matriz transforma as decisões do catálogo em um plano de produção visual. Ela especifica recortes, vistas, camadas, estruturas contextuais, relações de sobreposição e dependências entre assets para as 45 classificações vigentes.
+
+A matriz não é uma nova taxonomia e não altera a identidade das classificações. Uma prancha compartilhada pode conter vários músculos, mas cada classificação continua sendo selecionável e destacável de forma independente, salvo quando a entrada do catálogo representa expressamente um grupo anatômico/funcional.
+
+### 1.1 Como interpretar as decisões
+
+- **Fato anatômico:** localização, componentes, planos e relações descritos pelas referências anatômicas indicadas.
+- **Decisão de domínio consolidada:** nomenclatura, composição do catálogo, exclusões, regra de não duplicação e sub-regiões já aprovadas nos documentos do projeto.
+- **Proposta de produção:** composição das famílias de assets, recortes, vistas e estados de camada definidos nesta matriz. A clareza final deve ser confirmada em provas visuais antes da implementação.
+- **Pendente:** material visual ainda não selecionado, produzido ou licenciado. Uma referência anatômica não equivale a um asset autorizado.
+
+Os identificadores M-01 a M-45 e AS-01 a AS-20 são **provisórios e exclusivos desta documentação**. Não são IDs definitivos do domínio ou do Firestore.
+
+### 1.2 Regras visuais obrigatórias
+
+1. Utilizar ilustração anatômica colorida, com músculos individualizados e limites reconhecíveis.
+2. Preferir recortes regionais ampliados a uma única imagem de corpo inteiro.
+3. Manter coerência de escala, orientação, cores, espessura de contorno e referências ósseas entre as famílias.
+4. Exibir ossos, articulações e tendões em tons discretos, apenas para orientação.
+5. Nunca colorir uma estrutura profunda sobre uma camada superficial intacta como se estivesse exposta.
+6. Para revelar uma estrutura profunda, usar uma vista própria ou mostrar claramente que a camada superficial foi removida, refletida ou afastada.
+7. O estado padrão do mapa destaca uma classificação por vez. Não acumular cores para todas as associações de um exercício.
+8. Deltoide e trapézio são as classificações com sub-regiões explicitamente selecionáveis nesta etapa. Selecionar uma porção não seleciona automaticamente as demais.
+9. Nas demais entradas, cabeças, porções ou componentes podem ser diferenciados no desenho para explicar a anatomia, mas não se tornam seleções ou classificações adicionais sem decisão própria.
+10. A representação de um grupo funcional pode exigir mais de uma vista. Isso não o transforma em várias classificações.
+11. Tendões podem aparecer para explicar continuidade e inserções; fáscias, retináculos, ossos e nervos não recebem o destaque de uma classificação muscular.
+12. Uma diferença anatômica identificável em atlas não basta, isoladamente, para criar uma entrada no catálogo.
+
+## 2. Arquitetura mínima de assets regionais
+
+A proposta é organizar a produção em **20 famílias regionais compartilháveis**, compostas por **44 configurações de vista/camada**. Uma configuração não precisa corresponder a um arquivo raster independente: preferir arquivo-fonte organizado em grupos de camadas e pranchetas, permitindo exportações consistentes. As quantidades são uma estimativa de produção, não uma decisão sobre formato final de armazenamento.
+
+| Família | Recorte/base e vistas necessárias | Classificações atendidas |
+|---|---|---|
+| **AS-01 — Tórax anterior e ombro anterior/lateral** | 1 configuração. Vista anterior ampliada, com opção oblíqua para distinguir o contorno do ombro e a região clavicular. | Peitoral maior; porções anterior e média/lateral do deltoide. |
+| **AS-02 — Dorso superior e ombro posterior superficial** | 2 configurações. Vista posterior e posterior-oblíqua/lateral da cintura escapular e axila. | Deltoide posterior; trapézio; latíssimo do dorso. |
+| **AS-03 — Escápula posterior profunda e axila posterior** | 2 configurações distintas: região interescapular profunda após afastar o trapézio; região escapular/axilar profunda após afastar deltoide e latíssimo quando necessário. | Romboides; supraespinal; infraespinal; redondo menor; redondo maior. |
+| **AS-04 — Escápula anterior profunda** | 1 configuração. Vista da face costal da escápula, com orientação/rotação que exponha corretamente a superfície subescapular. | Subescapular. |
+| **AS-05 — Parede torácica lateral** | 1 configuração. Vista lateral/anterolateral ampliada, com costelas e escápula como referências. | Serrátil anterior. |
+| **AS-06 — Coluna posterior e região paravertebral** | 2 configurações: plano dos eretores após afastar músculos extrínsecos superficiais; plano profundo contextual para demonstrar que os multífidos ficam abaixo e fora da classificação. | Músculos eretores da espinha. |
+| **AS-07 — Parede abdominal anterolateral** | 4 configurações progressivas: vista anterior do reto; camada lateral superficial; camada lateral intermediária; camada lateral profunda. | Reto abdominal; oblíquo externo do abdome; oblíquo interno do abdome; transverso do abdome. |
+| **AS-08 — Parede abdominal posterior e flexores profundos do quadril** | 2 configurações: vista posterior/lateral profunda da parede abdominal; vista anterior profunda do quadril mostrando a continuidade psoas maior–ilíaco. | Quadrado lombar; Iliopsoas. |
+| **AS-09 — Braço anterior** | 2 configurações: plano superficial do braço; plano profundo com bíceps afastado/refletido. | Bíceps braquial; músculo braquial. |
+| **AS-10 — Braço posterior** | 2 configurações: cabeças superficiais do tríceps; plano profundo para a cabeça medial. | Tríceps braquial. |
+| **AS-11 — Antebraço anterior** | 3 configurações: camada superficial; camada intermediária; camada profunda distal. | Flexores do punho e dos dedos; pronadores do antebraço. |
+| **AS-12 — Antebraço posterior e lateral** | 3 configurações: extensores superficiais/lateral proximal; extensores profundos; plano profundo proximal radial. | Extensores do punho e dos dedos; braquiorradial; Supinador. |
+| **AS-13 — Região glútea e rotadores profundos** | 5 configurações: glúteo máximo superficial; glúteo médio intermediário; glúteo mínimo profundo; vista posterior profunda dos rotadores; vista complementar anterior/medial profunda para o obturador externo. | Glúteo máximo; glúteo médio; glúteo mínimo; Rotadores laterais profundos do quadril. |
+| **AS-14 — Quadril anterolateral superficial** | 1 configuração. Vista lateral/anterolateral do quadril e coxa proximal. | Tensor da fáscia lata. |
+| **AS-15 — Coxa medial e grupo adutor** | 2 configurações: plano superficial anterior-medial; plano profundo com os músculos encobertos expostos. | Adutores do quadril. |
+| **AS-16 — Coxa anterior** | 2 configurações: quadríceps superficial; plano profundo após afastar o reto femoral. | Reto femoral; vasto lateral; vasto medial; vasto intermédio. |
+| **AS-17 — Coxa posterior** | 2 configurações: plano posterior superficial; plano posterior profundo para músculos encobertos. | Bíceps femoral; semitendíneo; semimembranáceo. |
+| **AS-18 — Perna posterior e tornozelo medial** | 3 configurações: panturrilha superficial; plano do sóleo; plano posterior profundo com recorte medial do tornozelo. | Gastrocnêmio; sóleo; tibial posterior. |
+| **AS-19 — Perna anterior/lateral e continuidade tendínea** | 3 configurações: compartimento anterior; compartimento lateral; recorte de tornozelo/pé para trajetos tendíneos, incluindo a passagem plantar do fibular longo. | Dorsiflexores do tornozelo; fibulares. |
+| **AS-20 — Pescoço anterolateral** | 1 configuração. Vista anterolateral superficial, bilateral ou unilateral, com as duas cabeças do músculo identificáveis. | Esternocleidomastoideo. |
+
+**Total proposto:** 20 famílias regionais e 44 configurações de vista/camada. O compartilhamento é de base visual e não funde as classificações.
+
+## 3. Matriz detalhada por classificação
+
+### 3.1 Ombro, cintura escapular e tórax superior
+
+Fontes principais: [S01], [S02], [S03] e [S04].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-01 | **Peitoral maior** | Tórax anterior ampliado; vista anterior. Oblíqua para a transição com o deltoide e a parede axilar. | Superficial. Porções clavicular e esternocostal; não impor uma terceira entrada abdominal. | Clavícula, esterno, cartilagens costais e úmero como referências. O peitoral menor fica profundo e só aparece em vista adicional; não o pintar sobre o peitoral maior intacto. Distinguir a margem lateral do deltoide. | AS-01. Porções clavicular/esternocostal visíveis como sub-regiões; seleção independente não é requisito desta etapa. Contexto: peitoral menor. Plano definido; asset e licença pendentes. |
+| M-02 | **Serrátil anterior** | Parede torácica lateral, vista lateral/anterolateral. Incluir a relação com a borda medial da escápula em uma vista oblíqua complementar. | Superficial na parede lateral, com porções profundas à escápula. Componentes: digitizações costais contínuas do mesmo músculo. | Costelas, borda medial e ângulo inferior da escápula. A porção coberta pela escápula não deve parecer superficial. Separar das fibras do oblíquo externo, do peitoral maior e do latíssimo. | AS-05. Uma classificação individual, não uma categoria de “serráteis”. Contexto: intercostais e peitoral menor sem destaque. Vista lateral obrigatória; asset/licença pendentes. |
+| M-07 | **Latíssimo do dorso** | Dorso posterior ampliado, com vista posterior e posterior-oblíqua para a margem axilar. | Superficial. Ventre amplo do dorso até a inserção umeral. | Crista ilíaca, fáscia toracolombar, costelas inferiores, ângulo inferior da escápula e úmero como referências. O redondo maior é separado e pode ficar parcialmente encoberto pelo latíssimo; afastar a camada para expô-lo. | AS-02. Destaque independente; não incluir redondo maior na mesma máscara. Contexto: trapézio, deltoide posterior e redondo maior. Asset/licença pendentes. |
+| M-08 | **Trapézio** | Nuca, cintura escapular e dorso superior; vista posterior, com ampliação cervical e escapular. | Superficial. Porções superior, média e inferior do mesmo músculo. | Occipital, ligamento nucal, processos espinhosos, clavícula, acrômio e espinha da escápula. O trapézio cobre os romboides; para estes, usar AS-03 após afastamento explícito. | AS-02. **Três sub-regiões selecionáveis independentemente**: superior, média e inferior. Selecionar uma não destaca as outras. Contexto: romboides e levantador da escápula. Asset/licença pendentes. |
+| M-09 | **Romboides** | Região interescapular posterior; vista posterior profunda. | Profunda ao trapézio. Romboide maior e romboide menor, individualizáveis no desenho, mas mantidos em uma classificação coletiva. | Afastar/remover o trapézio. Borda medial da escápula, espinha da escápula e processos espinhosos torácicos como referências. Diferenciar maior e menor pela posição, sem criar duas seleções de catálogo. | AS-03, configuração interescapular. Uma seleção de grupo destaca os dois componentes. Contexto: levantador da escápula e multífidos não entram no destaque. Asset/licença pendentes. |
+| M-11 | **Redondo maior** | Região posterior da axila e margem inferior da escápula; vista posterior-oblíqua/lateral. | Intermediária/profunda na região axilar posterior. Músculo individual. | Afastar deltoide posterior e, conforme a vista, latíssimo e cabeça longa do tríceps. Identificar margem inferior da escápula, úmero, redondo menor e intervalo entre os dois redondos. Não unir ao latíssimo nem ao manguito rotador. | AS-03, configuração axilar. Destaque próprio, separado do redondo menor. Contexto: cabeça longa do tríceps e latíssimo. Asset/licença pendentes. |
+| M-12 | **Músculo deltoide** | Ombro ampliado; vistas anterior, lateral e posterior, podendo compartilhar a base do tronco superior. | Superficial. Porções anterior, média/lateral e posterior. | Clavícula, acrômio, espinha da escápula, cabeça do úmero e tuberosidade deltoidea. O músculo recobre parte do manguito rotador; uma vista profunda deve afastá-lo, nunca colorir músculos profundos por cima dele. | AS-01 e AS-02. **Três sub-regiões selecionáveis independentemente**. A seleção de uma porção não destaca as outras. Contexto: manguito rotador. Asset/licença pendentes. |
+| M-13 | **Supraespinal** | Fossa supraespinal; vista posterior profunda do ombro. | Profunda ao trapézio e parcialmente coberta pelo deltoide. Músculo individual. | Expor com afastamento das camadas superficiais. Espinha da escápula, fossa supraespinal, acrômio, cabeça umeral e arco coracoacromial como contexto. O tendão segue sob o arco; não confundir com o infraespinal. | AS-03, vista posterior escapular profunda. Destaque individual. Não selecionar os demais músculos do manguito automaticamente. Asset/licença pendentes. |
+| M-14 | **Infraespinal** | Fossa infraespinal; vista posterior profunda. | Profunda. Músculo individual, abaixo da espinha da escápula. | Afastar deltoide posterior/trapézio quando encobrirem a área. Espinha e borda lateral da escápula e tubérculo maior do úmero como referências. Separar do redondo menor pela margem inferior e pelo trajeto. | AS-03, vista posterior escapular profunda. Destaque independente. Contexto: redondo menor e redondo maior em planos/posições diferentes. Asset/licença pendentes. |
+| M-15 | **Redondo menor** | Região posterior-lateral da escápula; vista posterior profunda e oblíqua axilar. | Profunda. Músculo individual, entre infraespinal e redondo maior. | Afastar deltoide posterior quando necessário. Borda lateral da escápula e úmero como referências. A proximidade dos tendões não autoriza juntar redondo menor e maior; o primeiro integra o manguito rotador e o segundo permanece separado. | AS-03, vista axilar/posterior profunda. Destaque individual. Contexto: infraespinal e redondo maior. Asset/licença pendentes. |
+| M-16 | **Subescapular** | Face costal/anterior da escápula; vista anterior profunda da escápula, com orientação que exponha sua superfície. | Profunda, ocupando a fossa subescapular. Músculo individual. | Exige recorte próprio: apresentar a escápula rodada/afastada ou a face costal exposta. Não representar o subescapular como se estivesse sobre a face posterior intacta. Referências: fossa subescapular, bordas da escápula, processo coracoide e úmero. | AS-04. Não compartilhar a vista posterior dos outros três músculos do manguito. Destaque individual; contexto: peitoral menor e estruturas anteriores sem seleção. Asset/licença pendentes. |
+
+### 3.2 Costas, abdômen e tronco profundo
+
+Fontes principais: [S04], [S05], [S06] e [S07].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-03 | **Reto abdominal** | Parede abdominal anterior; vista frontal ampliada. | Superficial, dentro da bainha do reto. Dois ventres musculares paralelos; interseções tendíneas são detalhes, não músculos separados. | Linha alba, sínfise/crista púbica, cartilagens costais e processo xifoide. Mostrar as interseções tendíneas sem colori-las como unidades musculares independentes. | AS-07, vista anterior. Uma classificação; sem sub-regiões selecionáveis nesta etapa. Contexto: oblíquos e bainha/aponeuroses. Asset/licença pendentes. |
+| M-04 | **Oblíquo externo do abdome** | Parede anterolateral; vista oblíqua/lateral superficial. | Camada muscular lateral mais superficial. Fibras orientadas inferomedialmente. | Para a camada seguinte, afastar o oblíquo externo. Crista ilíaca, margens costais e linha alba como referências. Não confundir sua aponeurose com ventre muscular. | AS-07, primeiro plano lateral. Destaque individual. Contexto: reto abdominal e aponeurose. Asset/licença pendentes. |
+| M-05 | **Oblíquo interno do abdome** | Parede anterolateral; vista lateral/oblíqua intermediária. | Camada intermediária, profunda ao oblíquo externo e superficial ao transverso. Fibras com orientação distinta. | Remover/afastar explicitamente o oblíquo externo. Costelas inferiores, crista ilíaca e bainha do reto como referências. Não mostrar a camada como exposta na vista superficial intacta. | AS-07, segundo plano lateral. Destaque individual; aponeurose apenas contextual. Asset/licença pendentes. |
+| M-06 | **Transverso do abdome** | Parede abdominal lateral; vista lateral/oblíqua profunda. | Camada mais profunda dos músculos planos laterais; fibras predominantemente transversais. | Exige afastar oblíquo externo e interno. Mostrar referências costais, crista ilíaca, linha semilunar e bainha do reto, sem simular transparência enganosa. | AS-07, terceiro plano lateral. Destaque individual. Contexto: fáscias e aponeuroses sem destaque muscular. Asset/licença pendentes. |
+| M-10 | **Músculos eretores da espinha** | Coluna posterior, vista posterior ampliada e oblíqua para diferenciar as colunas. | Plano intermediário/intrínseco posterior, profundo aos músculos extrínsecos superficiais e superficial aos multífidos. Componentes: iliocostal, longuíssimo e espinal. | Afastar trapézio/latíssimo e demais planos superficiais quando encobrirem a região. Processos espinhosos, processos transversos, costelas, sacro e crista ilíaca como referências. Multífidos não integram a classificação. | AS-06. As três colunas podem ser diferenciadas como componentes visuais, sem seleções adicionais. Contexto profundo: multífidos, não coloridos junto com os eretores. Asset/licença pendentes. |
+| M-29 | **Iliopsoas** | Vista anterior profunda do quadril, com extensão para parede abdominal posterior; recorte complementar posterior/lateral da coluna lombar. | Grupo formado por psoas maior e ilíaco, músculos distintos que convergem funcionalmente/tendineamente. | Expor o psoas maior em relação às vértebras lombares e o ilíaco na fossa ilíaca. Mostrar a continuidade até o trocânter menor. Não incluir psoas menor, reto femoral ou tensor da fáscia lata no destaque. | AS-08, duas vistas complementares. Uma seleção destaca psoas maior e ilíaco como o grupo cadastrado. Contexto: quadrado lombar e reto femoral. Asset/licença pendentes. |
+| M-41 | **Quadrado lombar** | Parede posterior do abdome, vista posterior e lateral profunda. | Plano profundo posterior/lateral, separado dos eretores da espinha. Músculo individual bilateral. | Afastar estruturas superficiais da parede posterior. Referências: crista ilíaca, 12ª costela e processos transversos lombares. Mostrar sua posição lateral ao psoas maior e anterior/lateral à massa paravertebral; não incorporá-lo aos eretores. | AS-08, vista posterior/lateral. Destaque individual. Contexto: psoas maior, eretores e fáscia toracolombar sem seleção. Asset/licença pendentes. |
+
+### 3.3 Braço e antebraço
+
+Fontes principais: [S08] e [S09].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-17 | **Bíceps braquial** | Braço anterior; vista anterior e anterior-oblíqua. | Superficial. Cabeças longa e curta pertencem à mesma classificação. | Clavícula/processo coracoide, escápula, úmero, tuberosidade radial e cotovelo como referências. O braquial está profundo; não o pintar sobre o bíceps intacto. As cabeças convergem distalmente. | AS-09, camada superficial. Cabeças visíveis como componentes, sem entradas próprias. Contexto: braquial e braquiorradial. Asset/licença pendentes. |
+| M-18 | **Músculo braquial** | Braço anterior distal; vista anterior profunda e oblíqua. | Profundo ao bíceps braquial, junto à face anterior distal do úmero. | Refletir/afastar o bíceps para revelar o ventre do braquial. Úmero, articulação do cotovelo e tuberosidade/coronoide da ulna como referências. Não tratá-lo como uma cabeça do bíceps. | AS-09, camada profunda. Destaque independente. Contexto: bíceps braquial superficial. Asset/licença pendentes. |
+| M-19 | **Braquiorradial** | Antebraço proximal lateral; vista lateral e anterior-oblíqua. | Superficial, na margem lateral do antebraço. | Mostrar o ventre entre a região supracondilar lateral do úmero e o rádio distal, com cotovelo e estiloide radial como referências. Não o classificar como extensor do punho por pertencer ao compartimento posterior/lateral; sua identidade no catálogo é própria. | AS-12, configuração lateral proximal. Destaque independente. Contexto: extensores radiais e braquial. Asset/licença pendentes. |
+| M-20 | **Tríceps braquial** | Braço posterior; vista posterior, com recorte profundo complementar. | Cabeças longa e lateral superficiais; cabeça medial em plano profundo. | Afastar/refletir as cabeças superficiais para expor a cabeça medial. Referências: escápula, úmero, olécrano e tendão comum. Não sugerir que as três cabeças estão igualmente expostas na vista superficial. | AS-10, duas camadas. Uma classificação; cabeças podem ser diferenciadas visualmente, sem seleções independentes. Contexto: ancôneo. Asset/licença pendentes. |
+| M-21 | **Flexores do punho e dos dedos** | Antebraço anterior; vistas anterior superficial, intermediária e profunda, com continuidade tendínea até a mão. | Grupo funcional: flexor radial do carpo, palmar longo (quando presente), flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. | Expor progressivamente as camadas. Rádio, ulna, epicôndilo medial, retináculo dos flexores e trajetos tendíneos como contexto. Não incluir pronadores, braquiorradial ou musculatura intrínseca da mão no destaque. | AS-11, três configurações. Uma seleção destaca os componentes do grupo nas vistas correspondentes. Palmar longo deve respeitar a variação anatômica de presença. Asset/licença pendentes. |
+| M-22 | **Extensores do punho e dos dedos** | Antebraço posterior; vistas posterior superficial e profunda, com continuação tendínea dorsal. | Grupo funcional: extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. | A camada profunda exige afastar os extensores superficiais. Rádio, ulna, epicôndilo lateral, retináculo dos extensores e tendões dorsais como referências. Excluir braquiorradial, supinador, ancôneo e abdutor longo do polegar. | AS-12, configurações superficial e profunda. Uma seleção de grupo; não converter os componentes em classificações separadas. Asset/licença pendentes. |
+| M-23 | **Pronadores do antebraço** | Vista anterior superficial para pronador redondo e anterior profunda/distal para pronador quadrado. | Grupo funcional formado por pronador redondo e pronador quadrado, em camadas e regiões distintas. | Para o pronador quadrado, afastar estruturas superficiais e mostrar a região distal entre rádio e ulna. Referências: epicôndilo medial, rádio, ulna e membrana interóssea. Não os incorporar aos flexores do punho/dedos apenas por estarem no compartimento anterior. | AS-11, vistas superficial e profunda. Uma seleção destaca os dois componentes do grupo. Contexto: flexores extrínsecos. Asset/licença pendentes. |
+| M-44 | **Supinador** | Antebraço proximal posterolateral; vista profunda, com obliquidade lateral para mostrar o envolvimento do rádio. | Profundo no compartimento posterior proximal. Músculo supinador individual. | Afastar os planos extensores superficiais que ocultam o músculo. Referências: rádio proximal, ulna, cabeça do rádio e cotovelo. Mostrar o trajeto ao redor do rádio; não incluir bíceps, braquiorradial ou extensores na máscara do Supinador. | AS-12, configuração profunda proximal. Destaque independente, conforme decisão consolidada nº 44. Não é complementar nem parte dos extensores. Asset/licença pendentes. |
+
+### 3.4 Quadril e região glútea
+
+Fontes principais: [S10], [S11] e [S12].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-24 | **Glúteo máximo** | Região glútea posterior; vista posterior e oblíqua. | Superficial. Músculo individual. | Sacro, ílio, trocânter maior e trato iliotibial como referências. Cobre parte do glúteo médio e os rotadores profundos. Para exibir os planos profundos, afastar o máximo em vez de pintar estruturas sob ele. | AS-13, camada superficial. Destaque independente. Contexto: glúteo médio, trato iliotibial e rotadores. Asset/licença pendentes. |
+| M-25 | **Glúteo médio** | Região lateral/posterior do quadril; vistas lateral e posterior-oblíqua. | Intermediária, profunda ao máximo em parte da região e superficial ao mínimo. | Refletir parcialmente o glúteo máximo para expor a porção posterior; a vista lateral pode mostrar porção do músculo sem remoção total. Ílio, linhas glúteas e trocânter maior como referências. | AS-13, camada intermediária. Destaque independente do máximo e do mínimo. Não transformar porções/fibras em entradas novas nesta etapa. Asset/licença pendentes. |
+| M-26 | **Glúteo mínimo** | Região lateral/posterior profunda; vista lateral ou posterior-oblíqua. | Profunda ao glúteo médio. Músculo individual. | Afastar o glúteo médio; mostrar a posição sobre a face externa do ílio e a inserção no trocânter maior. Não destacar o médio simultaneamente como se fosse parte do mínimo. | AS-13, camada profunda. Destaque individual. Contexto: glúteo médio e cápsula articular. Asset/licença pendentes. |
+| M-27 | **Tensor da fáscia lata** | Quadril anterolateral e coxa proximal; vista anterior-lateral. | Superficial. Ventre muscular individual que continua no trato iliotibial. | Crista ilíaca, espinha ilíaca anterossuperior, trocânter maior e trato iliotibial como referências. O trato é fáscia, não ventre muscular; não colorir todo o trato como se fosse parte contrátil do TFL. | AS-14. Destaque independente. Contexto: glúteo médio e trato iliotibial. Asset/licença pendentes. |
+| M-28 | **Adutores do quadril** | Coxa medial; vistas anterior-medial superficial e medial profunda. | Grupo aprovado: adutor longo, adutor curto, adutor magno, grácil e pectíneo. Componentes podem aparecer em planos diferentes. | Expor adutor curto/magno e componentes profundos afastando a camada superficial. Fêmur, ramo isquiopúbico, sínfise púbica e tíbia medial como referências. O pectíneo exige atenção ao limite anterossuperior. Obturador externo permanece fora desta classificação, conforme a taxonomia aprovada. | AS-15, duas configurações em camadas. Uma seleção destaca o grupo, não cinco classificações. Contexto: obturador externo em vista profunda própria do grupo M-45. Asset/licença pendentes. |
+| M-45 | **Rotadores laterais profundos do quadril** | Vista posterior profunda glútea e recorte complementar anterior/medial profundo para o obturador externo. | Grupo funcional: piriforme, obturador interno, obturador externo, gêmeo superior, gêmeo inferior e quadrado femoral. | Na vista posterior, afastar glúteo máximo, médio e mínimo para expor piriforme, obturador interno, gêmeos e quadrado femoral. O obturador externo **não deve ser fingido na mesma vista posterior**: exige recorte anterior/medial profundo próprio, por sua origem na membrana obturatória e inserção na fossa trocantérica. Referências: sacro, forame obturado, espinha/tuberosidade isquiática e trocânter maior/fossa trocantérica. | AS-13, vistas posterior profunda e anterior/medial complementar. Uma seleção destaca o grupo nas vistas pertinentes. Não incluir glúteos nem adutores no destaque. O obturador externo integra M-45 e permanece excluído de M-28 por decisão taxonômica do projeto. Asset/licença pendentes. |
+
+**Nota taxonômica sobre M-45:** “Rotadores laterais profundos do quadril” é um agrupamento funcional do catálogo do WorkoutPlan. A inclusão do obturador externo nessa entrada é uma decisão explícita do projeto para o mapa; ela não afirma que todas as referências anatômicas organizem o músculo no mesmo compartimento topográfico. A vista adicional do obturador externo é obrigatória para evitar que o agrupamento funcional produza uma representação espacial enganosa.
+
+### 3.5 Coxas, pernas, tornozelo e continuidade até o pé
+
+Fontes principais: [S11], [S13], [S14] e [S15].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-30 | **Reto femoral** | Coxa anterior; vista frontal ampliada. | Superficial e central no quadríceps. Músculo individual que cruza quadril e joelho. | Espinha ilíaca anteroinferior, fêmur, patela e tendão do quadríceps como referências. Cobre o vasto intermédio; afastá-lo para expor M-33. | AS-16, plano superficial. Destaque individual. Contexto: vastos lateral e medial. Asset/licença pendentes. |
+| M-31 | **Vasto lateral** | Coxa anterior-lateral; vista frontal/oblíqua. | Superficial/lateral. Músculo individual. | Fêmur, linha áspera, patela e tendão do quadríceps. Manter limite claro em relação ao reto femoral e não confundir com tensor da fáscia lata proximal. | AS-16, camada superficial. Destaque independente. Contexto: trato iliotibial apenas como referência. Asset/licença pendentes. |
+| M-32 | **Vasto medial** | Coxa anterior-medial; vista frontal/oblíqua. | Superficial/medial. Músculo individual. | Mostrar o contorno até a região medial da patela; sartório pode cruzar a região como contexto e não deve ocultar artificialmente o ventre. Fêmur e patela como referências. | AS-16, camada superficial. Destaque independente. Não criar uma classificação separada para a porção distal. Asset/licença pendentes. |
+| M-33 | **Vasto intermédio** | Coxa anterior profunda; vista frontal após afastar o reto femoral. | Profunda ao reto femoral e entre os vastos lateral e medial. | Exige remoção/reflexão explícita do reto femoral. Mostrar a relação com a diáfise anterior do fêmur e o tendão do quadríceps. Não simular uma vista superficial em que o vasto intermédio apareça por transparência sem explicação. | AS-16, camada profunda. Destaque individual. Contexto: vastos lateral/medial e reto femoral afastado. Asset/licença pendentes. |
+| M-34 | **Bíceps femoral** | Coxa posterior-lateral; vista posterior e lateral. | Cabeças longa e curta; a curta fica em plano mais profundo/distal e não cruza a articulação do quadril. | Tuberosidade isquiática, fêmur, cabeça da fíbula e joelho como referências. Afastar estruturas superficiais quando necessário para identificar a cabeça curta. Não unir semitendíneo à máscara. | AS-17, vistas superficial e profunda. Duas cabeças como sub-regiões visuais do mesmo músculo, sem classificações próprias. Asset/licença pendentes. |
+| M-35 | **Semitendíneo** | Coxa posterior-medial; vista posterior. | Superficial em relação ao semimembranáceo, com tendão distal longo. | Tuberosidade isquiática, fossa poplítea e pata de ganso como referências. Distinguir o tendão fino do tendão/ventre do semimembranáceo, que fica mais profundo e largo. | AS-17, camada superficial. Destaque independente. Contexto: semimembranáceo e grácil/sartório sem destaque. Asset/licença pendentes. |
+| M-36 | **Semimembranáceo** | Coxa posterior-medial; vista posterior profunda. | Profundo ao semitendíneo em parte relevante do trajeto; ventre mais largo e tendão distal próprio. | Afastar o semitendíneo para expor o semimembranáceo. Tuberosidade isquiática e côndilo medial da tíbia como referências. Não fundir os dois isquiotibiais mediais. | AS-17, camada profunda. Destaque individual. Contexto: semitendíneo superficial. Asset/licença pendentes. |
+| M-37 | **Gastrocnêmio** | Perna posterior; vista posterior superficial, com recorte lateral para a relação com o sóleo. | Superficial. Cabeças medial e lateral do mesmo músculo. | Côndilos femorais, fossa poplítea, tendão calcâneo e calcâneo como referências. Mostrar as duas cabeças e sua convergência no tendão; não tratar o sóleo como parte da máscara. | AS-18, camada superficial. Cabeças medial/lateral reconhecíveis como sub-regiões, não classificações. Asset/licença pendentes. |
+| M-38 | **Sóleo** | Perna posterior; vistas posterior e lateral após afastar o gastrocnêmio. | Plano profundo ao gastrocnêmio, com porções periféricas visíveis em algumas vistas. | Refletir/remover gastrocnêmio para expor o sóleo; mostrar a continuidade no tendão calcâneo e a relação com tíbia/fíbula. Não colorir o sóleo através de uma panturrilha superficial intacta. | AS-18, camada profunda intermediária. Destaque individual. Contexto: gastrocnêmio afastado. Asset/licença pendentes. |
+| M-39 | **Dorsiflexores do tornozelo** | Compartimento anterior da perna; vista anterior. Recorte adicional do tornozelo e dorso do pé para os tendões. | Grupo funcional: tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. | Mostrar os ventres no compartimento anterior e a continuidade dos tendões sobre o tornozelo. Tíbia, fíbula, retináculo dos extensores e dorso do pé como referências. O fibular terceiro é variável e deve ser representado sem sugerir presença universal. | AS-19, vista anterior e continuidade dorsal. Um destaque de grupo para os quatro componentes; não incluir fibulares longo/curto. Asset/licença pendentes. |
+| M-40 | **Fibulares** | Compartimento lateral da perna; vista lateral, com recorte retromaleolar e plantar complementar. | Grupo: fibular longo e fibular curto. | Mostrar os dois ventres e seus tendões distintos atrás do maléolo lateral. O fibular longo cruza a planta em direção à base do primeiro metatarsal; o curto dirige-se à base do quinto metatarsal. Não incluir fibular terceiro, que pertence aos dorsiflexores. | AS-19, vista lateral e detalhe plantar do trajeto do fibular longo. Uma seleção de grupo, com longo e curto diferenciáveis. Contexto: retináculo dos fibulares e ossos do pé. Asset/licença pendentes. |
+| M-42 | **Tibial posterior** | Compartimento posterior profundo da perna; vista posterior profunda e vista medial ampliada do tornozelo. | Profundo. Músculo individual entre os planos profundos do compartimento posterior, com tendão distal próprio. | Afastar gastrocnêmio e sóleo e distinguir o tendão dos tendões do flexor longo dos dedos e do hálux. O tendão passa atrás do maléolo medial e segue ao navicular/mediopé; mostrar maléolo medial, navicular e arco medial. Não confundir com dorsiflexores ou fibulares. | AS-18, terceira configuração e recorte medial obrigatório. Destaque individual do músculo e de sua continuidade tendínea. Contexto: FDL/FHL e túnel do tarso sem destaque. Asset/licença pendentes. |
+
+### 3.6 Pescoço
+
+Fonte principal: [S16].
+
+| ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
+|---|---|---|---|---|---|
+| M-43 | **Esternocleidomastoideo** | Pescoço anterolateral superficial; vista oblíqua, com recorte bilateral ou unilateral. | Superficial. Cabeça esternal e cabeça clavicular convergem no ventre superior. | Processo mastoide, esterno/manúbrio e terço medial da clavícula como referências. Mostrar as duas cabeças sem criar duas classificações e sem colorir automaticamente escalenos, esplênios ou musculatura cervical profunda. | AS-20. Destaque independente do trapézio. Cabeças identificadas visualmente, sem seleção separada nesta etapa. Contexto: triângulos cervicais e planos profundos discretos. Asset/licença pendentes. |
+
+## 4. Dependências críticas entre assets, camadas e vistas
+
+As relações abaixo são obrigatórias para que a produção não gere uma exposição anatomicamente enganosa.
+
+| Dependência | Regra de produção |
+|---|---|
+| AS-02 → AS-03 | Para exibir romboides, supraespinal, infraespinal, redondo menor e redondo maior, a arte deve mostrar quais planos do trapézio, deltoide ou latíssimo foram afastados. Não basta mudar a cor sobre a prancha superficial. |
+| AS-04 | Subescapular exige a face costal/anterior da escápula. Uma vista posterior não pode ser reutilizada como se mostrasse esta superfície. |
+| AS-06 | Os eretores aparecem abaixo dos músculos extrínsecos superficiais, mas acima dos multífidos. Não incorporar multífidos nem quadrado lombar ao destaque. |
+| AS-07 | A progressão oblíquo externo → oblíquo interno → transverso deve ser explícita. O reto abdominal tem vista anterior própria; interseções tendíneas são detalhes. |
+| AS-08 | Quadrado lombar e psoas maior devem ser diferenciáveis na parede posterior. Iliopsoas precisa também de vista anterior profunda para mostrar o ilíaco e a continuidade até o trocânter menor. |
+| AS-09 | O braquial só é apresentado após afastar/refletir o bíceps. O bíceps continua sendo a camada superficial. |
+| AS-10 | A cabeça medial do tríceps exige vista profunda; as cabeças longa e lateral não devem ser simuladas como removidas sem indicação. |
+| AS-11 | Pronador redondo e pronador quadrado pertencem ao mesmo grupo do catálogo, mas não ocupam a mesma vista/camada. Uma seleção do grupo precisa alcançar os dois componentes nas vistas correspondentes. |
+| AS-12 | O Supinador exige recorte profundo proximal, distinto da vista superficial dos extensores. Braquiorradial mantém sua identidade própria na vista lateral. |
+| AS-13 | Glúteo máximo, médio, mínimo e rotadores profundos precisam de estados sucessivos de exposição. O obturador externo exige vista anterior/medial profunda adicional; não pode ser omitido da seleção do grupo nem projetado falsamente na vista posterior. |
+| AS-15 | Adutor curto/magno e a região superior do pectíneo necessitam de vista profunda. O obturador externo é excluído do destaque dos adutores por decisão do catálogo. |
+| AS-16 | Vasto intermédio só deve aparecer depois de afastar o reto femoral. |
+| AS-17 | Semimembranáceo precisa ser exposto em plano profundo em relação ao semitendíneo; a cabeça curta do bíceps femoral deve ser distinguível da longa. |
+| AS-18 | Sóleo requer afastamento do gastrocnêmio. Tibial posterior requer camada posterior ainda mais profunda e detalhe medial do tornozelo. |
+| AS-19 | Fibular longo e curto passam atrás do maléolo lateral; o longo precisa de continuação plantar. Dorsiflexores usam o compartimento anterior e o dorso do pé. |
+| AS-20 | Esternocleidomastoideo deve aparecer isolado no plano superficial cervical; músculos profundos permanecem contextuais. |
+
+## 5. Estruturas contextuais sem classificação própria
+
+A presença de uma estrutura na prancha não cria uma classificação nem autoriza uma associação de exercício. As seguintes estruturas podem aparecer em baixa ênfase para orientação anatômica:
+
+| Região | Estruturas contextuais | Limite de destaque |
+|---|---|---|
+| Ombro/escápula | Manguito rotador como nome de conjunto; levantador da escápula; peitoral menor; coracobraquial; cabeça longa do tríceps; cápsula e tendões. | O manguito não é uma quinta classificação. Cada um dos quatro músculos permanece independente. |
+| Tórax/costas | Subclávio, intercostais, serráteis posteriores, fáscia toracolombar e multífidos. | Não incluir no peitoral maior, serrátil anterior ou eretores da espinha. |
+| Abdômen/tronco | Piramidal do abdome, diafragma, psoas menor quando presente, multífidos e fáscias/aponeuroses. | Psoas menor não integra Iliopsoas. Quadrado lombar permanece independente dos eretores. |
+| Braço/antebraço/mão | Coracobraquial, ancôneo, abdutor longo do polegar e músculos intrínsecos da mão. | Não incorporar aos grupos flexor/extensor do punho e dedos ou ao Supinador. |
+| Quadril | Sartório, pectíneo em suas relações adjacentes, obturador externo fora de Adutores, cápsula articular e trato iliotibial. | O pectíneo integra Adutores conforme catálogo. O obturador externo integra M-45, não M-28. O trato iliotibial é fáscia. |
+| Coxa/joelho | Sartório, poplíteo, plantar, tendão do quadríceps, patela, ligamentos e pata de ganso. | Grácil integra Adutores; não criar classificações para estruturas contextuais. |
+| Perna/tornozelo/pé | Flexor longo dos dedos, flexor longo do hálux, intrínsecos dorsais/plantares, fáscia plantar, retináculos e tendões extrínsecos. | Intrínsecos do pé não constituem classificação nesta rodada. Fibular terceiro pertence somente aos dorsiflexores. |
+
+## 6. Validação transversal por exercícios sentinela
+
+Os exercícios abaixo são **testes de cobertura visual**, não associações automáticas. O nome do exercício, isoladamente, não determina predominância; técnica, amplitude, posição articular, trajetória, resistência e objetivo alteram a participação.
+
+| Região | Exercícios sentinela | Famílias que precisam sustentar a inspeção |
+|---|---|---|
+| Ombro/cintura escapular | Elevação lateral, elevação frontal, crucifixo inverso, desenvolvimento, rotação externa e rotação interna. | AS-01, AS-02, AS-03 e AS-04. |
+| Tórax/costas | Supino reto/inclinado, crucifixo, flexão com protração escapular, remada, puxada alta, pullover, encolhimento e face pull. | AS-01, AS-02, AS-03 e AS-05. |
+| Abdômen/tronco | Crunch, sit-up, elevação de pernas, abdominal oblíquo, prancha, Pallof press, vacuum, inclinação lateral e extensão lombar. | AS-06, AS-07 e AS-08. |
+| Braço/antebraço | Rosca direta, rosca Scott, rosca martelo, rosca inversa, extensão de cotovelo, flexão/extensão de punho, flexão/extensão dos dedos, pronação, supinação e pegada. | AS-09, AS-10, AS-11 e AS-12. |
+| Quadril/glúteos | Hip thrust, agachamento, abdução, caminhada lateral com faixa, adução, flexão de quadril e rotação externa resistida. | AS-08, AS-13, AS-14 e AS-15. |
+| Coxas/pernas | Cadeira extensora, leg press, mesa flexora, flexora sentada, flexão nórdica, panturrilha em pé e sentada. | AS-15, AS-16, AS-17 e AS-18. |
+| Tornozelo/pé | Tibial raise, dorsiflexão, inversão, eversão, short-foot, flexão/extensão e abdução/adução dos dedos. | AS-18 e AS-19; estruturas intrínsecas do pé aparecem apenas como contexto. |
+| Pescoço | Flexão cervical resistida, extensão cervical resistida, inclinação lateral e rotação cervical. | AS-20. |
+
+Critérios de aprovação da validação:
+
+- O músculo ou grupo deve ser identificável na vista/camada prevista.
+- O destaque não pode incluir uma estrutura adjacente ou profunda apenas por proximidade visual.
+- Um grupo precisa alcançar seus componentes aprovados, mesmo quando distribuídos em mais de uma vista.
+- Não associar um grupo e um músculo componente para representar a mesma participação no mesmo exercício, salvo justificativa anatômica explícita de função/região distinta.
+- Não preencher associações até o limite máximo de oito.
+- Quando a execução não permitir inferir predominância com segurança, a ausência de classificação continua válida.
+
+## 7. Referências anatômicas consultadas
+
+As fontes sustentam identificação, topografia, camadas e relações anatômicas. Foram priorizados materiais anatômicos educacionais, capítulos de referência clínica e livros didáticos. A fonte anatômica não é, por si só, licença de reutilização de suas figuras.
+
+- **[S01] NCBI Bookshelf — Anatomy, Shoulder and Upper Limb, Shoulder Muscles.** Componentes do manguito rotador, deltoide, redondo maior e referências da escápula/úmero.  
+  https://www.ncbi.nlm.nih.gov/books/NBK534836/
+- **[S02] Hospital for Special Surgery — Shoulder Muscle Anatomy.** Relação do deltoide superficial com o manguito e músculos escapulares.  
+  https://www.hss.edu/health-library/move-better/shoulder-muscle-anatomy
+- **[S03] Kenhub — Shoulder Muscles.** Camadas posterior superficial/profunda, trapézio, latíssimo, romboides e músculos intrínsecos do ombro.  
+  https://www.kenhub.com/en/library/anatomy/shoulder-muscles
+- **[S04] TeachMeAnatomy — Muscles of the Pectoral Region; Back Muscles.** Organização didática da região peitoral e das camadas do dorso. Referência editorial, não fonte de assets autorizados.  
+  https://teachmeanatomy.info/upper-limb/muscles/pectoral-region/  
+  https://teachmeanatomy.info/back/muscles/
+- **[S05] OpenStax — Axial Muscles of the Abdominal Wall and Thorax.** Reto abdominal e camadas dos músculos planos anterolaterais.  
+  https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax
+- **[S06] NCBI Bookshelf — Anatomy, Abdomen and Pelvis: Abdominal Wall / Posterior Abdominal Wall.** Camadas, quadrado lombar, psoas maior e ilíaco.  
+  https://www.ncbi.nlm.nih.gov/books/NBK551649/  
+  https://www.ncbi.nlm.nih.gov/books/NBK557605/
+- **[S07] NCBI Bookshelf — Anatomy, Back, Muscles.** Colunas do eretor da espinha e distinção em relação a multífidos profundos.  
+  https://www.ncbi.nlm.nih.gov/books/NBK537074/
+- **[S08] OpenStax — Muscles of the Pectoral Girdle and Upper Limbs.** Braquial profundo ao bíceps, braquiorradial, pronadores e supinador.  
+  https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs
+- **[S09] NCBI Bookshelf — Anatomy, Shoulder and Upper Limb, Forearm Radius.** Camadas anterior e posterior do antebraço e localização dos músculos profundos.  
+  https://www.ncbi.nlm.nih.gov/books/NBK544512/
+- **[S10] NCBI Bookshelf — Anatomy, Abdomen and Pelvis, Obturator Muscles.** Obturadores e grupo funcional de rotadores laterais do quadril.  
+  https://www.ncbi.nlm.nih.gov/books/NBK589636/
+- **[S11] NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Thigh Muscles / Femoral Muscles.** Glúteos, compartimento medial, adutores e músculos posteriores da coxa.  
+  https://www.ncbi.nlm.nih.gov/books/NBK482445/  
+  https://www.ncbi.nlm.nih.gov/sites/books/NBK500008/
+- **[S12] NCBI Bookshelf — Gluteus Medius Muscle; IMAIOS — Deep Gluteal Muscles.** Relações de camada entre glúteo máximo, médio e mínimo; componentes dos rotadores profundos.  
+  https://www.ncbi.nlm.nih.gov/books/NBK557509/  
+  https://www.imaios.com/en/e-anatomy/anatomical-structures/deep-gluteal-muscles-1541090092
+- **[S13] NCBI Bookshelf — Anatomy, Abdomen and Pelvis: Femoral Region.** Quadríceps e localização profunda do vasto intermédio.  
+  https://www.ncbi.nlm.nih.gov/books/NBK538501/
+- **[S14] NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Hamstring Muscle.** Cabeças do bíceps femoral, semitendíneo e semimembranáceo e planos relativos.  
+  https://www.ncbi.nlm.nih.gov/sites/books/NBK546688/
+- **[S15] NCBI Bookshelf — Leg Anterior Compartment; Leg Posterior Compartment; Tibialis Posterior Muscle.** Compartimentos da perna, camadas posteriores e trajeto retromaleolar medial do tibial posterior.  
+  https://www.ncbi.nlm.nih.gov/sites/books/NBK539725/  
+  https://www.ncbi.nlm.nih.gov/sites/books/NBK537340/  
+  https://www.ncbi.nlm.nih.gov/books/NBK539913/
+- **[S16] Elsevier Complete Anatomy — Sternocleidomastoid Muscle; Cleveland Clinic — Sternocleidomastoid Muscle.** Cabeças esternal/clavicular, mastoide e limites superficiais cervicais.  
+  https://www.elsevier.com/resources/anatomy/muscular-system/muscles-of-neck/sternocleidomastoid-muscle-left/19084  
+  https://my.clevelandclinic.org/health/body/24939-sternocleidomastoid-scm-muscle
+
+## 8. Licenças e direitos de uso dos assets
+
+**Estado atual: pendente para todas as 20 famílias.** Nenhum arquivo visual candidato foi selecionado nesta etapa. Portanto, não há licença de asset marcada como verificada.
+
+Regras para a seleção posterior:
+
+1. Registrar, para cada figura/asset candidato, URL ou identificador do arquivo, autor, titular dos direitos e licença exata.
+2. Verificar se a licença permite uso comercial, edição/adaptação, recorte, recoloração, redistribuição e incorporação a software.
+3. Registrar atribuição exigida e eventuais restrições de compartilhamento pela mesma licença.
+4. Verificar direitos por figura, não apenas pela licença geral do site ou livro; uma página educacional pode conter material de terceiros.
+5. Não inferir autorização de uso a partir de acesso público, ausência de aviso de copyright ou presença em buscador.
+6. TeachMeAnatomy permanece referência de estilo e organização, não fonte autorizada para copiar ou adaptar assets.
+7. Enquanto a licença não estiver comprovada, o asset permanece bloqueado para incorporação. A alternativa é produzir ilustração original ou obter autorização explícita.
+
+A licença das referências textuais e a licença de uma eventual imagem reproduzida delas são questões distintas. Nenhuma licença de imagem foi presumida nesta matriz.
+
+## 9. Lacunas, riscos e decisões desta etapa
+
+### 9.1 Pontos que exigem prova visual na produção
+
+- **Subescapular:** confirmar que a vista mostra a face costal da escápula, e não uma projeção artificial sobre a face posterior.
+- **Supinador:** confirmar que o ventre profundo proximal é distinguível dos extensores superficiais e que o rádio está corretamente orientado.
+- **Rotadores laterais profundos:** confirmar a individualização dos músculos posteriores e a vista anterior/medial do obturador externo.
+- **Tibial posterior:** confirmar o plano profundo e a passagem posterior ao maléolo medial, separada dos tendões FDL/FHL.
+- **Vasto intermédio e semimembranáceo:** confirmar a exposição após afastamento dos músculos superficiais.
+- **Oblíquo interno e transverso:** confirmar a progressão de camadas sem transparência visual enganosa.
+
+Esses pontos são dependências de validação artística, não lacunas que justifiquem ampliar o catálogo.
+
+### 9.2 Lacunas reais do catálogo
+
+Nenhuma lacuna anatômica nova foi identificada que justifique uma 46ª classificação nesta rodada. A matriz cobre as 45 entradas vigentes. Músculos intrínsecos da mão, músculos intrínsecos do pé, levantador da escápula, musculatura cervical profunda, multífidos, peitoral menor e outros auxiliares permanecem complementares ou condicionados ao escopo futuro, conforme as decisões já aprovadas.
+
+### 9.3 Decisões novas desta matriz
+
+- Propor 20 famílias regionais compartilháveis e 44 configurações de vista/camada como conjunto mínimo de planejamento.
+- Tornar explícita a vista anterior/medial profunda do obturador externo dentro da classificação funcional M-45.
+- Planejar a continuidade tendínea do tibial posterior até o mediopé e dos fibulares até o tornozelo/pé, sem transformar essas estruturas em novas classificações.
+- Planejar estados progressivos de exposição para músculos encobertos; não utilizar máscaras sobrepostas a camadas intactas.
+- Não acrescentar classificações ao catálogo. As propostas são de produção visual, não de mudança de domínio.
+
+## 10. Relatório de fechamento documental
+
+| Indicador | Resultado |
+|---|---|
+| Classificações documentadas | **45 de 45** |
+| Famílias regionais propostas | **20** |
+| Configurações de vista/camada propostas | **44** |
+| Classificações novas nesta etapa | **0** |
+| IDs definitivos criados | **0** |
+| Assets visuais produzidos | **0** |
+| Assets candidatos com licença verificada | **0** |
+| Exercícios sentinela usados como testes de cobertura | Todos os grupos regionais listados na seção 6 |
+| Código, dados, polígonos ou migrações alterados | **Não** |
+
+A matriz passa a ser a especificação de produção visual de referência. A aprovação de conteúdo não equivale à aprovação das futuras provas visuais; os pontos da seção 9.1 precisam ser inspecionados quando os assets existirem.
