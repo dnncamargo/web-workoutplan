@@ -72,3 +72,14 @@ As decisões específicas de IA e governança do conteúdo estão detalhadas em 
 - Modelos configuráveis no servidor; OpenRouter API key exclusivamente server-side.
 
 Essas decisões não autorizam por si só a implementação. Autenticação server-side, persistência, armazenamento de mídia, segurança, limites concretos e compatibilidade dos modelos permanecem sujeitos à auditoria técnica descrita no handoff do Incremento 6.
+
+## Classificação anatômica visual — catálogo aprovado
+
+- O catálogo controlado contém 22 classificações musculares, definidas em [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md).
+- As classificações são unidades anatômicas visualmente representáveis; podem representar músculos individuais ou grupos musculares/funcionais anatomicamente justificáveis.
+- A nomenclatura canônica pode ser técnica. Termos populares e fitness podem ser sinônimos de busca.
+- Cada exercício pode ter de zero a quatro classificações, ordenadas qualitativamente por predominância. Não são percentuais e não é obrigatório preencher quatro posições.
+- O limite de quatro também orienta a granularidade do catálogo: agrupar componentes quando isso gerar uma unidade visual coerente, sem criar entradas para músculos secundários ou subdivisões de baixo valor.
+- O catálogo não é inventário anatômico completo. Músculos secundários, estabilizadores e estruturas adicionais permanecem no detalhamento anatômico do enriquecimento, sem exigir classificação própria.
+- Cada classificação deverá ter componentes, sinônimos, região e vistas anatômicas documentados antes da implementação visual. O inventário anatômico visual é a próxima etapa.
+- A aprovação do catálogo não autoriza atribuição automática às fichas/exercícios existentes nem migração de dados.
