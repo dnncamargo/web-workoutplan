@@ -62,19 +62,28 @@ Este documento define o catálogo controlado de classificações musculares do W
 
 ## Limite de associações por exercício
 
-Um exercício pode ter até quatro classificações musculares, em ordem de predominância:
-1. maior predominância;
-2. segunda maior predominância;
-3. terceira maior predominância;
-4. quarta maior predominância.
+Um exercício pode ter **até oito classificações** do catálogo, ordenadas qualitativamente por predominância. O intervalo válido é de zero a oito; não existe obrigação de preencher todas as posições.
 
-A ordem é qualitativa, não representa percentuais ou medição de ativação. O exercício pode ter zero, uma, duas, três ou quatro classificações. Não se deve preencher posições artificiais para atingir o limite.
+A ampliação de quatro para oito atende exercícios compostos e movimentos em que várias regiões têm participação relevante, sem transformar a lista em inventário fisiológico de todos os músculos recrutados. A IA deve selecionar apenas classificações com relevância informativa demonstrável para a execução concreta; estabilizadores incidentais e participantes de baixa relevância permanecem no detalhamento anatômico complementar.
 
-O limite também orienta a granularidade do catálogo: classificações devem agrupar componentes musculares quando isso produzir uma unidade visual coerente e útil, evitando que a lista cresça por músculos secundários ou subdivisões de pouco valor para o mapeamento.
+A ordem representa predominância qualitativa, não percentual, medição de ativação ou hierarquia de importância universal. Não se deve preencher posições artificiais para atingir o limite. O limite de oito não determina a quantidade de elementos que a interface precisa exibir simultaneamente.
 
-## Inventário anatômico visual — próxima etapa
+## Apresentação visual das associações
 
-Antes da implementação, cada uma das 25 entradas deverá receber uma ficha anatômica com:
+O limite de oito é um limite de dados, não um limite de composição da tela. Para evitar poluição visual:
+
+- O mapa anatômico destaca **uma classificação por vez**. A seleção de outra classificação troca o destaque, em vez de acumular oito cores sobrepostas.
+- Abaixo do mapa, as **três primeiras associações** podem aparecer como resumo compacto, preservando a ordem de predominância.
+- As associações restantes ficam atrás de uma ação discreta, como “Ver todas (N)”, em lista recolhida. Ao expandir, aparecem como itens da mesma lista e com a mesma nomenclatura e identidade visual.
+- Selecionar qualquer item da lista destaca sua região no mapa. A posição na lista comunica predominância; cor, tamanho, saturação ou posição espacial não devem codificar rank.
+- Não criar categorias artificiais como “músculos principais” e “músculos extras” no catálogo, nem mover entradas para outro catálogo por causa da posição 4–8. Todas continuam sendo associações do mesmo tipo e do mesmo catálogo.
+- Não colorir simultaneamente todas as associações no corpo. Se houver comparação simultânea no futuro, deverá ser uma visualização explicitamente solicitada e controlada, não o estado padrão.
+
+Essa apresentação preserva a informação completa sem exigir que o mapa corporal represente todas as associações ao mesmo tempo. O número de associações não altera a ordem nem a identidade das classificações no catálogo.
+
+## Inventário anatômico visual — cobertura atual e manutenção
+
+O catálogo atual contém 39 classificações. Cada entrada deverá manter uma ficha anatômica com:
 - definição e escopo da unidade representada;
 - músculos componentes (quando for um grupo);
 - estruturas incluídas e excluídas para evitar sobreposição com outras entradas;
