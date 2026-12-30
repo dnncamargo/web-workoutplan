@@ -185,7 +185,7 @@ Os itens abaixo foram inicialmente registrados como propostas e estão encerrado
 As propostas anteriormente registradas como pendentes foram aprovadas e passam a orientar o catálogo:
 
 - **Adutores do quadril:** adutor longo, adutor curto, adutor magno, grácil e pectíneo. Obturador externo permanece complementar, associado aos rotadores laterais profundos.
-- **Flexores do quadril:** renomear a classificação para **Iliopsoas**, restrita a psoas maior e ilíaco. Psoas menor, quando presente, não compõe o destaque canônico. Reto femoral e tensor da fáscia lata mantêm suas entradas próprias; outros auxiliares ficam no detalhamento complementar.
+- **Iliopsoas:** classificação renomeada e com escopo aprovado, restrito a psoas maior e ilíaco. Psoas menor, quando presente, não compõe o destaque canônico. Reto femoral e tensor da fáscia lata mantêm suas entradas próprias; outros auxiliares ficam no detalhamento complementar.
 - **Dorsiflexores do tornozelo:** tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. **Fibulares:** fibular longo e fibular curto.
 - **Flexores do punho e dos dedos:** flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. Pronadores ficam excluídos.
 - **Extensores do punho e dos dedos:** extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. Braquiorradial, supinador, ancôneo e abdutor longo do polegar ficam excluídos.
