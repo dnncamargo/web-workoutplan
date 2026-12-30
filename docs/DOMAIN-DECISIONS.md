@@ -146,3 +146,11 @@ As classificações coletivas **Quadríceps femoral**, **Isquiotibiais** e **Tr�
 - Tríceps sural → Gastrocnêmio e Sóleo.
 
 O catálogo passa de 32 para **38 classificações**. As cabeças medial e lateral do gastrocnêmio permanecem sub-regiões do mesmo músculo. Plantar, sartório, grácil e poplíteo permanecem complementares nesta revisão. Dorsiflexores do tornozelo e fibulares permanecem grupos, com seus músculos componentes descritos na matriz visual. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+
+## Revisão do catálogo — pé e tornozelo
+
+Foi acrescentado **Tibial posterior** como classificação própria, por sua identidade anatômica, posição profunda no compartimento posterior, trajeto tendíneo medial e relevância funcional na inversão e no suporte dinâmico do arco medial do pé.
+
+**Dorsiflexores do tornozelo** permanecem como grupo funcional (tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro); **Fibulares** permanece como grupo (fibular longo e curto). O catálogo passa de 38 para **39 classificações**.
+
+Os músculos intrínsecos do pé permanecem complementares, apesar de sua representação em quatro camadas plantares e uma região dorsal. Não se cria uma classificação coletiva nesta etapa: a granularidade muscular é alta e a utilidade como alvo primário não está suficientemente demonstrada para o mapa geral. Podem ser mostrados como contexto em exercícios específicos de controle dos dedos e dos arcos. Nenhuma associação é aplicada automaticamente a exercícios existentes.
