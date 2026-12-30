@@ -1,6 +1,6 @@
-# Inventário anatômico visual — primeira revisão
+# Inventário anatômico visual — primeira revisão aprovada
 
-Status: primeira versão de trabalho. Os nomes e agrupamentos do catálogo foram aprovados; os limites anatômicos e a especificação visual abaixo ainda precisam de revisão antes de orientar componentes gráficos ou dados definitivos.
+Status: decisões de granularidade aprovadas; inventário de componentes e limites visuais em refinamento.
 
 Catálogo de referência: [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md).
 
@@ -30,11 +30,11 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 | 8 | Manguito rotador | Supraespinal, infraespinal, redondo menor e subescapular. | Posterior e anterior profunda |
 | 9 | Bíceps braquial | Cabeças longa e curta do bíceps braquial. Braquial e braquiorradial permanecem como estruturas complementares, salvo revisão futura. | Anterior |
 | 10 | Tríceps braquial | Cabeças longa, lateral e medial do tríceps braquial. | Posterior |
-| 11 | Flexores do antebraço | Pretende representar os músculos extrínsecos flexores do punho e dos dedos, nos compartimentos anterior superficial e profundo. Não inclui bíceps, braquial ou outros flexores do cotovelo. | Anterior e profunda |
-| 12 | Extensores do antebraço | Pretende representar os músculos extrínsecos extensores do punho e dos dedos, no compartimento posterior. | Posterior e profunda |
+| 11 | Flexores do punho e dos dedos | Pretende representar os músculos extrínsecos flexores do punho e dos dedos, nos compartimentos anterior superficial e profundo. Não inclui bíceps, braquial ou outros flexores do cotovelo. | Anterior e profunda |
+| 12 | Extensores do punho e dos dedos | Pretende representar os músculos extrínsecos extensores do punho e dos dedos, no compartimento posterior. | Posterior e profunda |
 | 13 | Glúteo máximo | Glúteo máximo. | Posterior e lateral |
 | 14 | Glúteo médio e mínimo | Glúteo médio e glúteo mínimo. Tensor da fáscia lata não é incluído automaticamente. | Lateral e profunda |
-| 15 | Adutores do quadril | Adutor longo, curto e magno; grácil e pectíneo conforme o escopo funcional adotado. A composição final deve explicitar se inclui todos esses músculos. | Anterior medial, medial e profunda |
+| 15 | Adutores do quadril | Adutor longo, curto e magno; grácil e pectíneo conforme o escopo funcional adotado. A composição visual deve explicitar os músculos efetivamente destacados. A inclusão de componentes deve depender de sua identidade anatômica e possibilidade de destaque, não apenas de participação funcional indireta. | Anterior medial, medial e profunda |
 | 16 | Flexores do quadril | Grupo funcional com iliopsoas (psoas maior e ilíaco) como componentes centrais; reto femoral, sartório, tensor da fáscia lata, pectíneo e outros podem atuar como auxiliares. A classificação visual deve delimitar o grupo principal sem sugerir que todos os auxiliares são componentes equivalentes. | Anterior e profunda |
 | 17 | Quadríceps femoral | Reto femoral, vasto lateral, vasto medial e vasto intermédio. | Anterior e profunda |
 | 18 | Isquiotibiais | Bíceps femoral (cabeças longa e curta), semitendíneo e semimembranáceo. | Posterior |
@@ -43,17 +43,17 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 | 21 | Fibulares | Fibular longo e fibular curto. A inclusão do fibular terceiro deve ser decidida em conjunto com a classificação de dorsiflexores para evitar dupla representação confusa. | Lateral |
 | 22 | Quadrado lombar | Quadrado lombar, na parede posterior do abdome, lateral à coluna lombar. | Posterior, lateral e profunda |
 
-## Pontos anatômicos que exigem fechamento
+## Pontos anatômicos para especificação visual
 
 ### 1. Nomes dos grupos do antebraço
 
 Os nomes atuais “Flexores do antebraço” e “Extensores do antebraço” são ambíguos em português, porque podem ser interpretados como músculos que flexionam/estendem o antebraço no cotovelo. A intenção do catálogo é mapear flexores e extensores do punho e dos dedos.
 
-Nome recomendado para validação:
+Nomes aprovados:
 - **Flexores do punho e dos dedos**
 - **Extensores do punho e dos dedos**
 
-A mudança de rótulo não altera o total de classificações, apenas torna a unidade representada mais precisa.
+A nomenclatura explicita a unidade representada e evita confusão com flexão/extensão do cotovelo.
 
 ### 2. Flexores do quadril
 
@@ -69,7 +69,7 @@ O grupo funcional é geralmente composto por adutor longo, curto e magno, gráci
 
 ### 5. Glúteo médio e mínimo
 
-A classificação combinada é útil para o catálogo compacto, mas o mapa deve permitir reconhecer as duas estruturas, inclusive sua profundidade relativa, sem criar duas classificações separadas.
+A classificação combinada é a base aprovada. Se a representação em camadas não permitir reconhecer as duas estruturas com clareza, ou se a separação trouxer utilidade própria para mapear exercícios, glúteo médio e mínimo podem virar classificações separadas.
 
 ### 6. Manguito rotador
 
@@ -104,12 +104,8 @@ As referências abaixo apoiam a revisão dos grupos e componentes; não substitu
 - [NCBI Bookshelf — Quadratus Lumborum](https://www.ncbi.nlm.nih.gov/books/NBK535407/) — localização e relações anatômicas do quadrado lombar.
 - [Kenhub — Hip and Thigh Muscles](https://www.kenhub.com/en/library/anatomy/hip-and-thigh-muscles) — grupos glúteos, adutores e flexores do quadril.
 
-## Próxima decisão necessária
+## Próxima etapa
 
-Antes de criar assets visuais ou contratos de dados definitivos, fechar os pontos 1 a 6 acima, especialmente:
-- renomear flexores/extensores do antebraço para explicitar punho e dedos;
-- delimitar o grupo flexor do quadril;
-- resolver a inclusão do fibular terceiro;
-- fixar a composição do grupo adutor.
+A próxima etapa é construir uma matriz de representação visual para cada classificação, usando atlas anatômico ou ilustrações de referência consistentes. A matriz deverá determinar quais estruturas podem ser destacadas separadamente, quais vistas/camadas são necessárias e onde existem sobreposições. A granularidade poderá ser ampliada sempre que a representação visual justificar.
 
 Não implementar ainda polígonos, IDs finais de catálogo, atribuições automáticas aos exercícios existentes ou migrações de dados.
