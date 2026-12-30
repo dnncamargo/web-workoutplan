@@ -80,7 +80,8 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 - Não é necessário manter agrupamentos amplos apenas para reduzir o número de entradas. O catálogo pode crescer ou subdividir grupos quando a representação visual justificar.
 - O limite de oito classificações é por exercício, não por catálogo. Cada exercício pode ter de zero a oito associações, ordenadas qualitativamente por predominância; não são percentuais e não é obrigatório preencher oito posições.
 - Os nomes **Flexores do antebraço** e **Extensores do antebraço** foram aprovados como **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos**, respectivamente.
-- O inventário visual registra as decisões de agrupamento e os critérios de revisão em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
+- O inventário visual registra a evolução da cobertura e dos critérios regionais em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
+- A especificação vigente para seleção e produção dos assets é [ANATOMICAL-PRODUCTION-MATRIX.md](ANATOMICAL-PRODUCTION-MATRIX.md), com a matriz das 45 classificações, famílias regionais e dependências de vistas/camadas.
 - Componentes, sinônimos, região, vistas e limites de destaque devem ser documentados para cada classificação antes da implementação visual.
 - Músculos secundários e estabilizadores podem permanecer no detalhamento do enriquecimento, sem classificação própria, salvo quando forem visualmente distinguíveis e úteis para mapear exercícios.
 - A aprovação não autoriza atribuição automática às fichas/exercícios existentes nem migração de dados.
@@ -135,7 +136,7 @@ A classificação **Glúteo médio e mínimo** foi dividida em **Glúteo médio*
 
 Foi acrescentado **Tensor da fáscia lata** como classificação própria. É um músculo superficial anterolateral, com ventre identificável e continuidade pelo trato iliotibial; sua participação em abdução, flexão e rotação medial do quadril e estabilização funcional justifica destaque independente.
 
-O catálogo passa de 30 para **32 classificações**. Adutores do quadril permanece como grupo; Flexores do quadril foi posteriormente renomeado para Iliopsoas. Rotadores laterais profundos (piriforme, obturadores, gêmeos e quadrado femoral) permanecem complementares nesta revisão, sem criar uma classificação coletiva adicional. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+O catálogo passou de 30 para **32 classificações** nesta etapa histórica. Adutores do quadril permaneceu como grupo e Flexores do quadril foi posteriormente renomeado para Iliopsoas. Naquele momento, os rotadores laterais profundos foram mantidos como estruturas complementares; essa avaliação foi superada pela auditoria posterior de exercícios sentinela, que aprovou a classificação própria **Rotadores laterais profundos do quadril (#45)**. Nenhuma associação é aplicada automaticamente a exercícios existentes.
 
 ## Revisão do catálogo — coxas e pernas
 
@@ -184,7 +185,7 @@ Os itens abaixo foram inicialmente registrados como propostas e estão encerrado
 
 As propostas anteriormente registradas como pendentes foram aprovadas e passam a orientar o catálogo:
 
-- **Adutores do quadril:** adutor longo, adutor curto, adutor magno, grácil e pectíneo. Obturador externo permanece complementar, associado aos rotadores laterais profundos.
+- **Adutores do quadril:** adutor longo, adutor curto, adutor magno, grácil e pectíneo. Obturador externo fica excluído de Adutores e integra a classificação funcional **Rotadores laterais profundos do quadril (#45)**.
 - **Iliopsoas:** classificação renomeada e com escopo aprovado, restrito a psoas maior e ilíaco. Psoas menor, quando presente, não compõe o destaque canônico. Reto femoral e tensor da fáscia lata mantêm suas entradas próprias; outros auxiliares ficam no detalhamento complementar.
 - **Dorsiflexores do tornozelo:** tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. **Fibulares:** fibular longo e fibular curto.
 - **Flexores do punho e dos dedos:** flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. Pronadores ficam excluídos.
@@ -235,3 +236,12 @@ A auditoria também avaliou exercícios de pegada e movimentos finos da mão. Os
 Levantador da escápula, musculatura cervical profunda/posterior, multífidos e intrínsecos do pé permanecem complementares. Deltoide e trapézio permanecem classificações únicas com sub-regiões visuais selecionáveis; não foram subdivididos no catálogo nesta rodada.
 
 A auditoria não atribuiu classificações automaticamente aos exercícios existentes e não alterou código, IDs, polígonos, migrações ou dados de produção. A matriz completa e os exercícios sentinela estão documentados em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
+
+
+## Especificação definitiva de produção visual anatômica
+
+A matriz documental de produção foi consolidada em [ANATOMICAL-PRODUCTION-MATRIX.md](ANATOMICAL-PRODUCTION-MATRIX.md), tomando o catálogo vigente de **45 classificações** como fonte de verdade. O plano propõe **20 famílias regionais compartilháveis** e **44 configurações de vista/camada**, preservando a seleção independente das classificações e as sub-regiões aprovadas para deltoide e trapézio.
+
+A matriz explicita a exposição das estruturas profundas, as referências ósseas, as sobreposições, os componentes dos grupos funcionais, os recortes independentes e as estruturas contextuais. A classificação nº 44 (Supinador) e a nº 45 (Rotadores laterais profundos do quadril) são tratadas como entradas vigentes, não como elementos complementares.
+
+A seleção e a produção de imagens ainda não ocorreram. As licenças de assets candidatos permanecem pendentes; nenhuma imagem de referência foi presumida como liberada para uso. Esta consolidação não cria novas classificações, não atribui associações automaticamente aos exercícios e não altera código, IDs definitivos, polígonos, migrações ou dados de produção.
