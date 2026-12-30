@@ -32,33 +32,37 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 10 | Costas | Músculos eretores da espinha |
 | 11 | Costas | Redondo maior |
 | 12 | Ombros | Músculo deltoide |
-| 13 | Ombros | Manguito rotador |
-| 14 | Braços | Bíceps braquial |
-| 15 | Braços | Músculo braquial |
-| 16 | Braços | Braquiorradial |
-| 17 | Braços | Tríceps braquial |
-| 18 | Antebraços | Flexores do punho e dos dedos |
-| 19 | Antebraços | Extensores do punho e dos dedos |
-| 20 | Antebraços | Pronadores do antebraço |
-| 21 | Quadril | Glúteo máximo |
-| 22 | Quadril | Glúteo médio |
-| 23 | Quadril | Glúteo mínimo |
-| 24 | Quadril | Tensor da fáscia lata |
-| 25 | Quadril | Adutores do quadril |
-| 26 | Quadril | Iliopsoas |
-| 27 | Coxas | Reto femoral |
-| 28 | Coxas | Vasto lateral |
-| 29 | Coxas | Vasto medial |
-| 30 | Coxas | Vasto intermédio |
-| 31 | Coxas | Bíceps femoral |
-| 32 | Coxas | Semitendíneo |
-| 33 | Coxas | Semimembranáceo |
-| 34 | Pernas | Gastrocnêmio |
-| 35 | Pernas | Sóleo |
-| 36 | Pernas | Dorsiflexores do tornozelo |
-| 37 | Pernas | Fibulares |
-| 38 | Tronco lateral | Quadrado lombar |
-| 39 | Perna posterior profunda | Tibial posterior |
+| 13 | Ombros | Supraespinal |
+| 14 | Ombros | Infraespinal |
+| 15 | Ombros | Redondo menor |
+| 16 | Ombros | Subescapular |
+| 17 | Braços | Bíceps braquial |
+| 18 | Braços | Músculo braquial |
+| 19 | Braços | Braquiorradial |
+| 20 | Braços | Tríceps braquial |
+| 21 | Antebraços | Flexores do punho e dos dedos |
+| 22 | Antebraços | Extensores do punho e dos dedos |
+| 23 | Antebraços | Pronadores do antebraço |
+| 24 | Quadril | Glúteo máximo |
+| 25 | Quadril | Glúteo médio |
+| 26 | Quadril | Glúteo mínimo |
+| 27 | Quadril | Tensor da fáscia lata |
+| 28 | Quadril | Adutores do quadril |
+| 29 | Quadril | Iliopsoas |
+| 30 | Coxas | Reto femoral |
+| 31 | Coxas | Vasto lateral |
+| 32 | Coxas | Vasto medial |
+| 33 | Coxas | Vasto intermédio |
+| 34 | Coxas | Bíceps femoral |
+| 35 | Coxas | Semitendíneo |
+| 36 | Coxas | Semimembranáceo |
+| 37 | Pernas | Gastrocnêmio |
+| 38 | Pernas | Sóleo |
+| 39 | Pernas | Dorsiflexores do tornozelo |
+| 40 | Pernas | Fibulares |
+| 41 | Tronco lateral | Quadrado lombar |
+| 42 | Perna posterior profunda | Tibial posterior |
+| 43 | Pescoço | Esternocleidomastoideo |
 
 ## Limite de associações por exercício
 
@@ -83,7 +87,7 @@ Essa apresentação preserva a informação completa sem exigir que o mapa corpo
 
 ## Inventário anatômico visual — cobertura atual e manutenção
 
-O catálogo atual contém 39 classificações. Cada entrada deverá manter uma ficha anatômica com:
+O catálogo atual contém 43 classificações. Cada entrada deverá manter uma ficha anatômica com:
 - definição e escopo da unidade representada;
 - músculos componentes (quando for um grupo);
 - estruturas incluídas e excluídas para evitar sobreposição com outras entradas;
@@ -230,3 +234,19 @@ Não associar simultaneamente uma classificação coletiva e um músculo que já
 - **Dorsiflexores/Fibulares:** respeitar a separação explícita acima para evitar duplicação do fibular terceiro.
 
 A documentação dos grupos define o que o mapa destaca. Não impede que o enriquecimento descreva músculos sinergistas, estabilizadores ou ações secundárias em texto complementar.
+
+
+## Auditoria de cobertura visual — ombro e pescoço
+
+A auditoria identificou que o grupo **Manguito rotador** era visualmente heterogêneo para o mapa: seus quatro componentes ocupam faces/camadas distintas e têm funções que correspondem a exercícios diferentes. A entrada coletiva foi substituída por quatro classificações individuais:
+
+- **Supraespinal:** fossa supraespinal, vista posterior superior, parcialmente coberto pelo trapézio/deltoide e arco coracoacromial.
+- **Infraespinal:** fossa infraespinal, vista posterior profunda da escápula.
+- **Redondo menor:** margem lateral posterior da escápula, inferior ao infraespinal e superior ao redondo maior.
+- **Subescapular:** face costal/anterior da escápula, vista anterior profunda.
+
+O conjunto continua podendo aparecer como contexto anatômico chamado “manguito rotador”, mas esse nome não é mais uma classificação associável ao exercício. A seleção de exercício deve indicar o músculo específico quando houver evidência suficiente; a estabilização coletiva pode permanecer no texto complementar.
+
+Foi acrescentado **Esternocleidomastoideo** como classificação própria. É um músculo superficial do pescoço, com ventre e limites reconhecíveis em vista anterolateral, e tem utilidade informativa para exercícios de flexão, inclinação lateral e rotação cervical. A inclusão não cria classificações genéricas para toda a musculatura cervical profunda.
+
+O catálogo passa de 39 para **43 classificações**: a substituição de uma entrada coletiva por quatro individuais acrescenta três, e o esternocleidomastoideo acrescenta uma.
