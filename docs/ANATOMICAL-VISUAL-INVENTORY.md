@@ -93,7 +93,7 @@ A validação do inventário deve usar exercícios de diferentes padrões, não 
 - Elevação de panturrilha e tibial raise;
 - Exercícios de rotação externa do ombro.
 
-Para cada exercício sentinela, validar se as classificações relevantes cabem em até quatro associações, sem usar músculos secundários apenas para preencher posições.
+Para cada exercício sentinela, validar se as classificações relevantes cabem em até oito associações, sem usar músculos secundários apenas para preencher posições.
 
 ## Referências anatômicas iniciais
 
@@ -212,7 +212,7 @@ As fontes acima fundamentam a identificação e as relações anatômicas. Não 
 
 ### Resultado desta etapa
 
-- As quatro classificações atuais permanecem no catálogo-base nesta revisão.
+- As classificações aprovadas nesta revisão permanecem no catálogo-base; o limite por exercício é tratado separadamente.
 - Deltoide e trapézio terão sub-regiões visuais, sem subdivisão imediata das entradas do catálogo.
 - Manguito rotador e romboides terão componentes distinguíveis em camadas profundas.
 - Serrátil anterior fica registrado como candidato prioritário para avaliação de nova entrada.
@@ -358,7 +358,7 @@ As fontes sustentam a organização anatômica e as relações entre camadas. A 
 | Flexão com protração final / push-up plus | Serrátil anterior, além de peitoral/tríceps conforme fase e execução | Demonstrar a região lateral e a função escapular sem confundir com oblíquos. |
 | Soco / protração escapular resistida | Serrátil anterior | Validar utilidade informativa da nova classificação. |
 | Puxada alta / pulldown | Latíssimo do dorso; redondo maior e bíceps podem ser complementares ou associações conforme execução | Separar a grande superfície do latíssimo do ventre do redondo maior. |
-| Remada | Latíssimo, romboides, trapézio e redondo maior podem participar conforme trajetória e cotovelo | Confirmar que o enriquecimento seleciona no máximo quatro classificações predominantes, sem pintar toda a musculatura das costas. |
+| Remada | Latíssimo, romboides, trapézio e redondo maior podem participar conforme trajetória e cotovelo | Confirmar que o enriquecimento seleciona no máximo oito classificações relevantes, sem pintar toda a musculatura das costas. |
 | Pullover | Latíssimo do dorso; peitoral maior e redondo maior podem participar conforme execução | Diferenciar latíssimo de redondo maior e peitoral. |
 | Encolhimento | Trapézio, sobretudo porção superior | Reutiliza a matriz da região escapular. |
 | Extensão de tronco / cadeira romana | Eretores da espinha; glúteo máximo e isquiotibiais podem participar conforme execução | Mostrar colunas paravertebrais sem incluir automaticamente multífidos. |
@@ -427,7 +427,7 @@ As fontes fundamentam anatomia e organização regional. A licença de cada imag
 | Sit-up | Reto abdominal; flexores do quadril podem participar conforme amplitude e técnica | Diferenciar flexão do tronco da participação do quadril. |
 | Elevação de pernas | Flexores do quadril; musculatura abdominal pode atuar na estabilização/retroversão pélvica conforme execução | Evitar assumir que todo exercício com pernas elevadas tem reto abdominal como predominante. |
 | Abdominal oblíquo / rotação do tronco | Oblíquo externo e interno | Demonstrar camadas e orientação de fibras; a predominância depende do sentido da rotação. |
-| Prancha | Reto abdominal, oblíquos e transverso como estabilizadores, conforme critério de mapeamento | Validar se o mapa comunica estabilização sem atribuir artificialmente todas as quatro entradas. |
+| Prancha | Reto abdominal, oblíquos e transverso como estabilizadores, conforme critério de mapeamento | Validar se o mapa comunica estabilização sem atribuir artificialmente todas as oito entradas. |
 | Pallof press | Oblíquos e transverso do abdome, conforme execução | Mostrar a função anti-rotação e a camada profunda. |
 | Vacuum abdominal | Transverso do abdome | Validar a utilidade de uma classificação profunda específica. |
 | Inclinação lateral de tronco | Quadrado lombar e oblíquos, conforme lado e execução | Diferenciar parede lateral abdominal do quadrado lombar posterior. |
