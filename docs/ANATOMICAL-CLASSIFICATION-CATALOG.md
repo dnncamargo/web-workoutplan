@@ -29,9 +29,12 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 7 | Ombros | Músculo deltoide |
 | 8 | Ombros | Manguito rotador |
 | 9 | Braços | Bíceps braquial |
-| 10 | Braços | Tríceps braquial |
-| 11 | Antebraços | Flexores do punho e dos dedos |
-| 12 | Antebraços | Extensores do punho e dos dedos |
+| 10 | Braços | Músculo braquial |
+| 11 | Braços | Braquiorradial |
+| 12 | Braços | Tríceps braquial |
+| 13 | Antebraços | Flexores do punho e dos dedos |
+| 14 | Antebraços | Extensores do punho e dos dedos |
+| 15 | Antebraços | Pronadores do antebraço |
 | 13 | Quadril | Glúteo máximo |
 | 14 | Quadril | Glúteo médio e mínimo |
 | 15 | Quadril | Adutores do quadril |
@@ -95,3 +98,21 @@ O limite máximo de quatro existe por razões de clareza e composição estétic
 Está autorizada a ampliação do cadastro de classificações anatômicas sempre que a análise do mapa demonstrar que uma musculatura ou subdivisão merece representação própria. A inclusão deve ser fundamentada em dois critérios: **distinção visual clara** na representação regional/camada apropriada e **utilidade informativa** para identificar a musculatura e mapear exercícios.
 
 Essa autorização permite acrescentar novas entradas durante a construção e revisão da matriz, sem exigir uma aprovação individual prévia para cada candidata que atenda aos critérios. Cada inclusão deve ser documentada com escopo anatômico, vistas/camadas, limites em relação às classificações existentes e justificativa visual/funcional. A autorização não transforma toda estrutura identificável em entrada obrigatória nem autoriza atribuições automáticas a exercícios existentes.
+
+
+## Ampliação aprovada — braço e antebraço
+
+A revisão visual regional acrescenta três entradas ao catálogo, totalizando **25 classificações**:
+
+- **Músculo braquial:** músculo individual do compartimento anterior do braço, profundo ao bíceps braquial. Tem ventre e posição próprios, pode ser mostrado em camada profunda e possui relevância direta em exercícios de flexão do cotovelo.
+- **Braquiorradial:** músculo individual superficial na região lateral do antebraço proximal, com contorno visual identificável e relevância em movimentos de flexão do cotovelo, especialmente em pegadas neutras.
+- **Pronadores do antebraço:** grupo funcional formado pelo pronador redondo e pronador quadrado. O pronador redondo é visível na camada superficial anterior; o pronador quadrado exige vista profunda distal. O grupo é útil para informar movimentos de pronação e exercícios específicos de antebraço.
+
+### Escopo corrigido dos grupos existentes
+
+- **Flexores do punho e dos dedos:** inclui os flexores extrínsecos do punho e dos dedos; não inclui pronador redondo, pronador quadrado, braquial ou braquiorradial.
+- **Extensores do punho e dos dedos:** inclui os extensores extrínsecos do punho e dos dedos; não inclui braquiorradial, supinador, ancôneo ou abdutor longo do polegar.
+- O pronador redondo não deve ser incluído entre os flexores do punho/dedos apenas por compartilhar o compartimento anterior.
+- O braquiorradial não deve ser classificado como extensor do punho: sua ação relevante é a flexão do cotovelo.
+
+O braquial, braquiorradial e pronadores passam a ser entradas do catálogo por terem identidade anatômica própria, representação visual viável e utilidade informativa. Não se criam entradas separadas para coracobraquial, ancôneo ou supinador nesta revisão; permanecem como estruturas complementares, sujeitas a reavaliação se a cobertura futura justificar.
