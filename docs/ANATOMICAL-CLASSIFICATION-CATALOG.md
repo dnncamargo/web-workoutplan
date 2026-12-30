@@ -45,7 +45,7 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 23 | Quadril | Glúteo mínimo |
 | 24 | Quadril | Tensor da fáscia lata |
 | 25 | Quadril | Adutores do quadril |
-| 26 | Quadril | Flexores do quadril |
+| 26 | Quadril | Iliopsoas |
 | 27 | Coxas | Reto femoral |
 | 28 | Coxas | Vasto lateral |
 | 29 | Coxas | Vasto medial |
@@ -161,7 +161,7 @@ A classificação genérica **Musculatura abdominal** foi substituída por quatr
 - **Oblíquo interno do abdome:** camada lateral intermediária, profunda ao oblíquo externo, com orientação de fibras diferente.
 - **Transverso do abdome:** camada lateral mais profunda, com fibras predominantemente transversais; exige recorte profundo.
 
-O **quadrado lombar** já possui entrada própria no catálogo e permanece distinto dos eretores da espinha. O **psoas maior** permanece contemplado na classificação Flexores do quadril/Iliopsoas, sem duplicação nesta etapa. Multífidos, piramidal do abdome e diafragma permanecem como estruturas complementares: apesar de anatomicamente identificáveis em referências especializadas, não justificam neste momento entradas próprias para o mapa geral de exercícios.
+O **quadrado lombar** já possui entrada própria no catálogo e permanece distinto dos eretores da espinha. O **psoas maior** permanece contemplado na classificação Iliopsoas, sem duplicação nesta etapa. Multífidos, piramidal do abdome e diafragma permanecem como estruturas complementares: apesar de anatomicamente identificáveis em referências especializadas, não justificam neste momento entradas próprias para o mapa geral de exercícios.
 
 
 ## Revisão aprovada — quadril e glúteos
