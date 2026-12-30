@@ -89,3 +89,9 @@ A criação ou subdivisão de entradas do catálogo é uma decisão de produto/c
 Cada exercício pode ser associado a **zero, uma, duas, três ou quatro** entradas do catálogo. Quando houver mais de uma, as associações são ordenadas qualitativamente por predominância muscular.
 
 O limite máximo de quatro existe por razões de clareza e composição estética do mapa apresentado ao usuário. Não representa um limite fisiológico do número de músculos recrutados, não é percentual de ativação e não exige completar quatro posições. A ausência de associação também é válida quando não houver predominância muscular pertinente ou quando a evidência for insuficiente.
+
+## Autorização de ampliação do catálogo
+
+Está autorizada a ampliação do cadastro de classificações anatômicas sempre que a análise do mapa demonstrar que uma musculatura ou subdivisão merece representação própria. A inclusão deve ser fundamentada em dois critérios: **distinção visual clara** na representação regional/camada apropriada e **utilidade informativa** para identificar a musculatura e mapear exercícios.
+
+Essa autorização permite acrescentar novas entradas durante a construção e revisão da matriz, sem exigir uma aprovação individual prévia para cada candidata que atenda aos critérios. Cada inclusão deve ser documentada com escopo anatômico, vistas/camadas, limites em relação às classificações existentes e justificativa visual/funcional. A autorização não transforma toda estrutura identificável em entrada obrigatória nem autoriza atribuições automáticas a exercícios existentes.
