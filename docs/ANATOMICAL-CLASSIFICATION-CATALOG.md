@@ -1,6 +1,6 @@
 # Catálogo anatômico de classificações musculares
 
-Status: catálogo-base aprovado; granularidade orientada pela representação visual.
+Status: catálogo controlado aprovado; 45 classificações vigentes. A especificação para produção dos assets está em [ANATOMICAL-PRODUCTION-MATRIX.md](ANATOMICAL-PRODUCTION-MATRIX.md), que define recortes, vistas, camadas, dependências e estado das licenças.
 
 Este documento define o catálogo controlado de classificações musculares do WorkoutPlan. A classificação é destinada ao mapeamento visual de exercícios, não à descrição exaustiva de toda a musculatura recrutada.
 
@@ -89,7 +89,7 @@ Essa apresentação preserva a informação completa sem exigir que o mapa corpo
 
 ## Inventário anatômico visual — cobertura atual e manutenção
 
-O catálogo atual contém 43 classificações. Cada entrada deverá manter uma ficha anatômica com:
+O catálogo vigente contém **45 classificações**. A matriz definitiva de produção visual documenta individualmente as 45 entradas e organiza sua produção em famílias regionais compartilhadas. Cada classificação deverá manter uma ficha anatômica com:
 - definição e escopo da unidade representada;
 - músculos componentes (quando for um grupo);
 - estruturas incluídas e excluídas para evitar sobreposição com outras entradas;
