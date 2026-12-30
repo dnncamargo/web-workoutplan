@@ -381,3 +381,73 @@ As fontes fundamentam anatomia e organização regional. A licença de cada imag
 - Peitoral menor, subclávio, intercostais, levantador da escápula, serráteis posteriores e multífidos permanecem complementares nesta revisão.
 - Redondo maior é separado do redondo menor/manguito rotador e do latíssimo do dorso.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Matriz visual — abdômen e tronco profundo
+
+**Escopo:** parede abdominal anterolateral, parede posterior do abdome e região paravertebral lombar. A representação será feita em recortes regionais ampliados, coloridos e em camadas; não é necessário mostrar o tronco inteiro.
+
+### Organização dos recortes
+
+1. **Parede abdominal anterior superficial:** reto abdominal, linha alba e interseções tendíneas como referências visuais.
+2. **Parede abdominal lateral superficial:** oblíquo externo, com fibras inferomediais.
+3. **Parede abdominal lateral intermediária:** oblíquo interno, após afastar o oblíquo externo.
+4. **Parede abdominal lateral profunda:** transverso do abdome, após afastar as camadas superficiais.
+5. **Parede posterior do abdome:** quadrado lombar e psoas maior, com coluna lombar, crista ilíaca e 12ª costela como referências.
+6. **Região paravertebral posterior profunda:** eretores da espinha; camada ainda mais profunda pode mostrar multífidos como informação anatômica complementar.
+
+### Matriz por classificação
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Reto abdominal | Par de músculos retos do abdome; interseções tendíneas transversais. | Parede anterior, vista frontal; camada superficial. | Muito bem delimitado pela bainha do reto e linha alba. Interseções tendíneas criam segmentos visuais, mas não são ventres musculares independentes. | **Entrada própria.** Representar o ventre como uma unidade por lado; não criar classificações para os “gomos”. |
+| Oblíquo externo do abdome | Músculo oblíquo externo direito e esquerdo. | Parede anterolateral, vista oblíqua/lateral; camada superficial. | É a camada mais superficial dos músculos planos laterais; fibras inferomediais permitem distingui-lo do oblíquo interno. Sua aponeurose participa da bainha do reto. | **Entrada própria.** Destacar em camada superficial e permitir ocultá-lo para revelar o oblíquo interno. |
+| Oblíquo interno do abdome | Músculo oblíquo interno direito e esquerdo. | Parede anterolateral, vista lateral/oblíqua; camada intermediária. | Fica profundo ao oblíquo externo e superficial ao transverso. A direção das fibras é diferente, permitindo distinção visual clara. | **Entrada própria.** Destacar em camada intermediária, sem confundir a aponeurose com ventre muscular. |
+| Transverso do abdome | Músculo transverso do abdome direito e esquerdo. | Parede lateral profunda, vista lateral/oblíqua; camada mais profunda dos músculos planos. | Fibras predominantemente transversais; não é visível na superfície. Exige remoção das camadas externa e interna. | **Entrada própria.** A profundidade e a orientação própria das fibras justificam classificação independente. |
+| Quadrado lombar | Quadrado lombar bilateral. | Parede posterior do abdome, vista posterior e lateral profunda; entre crista ilíaca, 12ª costela e processos transversos lombares. | Músculo distinto e bem delimitado, profundo ao plano abdominal posterior e lateral aos corpos vertebrais. | Manter a classificação existente. Mostrar em recorte próprio, não fundir com eretores da espinha. |
+| Músculos eretores da espinha | Iliocostal, longuíssimo e espinal. | Região paravertebral posterior, vista posterior; camada profunda aos músculos superficiais do dorso. | Colunas longitudinais podem ser diferenciadas em atlas detalhado; multífidos ficam em plano mais profundo e medial. | Manter classificação coletiva; mostrar colunas como sub-regiões. Não incluir multífidos automaticamente. |
+| Flexores do quadril (relação posterior/anterior profunda) | Psoas maior e ilíaco como iliopsoas; psoas maior também forma parte da parede posterior abdominal. | Recorte posterior abdominal e anterior profundo do quadril, com continuidade até o trocânter menor. | O psoas maior é visível junto às vértebras lombares, mas sua continuidade funcional com o ilíaco exige outro recorte. | Manter na classificação existente de Flexores do quadril; não criar entrada duplicada para psoas maior. |
+
+### Estruturas complementares — sem classificação própria nesta revisão
+
+| Estrutura | Possibilidade visual e utilidade | Decisão |
+|---|---|---|
+| Multífidos | Músculos profundos transversoespinhais, visíveis após afastar/remover eretores da espinha. Relevantes para estabilidade segmentar, mas a representação exige camada posterior profunda específica. | Manter como detalhe complementar nesta etapa; reavaliar quando houver uma região própria de estabilizadores profundos da coluna. Não agrupar com eretores da espinha. |
+| Piramidal do abdome | Pequeno músculo variável, anterior e inferior ao reto abdominal. | Não criar classificação: tamanho, variabilidade e utilidade para o mapa geral são insuficientes. |
+| Diafragma | Grande músculo respiratório, em cúpula, separando tórax e abdome. | Não incluir no catálogo geral de musculaturas associadas a exercícios; pode ser informação complementar em contexto respiratório específico. |
+| Psoas menor | Músculo variável, ausente em parcela da população e sem papel principal comparável ao iliopsoas. | Não criar classificação. |
+| Intercostais | Camadas musculares entre costelas, com função respiratória. | Permanecem fora do mapa geral de exercícios nesta etapa. |
+
+### Exercícios sentinela para validar abdômen e tronco profundo
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Crunch abdominal | Reto abdominal | Destacar o reto sem transformar interseções tendíneas em músculos separados. |
+| Sit-up | Reto abdominal; flexores do quadril podem participar conforme amplitude e técnica | Diferenciar flexão do tronco da participação do quadril. |
+| Elevação de pernas | Flexores do quadril; musculatura abdominal pode atuar na estabilização/retroversão pélvica conforme execução | Evitar assumir que todo exercício com pernas elevadas tem reto abdominal como predominante. |
+| Abdominal oblíquo / rotação do tronco | Oblíquo externo e interno | Demonstrar camadas e orientação de fibras; a predominância depende do sentido da rotação. |
+| Prancha | Reto abdominal, oblíquos e transverso como estabilizadores, conforme critério de mapeamento | Validar se o mapa comunica estabilização sem atribuir artificialmente todas as quatro entradas. |
+| Pallof press | Oblíquos e transverso do abdome, conforme execução | Mostrar a função anti-rotação e a camada profunda. |
+| Vacuum abdominal | Transverso do abdome | Validar a utilidade de uma classificação profunda específica. |
+| Inclinação lateral de tronco | Quadrado lombar e oblíquos, conforme lado e execução | Diferenciar parede lateral abdominal do quadrado lombar posterior. |
+| Extensão lombar | Eretores da espinha; quadrado lombar e multífidos podem aparecer como complementares | Mostrar coluna paravertebral sem confundir camadas profundas. |
+
+As associações são alvos de validação, não atribuições automáticas. A ordem deve refletir predominância na execução específica e não apenas participação muscular.
+
+### Referências anatômicas consultadas
+
+- [TeachMeAnatomy — Anterolateral Abdominal Wall](https://teachmeanatomy.info/abdomen/muscles/abdominal-wall/): camadas dos músculos planos, orientação das fibras, reto abdominal, bainha do reto e piramidal.
+- [TeachMeAnatomy — Posterior Abdominal Wall](https://teachmeanatomy.info/abdomen/muscles/posterior-wall/): quadrado lombar, psoas maior, iliaco e relações da parede posterior.
+- [OpenStax — Axial Muscles of the Abdominal Wall and Thorax](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax): quatro grupos da parede anterolateral e distinção entre camadas superficial, intermediária e profunda.
+- [NCBI Bookshelf — Anatomy, Abdomen and Pelvis: Anterolateral Abdominal Wall](https://www.ncbi.nlm.nih.gov/books/NBK525975/): anatomia da parede abdominal e bainha do reto.
+- [Kenhub — Abdominal Wall](https://www.kenhub.com/en/library/anatomy/anterolateral-abdominal-wall): disposição em camadas e orientação das fibras musculares.
+
+As referências sustentam a anatomia e a organização das camadas. A licença de cada imagem candidata deve ser verificada separadamente antes de incorporação ao aplicativo.
+
+### Resultado desta etapa
+
+- A classificação genérica “Musculatura abdominal” foi substituída por quatro entradas: reto abdominal, oblíquo externo, oblíquo interno e transverso do abdome.
+- Catálogo ampliado de 27 para **30 classificações**.
+- Quadrado lombar permanece independente dos eretores da espinha.
+- Psoas maior permanece contemplado em Flexores do quadril/Iliopsoas, sem duplicação.
+- Multífidos, piramidal do abdome, diafragma, psoas menor e intercostais permanecem complementares nesta revisão.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
