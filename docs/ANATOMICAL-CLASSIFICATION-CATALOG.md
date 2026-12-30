@@ -41,15 +41,17 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 19 | Antebraços | Extensores do punho e dos dedos |
 | 20 | Antebraços | Pronadores do antebraço |
 | 21 | Quadril | Glúteo máximo |
-| 22 | Quadril | Glúteo médio e mínimo |
-| 23 | Quadril | Adutores do quadril |
-| 24 | Quadril | Flexores do quadril |
-| 25 | Coxas | Quadríceps femoral |
-| 26 | Coxas | Isquiotibiais |
-| 27 | Pernas | Tríceps sural |
-| 28 | Pernas | Dorsiflexores do tornozelo |
-| 29 | Pernas | Fibulares |
-| 30 | Tronco lateral | Quadrado lombar |
+| 22 | Quadril | Glúteo médio |
+| 23 | Quadril | Glúteo mínimo |
+| 24 | Quadril | Tensor da fáscia lata |
+| 25 | Quadril | Adutores do quadril |
+| 26 | Quadril | Flexores do quadril |
+| 27 | Coxas | Quadríceps femoral |
+| 28 | Coxas | Isquiotibiais |
+| 29 | Pernas | Tríceps sural |
+| 30 | Pernas | Dorsiflexores do tornozelo |
+| 31 | Pernas | Fibulares |
+| 32 | Tronco lateral | Quadrado lombar |
 
 ## Limite de associações por exercício
 
@@ -145,3 +147,10 @@ A classificação genérica **Musculatura abdominal** foi substituída por quatr
 - **Transverso do abdome:** camada lateral mais profunda, com fibras predominantemente transversais; exige recorte profundo.
 
 O **quadrado lombar** já possui entrada própria no catálogo e permanece distinto dos eretores da espinha. O **psoas maior** permanece contemplado na classificação Flexores do quadril/Iliopsoas, sem duplicação nesta etapa. Multífidos, piramidal do abdome e diafragma permanecem como estruturas complementares: apesar de anatomicamente identificáveis em referências especializadas, não justificam neste momento entradas próprias para o mapa geral de exercícios.
+
+
+## Revisão aprovada — quadril e glúteos
+
+A classificação **Glúteo médio e mínimo** foi dividida em duas entradas, pois os músculos podem ser mostrados em camadas distintas: o glúteo médio é mais superficial e o glúteo mínimo fica profundo a ele. Foi acrescentado **Tensor da fáscia lata**, músculo superficial anterolateral do quadril, com ventre e trajeto próprios até o trato iliotibial.
+
+O catálogo passa de 30 para **32 classificações**. Permanecem como grupos as classificações Adutores do quadril e Flexores do quadril, pois esta revisão não exige subdividir todos os músculos de uma região quando a distinção individual não melhora de forma suficiente o mapa geral. Os rotadores laterais profundos do quadril permanecem complementares nesta etapa: são estruturas pequenas, em camada profunda e com utilidade visual mais específica. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
