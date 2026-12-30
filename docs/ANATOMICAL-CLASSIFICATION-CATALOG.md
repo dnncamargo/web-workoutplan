@@ -58,6 +58,7 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 36 | Pernas | Dorsiflexores do tornozelo |
 | 37 | Pernas | Fibulares |
 | 38 | Tronco lateral | Quadrado lombar |
+| 39 | Perna posterior profunda | Tibial posterior |
 
 ## Limite de associações por exercício
 
@@ -171,3 +172,12 @@ As classificações coletivas **Quadríceps femoral**, **Isquiotibiais** e **Tr�
 - Tríceps sural: **Gastrocnêmio** e **Sóleo**.
 
 O catálogo passa de 32 para **38 classificações**. As cabeças do gastrocnêmio podem ser mostradas como sub-regiões do mesmo músculo, sem criar entradas separadas. O plantar permanece complementar. Sartório, grácil, poplíteo e músculos profundos do compartimento posterior também permanecem complementares nesta revisão, por não terem utilidade suficiente como alvos primários do mapa geral. Dorsiflexores do tornozelo e fibulares permanecem como grupos funcionais, com seus componentes detalhados na ilustração. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
+
+
+## Revisão aprovada — pé e tornozelo
+
+Foi acrescentado **Tibial posterior** como classificação própria. É um músculo extrínseco profundo do compartimento posterior da perna, com tendão que passa atrás do maléolo medial e inserções no mediopé; tem papel relevante na inversão e no suporte dinâmico do arco medial. Sua anatomia é representável em recorte medial profundo e sua função é útil para mapear exercícios específicos de inversão e controle do arco.
+
+A classificação **Dorsiflexores do tornozelo** permanece como grupo funcional, incluindo tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. **Fibulares** permanece como grupo, com fibular longo e curto. O catálogo passa de 38 para **39 classificações**.
+
+A musculatura intrínseca do pé, embora visualmente organizada em quatro camadas plantares e uma região dorsal própria, permanece como detalhamento anatômico complementar nesta etapa, sem classificação primária coletiva. A grande quantidade de músculos pequenos e a baixa especificidade de muitos exercícios gerais não justificam uma entrada adicional neste momento. Extensores curtos, interósseos, lumbricais, abdutores e flexores curtos dos dedos podem ser mostrados como estruturas contextuais quando o exercício exigir. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
