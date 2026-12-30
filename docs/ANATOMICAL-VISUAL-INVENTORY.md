@@ -18,7 +18,7 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 
 ## Inventário inicial — referência histórica de 22 classificações
 
-> Esta tabela registra o primeiro inventário visual e não representa mais a composição atual do catálogo. As matrizes regionais e o catálogo controlado mais recente prevalecem quando houver divergência. O catálogo atual contém 39 classificações.
+> Esta tabela registra o primeiro inventário visual e não representa mais a composição atual do catálogo. As matrizes regionais e o catálogo controlado mais recente prevalecem quando houver divergência. O catálogo atual contém 43 classificações.
 
 | # | Classificação aprovada | Componentes anatômicos preliminares | Vistas necessárias |
 |---:|---|---|---|
@@ -144,7 +144,7 @@ A matriz deve ser construída por região, podendo usar mais de uma ilustração
 
 ## Matriz visual — ombros e cintura escapular
 
-**Escopo desta etapa:** deltoide, trapézio, manguito rotador e romboides, já presentes no catálogo-base. A matriz considera recortes regionais ampliados, ilustração colorida e camadas superficiais/profundas. Estruturas adicionais identificadas durante a análise são registradas como candidatas, não como entradas aprovadas automaticamente.
+**Escopo desta etapa:** deltoide, trapézio, quatro músculos do antigo manguito rotador, romboides e esternocleidomastoideo. A matriz considera recortes regionais ampliados, ilustração colorida e camadas superficiais/profundas. Estruturas adicionais identificadas durante a análise são registradas como candidatas, não como entradas aprovadas automaticamente.
 
 ### Visão geral da região
 
@@ -161,7 +161,10 @@ A região deve ser representada por pelo menos três recortes complementares:
 |---|---|---|---|---|
 | Músculo deltoide | Porções anterior, média/lateral e posterior. As três porções pertencem ao mesmo músculo, mas ocupam faces distintas e podem ser coloridas separadamente. | Ombro ampliado; vistas anterior, lateral e posterior; camada superficial. | Boa distinção entre as porções em vistas combinadas. Uma única vista não mostra todas com a mesma clareza. O deltoide cobre parte dos músculos profundos do ombro. | Manter a entrada atual como grupo por enquanto; representar as três porções como sub-regiões visuais selecionáveis. Reavaliar entradas separadas se a experiência de mapa e os exercícios sentinela demonstrarem utilidade própria. |
 | Trapézio | Porções superior, média e inferior. | Recorte posterior da nuca, cintura escapular e dorso superior; camada superficial. | As porções podem ser diferenciadas por orientação e localização, embora sejam contínuas e formem um único músculo. Cobre os romboides e parte da musculatura profunda escapular. | Manter uma entrada de catálogo com três sub-regiões visuais. Não criar três classificações apenas porque as porções podem ser coloridas separadamente; exigir utilidade real para distinguir exercícios. |
-| Manguito rotador | Supraespinal, infraespinal, redondo menor e subescapular. | Recorte posterior profundo com deltoide/trapézio removidos seletivamente; recorte anterior profundo para o subescapular. | Os quatro músculos têm posições anatômicas distinguíveis em ilustrações adequadas. Supraespinal, infraespinal e redondo menor aparecem na face posterior; subescapular exige outra face/camada. | Manter a classificação coletiva como entrada-base, mas representar cada um dos quatro componentes separadamente nas camadas profundas. Avaliar subdivisão do catálogo após testar exercícios sentinela de rotação interna/externa e abdução. |
+| Supraespinal | Músculo supraespinal. | Ombro posterior superior, vista posterior profunda; fossa supraespinal. | Ventre próprio, parcialmente coberto por trapézio/deltoide; tendão passa sob o arco coracoacromial. | Classificação individual; destacar sem incluir os demais músculos do manguito. |
+| Infraespinal | Músculo infraespinal. | Ombro posterior, vista posterior profunda; fossa infraespinal. | Grande ventre triangular abaixo da espinha da escápula; distinto do redondo menor, embora seus tendões se aproximem distalmente. | Classificação individual; destacar sem incluir os demais músculos do manguito. |
+| Redondo menor | Músculo redondo menor. | Ombro posterior lateral, vista posterior profunda; margem lateral da escápula. | Faixa estreita inferior ao infraespinal e superior ao redondo maior. | Classificação individual; manter separação clara do redondo maior. |
+| Subescapular | Músculo subescapular. | Ombro anterior profundo; face costal da escápula, vista anterior com remoção/afastamento do plano anterior. | Amplo ventre em leque na face anterior da escápula; não pode ser representado corretamente na vista posterior. | Classificação individual; exige recorte anterior profundo.
 | Romboides | Romboide menor e romboide maior. | Recorte posterior da escápula; camada profunda, após afastar/remover o trapézio. | Podem ser diferenciados pela posição superior/inferior e pelas inserções na borda medial da escápula. Não são adequadamente identificáveis na vista superficial intacta. | Manter a classificação coletiva; representar os dois componentes em camada profunda. Subdividir apenas se houver utilidade demonstrável no mapeamento de exercícios. |
 
 ### Estruturas adjacentes identificadas — candidatas para avaliação
@@ -170,9 +173,9 @@ Estas estruturas aparecem na região e podem ter valor informativo, mas não pas
 
 | Estrutura | Possibilidade visual | Tratamento nesta etapa |
 |---|---|---|
-| Serrátil anterior | Pode ser mostrado em vista lateral/anterior, com digitizações sobre as costelas e relação com a borda medial da escápula. | Candidato a nova classificação. Avaliar exercícios de protração/controle escapular e se a região merece destaque próprio. |
+| Serrátil anterior | Pode ser mostrado em vista lateral/anterior, com digitizações sobre as costelas e relação com a borda medial da escápula. | Classificação própria já aprovada; retirar da lista de candidatas. |
 | Levantador da escápula | Visível em recorte posterior profundo, entre região cervical e ângulo superior da escápula. | Manter como detalhe anatômico complementar por enquanto; avaliar utilidade independente antes de incluir no catálogo. |
-| Redondo maior | Estrutura distinta, inferior ao redondo menor e próxima ao latíssimo do dorso. | Não incorporar ao manguito rotador. Manter como estrutura complementar nesta etapa; avaliar catálogo conforme cobertura de exercícios. |
+| Redondo maior | Estrutura distinta, inferior ao redondo menor e próxima ao latíssimo do dorso. | Classificação própria já aprovada; não confundir com redondo menor. |
 | Peitoral menor | Músculo anterior profundo, relacionado ao processo coracoide e às costelas. | Candidato complementar; não confundir com peitoral maior. Avaliar necessidade de classificação própria em exercícios específicos. |
 | Coracobraquial | Estrutura anterior do braço proximal, próxima à axila. | Fora do escopo principal do mapa de ombro nesta etapa; pode aparecer como contexto anatômico sem classificação própria. |
 
@@ -181,7 +184,7 @@ Estas estruturas aparecem na região e podem ter valor informativo, mas não pas
 - A ilustração superficial não deve pintar estruturas profundas como se estivessem expostas. A camada profunda deve indicar visualmente a remoção ou transparência seletiva da estrutura sobreposta.
 - O deltoide deve poder ser destacado sem ocultar a relação espacial com o manguito rotador; a camada profunda deve mostrar o que fica sob ele.
 - O trapézio deve ser removível/ocultável na vista posterior profunda para revelar os romboides e estruturas escapulares adjacentes.
-- O manguito rotador deve ter uma representação posterior e outra anterior profunda; não tentar mostrar os quatro músculos em uma única vista impossível.
+- Os músculos supraespinal, infraespinal e redondo menor devem ter destaque individual na vista posterior profunda; o subescapular exige vista anterior profunda. Não reunir os quatro como um único alvo selecionável.
 - As porções do deltoide e do trapézio podem ser coloridas em tons distinguíveis, preservando uma cor-base coerente por músculo/classificação e uma cor de seleção para o estado ativo do mapa.
 - As ilustrações devem manter referências ósseas discretas (clavícula, acrômio, espinha e borda da escápula, cabeça do úmero) para orientar o usuário, sem competir visualmente com os músculos.
 
@@ -194,8 +197,8 @@ Estas estruturas aparecem na região e podem ter valor informativo, mas não pas
 | Crucifixo inverso / reverse fly | Deltoide posterior; romboides e trapézio podem ser complementares conforme execução | Separar a musculatura posterior do ombro dos retratores escapulares. |
 | Encolhimento | Trapézio, com ênfase superior | Mostrar a porção superior sem sugerir que todo o trapézio é igualmente predominante. |
 | Remada com retração escapular | Romboides e trapézio, conforme execução | Diferenciar romboides profundos do trapézio superficial. |
-| Rotação externa do ombro | Manguito rotador, especialmente infraespinal e redondo menor | Verificar se o mapa coletivo informa o suficiente ou se a subdivisão seria útil. |
-| Rotação interna do ombro | Manguito rotador, especialmente subescapular, além de outros motores | Validar a necessidade da vista anterior profunda e a utilidade de distinguir subescapular. |
+| Rotação externa do ombro | Infraespinal e redondo menor, conforme execução | Diferenciar os dois rotadores laterais profundos e não destacar o subescapular. |
+| Rotação interna do ombro | Subescapular, além de outros motores conforme execução | Validar a vista anterior profunda e não destacar automaticamente os músculos posteriores do manguito. |
 | Desenvolvimento de ombros | Deltoide; tríceps e outras estruturas podem aparecer como complementares conforme execução | Verificar se a associação principal permanece compreensível e visualmente limpa. |
 
 A ordem final das associações de cada exercício deve ser definida pelo enriquecimento considerando a execução concreta; a tabela acima lista alvos de validação, não atribuições finais nem percentuais.
@@ -214,8 +217,8 @@ As fontes acima fundamentam a identificação e as relações anatômicas. Não 
 
 - As classificações aprovadas nesta revisão permanecem no catálogo-base; o limite por exercício é tratado separadamente.
 - Deltoide e trapézio terão sub-regiões visuais, sem subdivisão imediata das entradas do catálogo.
-- Manguito rotador e romboides terão componentes distinguíveis em camadas profundas.
-- Serrátil anterior fica registrado como candidato prioritário para avaliação de nova entrada.
+- Supraespinal, infraespinal, redondo menor, subescapular e romboides terão destaques individuais nas camadas profundas.
+- Serrátil anterior e redondo maior já são classificações próprias; não permanecem como candidatas.
 - Nenhuma associação é aplicada automaticamente a exercícios existentes; nenhum polígono, ID definitivo ou migração é implementado nesta etapa.
 
 ## Autorização para ampliar o catálogo durante a matriz
@@ -464,7 +467,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 2. **Glúteo posterior/lateral intermediário:** glúteo médio após afastar o máximo; vista lateral pode mostrar parte do médio sem remoção completa.
 3. **Glúteo lateral profundo:** glúteo mínimo após afastar o glúteo médio.
 4. **Quadril anterolateral superficial:** tensor da fáscia lata, desde a crista ilíaca/espinha ilíaca anterossuperior até sua continuidade no trato iliotibial.
-5. **Coxa medial:** grupo adutor em vista anterior-medial, com adutor longo, curto, magno, grácil e obturador externo identificáveis como componentes do grupo.
+5. **Coxa medial:** grupo adutor em vista anterior-medial, com adutor longo, curto, magno, grácil e pectíneo identificáveis como componentes; obturador externo fica no contexto profundo dos rotadores laterais.
 6. **Quadril anterior profundo:** iliopsoas, com psoas maior e ilíaco convergindo para o tendão comum; manter a referência ao compartimento lombar e à fossa ilíaca.
 7. **Quadril posterior profundo:** rotadores laterais profundos como contexto anatômico complementar, abaixo do glúteo mínimo.
 
@@ -476,7 +479,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 | Glúteo médio | Glúteo médio bilateral, com porções/fibras anterior, média e posterior como detalhes visuais. | Vista lateral e posterior; camada intermediária, após afastar parcialmente o máximo. | Músculo em leque, superficial ao mínimo; parte anterior pode ser vista lateralmente sem remover todo o máximo. | **Entrada própria**, separada do mínimo pela camada e pela possibilidade de destaque individual. |
 | Glúteo mínimo | Glúteo mínimo bilateral. | Vista lateral/posterior oblíqua; camada profunda, após afastar o médio. | Menor e profundo ao médio, com ventre e inserção próprios no trocânter maior. | **Entrada própria**, separada do médio; não exigir subdivisão por porções nesta etapa. |
 | Tensor da fáscia lata | Tensor da fáscia lata bilateral. | Vista anterior-lateral do quadril e coxa proximal; camada superficial. | Pequeno ventre muscular anterolateral, próximo à espinha ilíaca anterossuperior, continuando no trato iliotibial. É distinguível do glúteo médio e do máximo. | **Nova entrada própria.** O trato iliotibial é estrutura fascial, não parte muscular a colorir como ventre. |
-| Adutores do quadril | Adutor longo, curto e magno; grácil e obturador externo como componentes do compartimento medial. | Vista medial/anterior-medial da coxa; camadas superficial e profunda. | Componentes individualizáveis em atlas por dissecção/camadas, mas a classificação coletiva mantém boa utilidade para o mapa geral de adução. | Manter grupo nesta etapa; detalhar músculos como sub-regiões, sem multiplicar entradas. |
+| Adutores do quadril | Adutor longo, curto, magno, grácil e pectíneo. | Vista medial/anterior-medial da coxa; camadas superficial e profunda. | Componentes individualizáveis em atlas por dissecção/camadas; o grupo mantém boa utilidade para o mapa geral de adução. | Manter grupo; não incluir obturador externo. |
 | Iliopsoas | Psoas maior e ilíaco; outros músculos podem auxiliar a flexão sem integrar esta classificação. | Vista anterior profunda do quadril, com extensão para parede posterior abdominal. | Psoas maior e ilíaco são músculos separados que convergem em tendão comum; reto femoral e sartório são distintos. | Manter como Iliopsoas, restrito a psoas maior e ilíaco. |
 | Rotadores laterais profundos (complementar) | Piriforme, obturador interno, obturador externo, gêmeos superior/inferior e quadrado femoral. | Vista posterior profunda, abaixo do glúteo mínimo; algumas estruturas exigem vista pélvica/interna. | Músculos pequenos, próximos e sobrepostos; piriforme é referência anatômica importante. A distinção individual é possível em atlas, mas requer detalhe de dissecção maior que o necessário para o mapa geral atual. | Manter como contexto complementar, sem entrada de catálogo nesta revisão. |
 
@@ -491,7 +494,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 | Caminhada lateral com faixa | Glúteo médio/mínimo e tensor da fáscia lata | Representar estabilização pélvica e abdução sem tratar o trato iliotibial como músculo. |
 | Adução de quadril na máquina/polia | Adutores do quadril | Mostrar o compartimento medial como grupo, com músculos superficiais e profundos. |
 | Cadeira adutora | Adutores do quadril | Manter a classificação coletiva e não criar uma entrada por músculo adutor. |
-| Elevação de joelhos / flexão de quadril | Flexores do quadril, com participação do iliopsoas e reto femoral conforme execução | Diferenciar o iliopsoas profundo do reto femoral anterior. |
+| Elevação de joelhos / flexão de quadril | Iliopsoas e/ou reto femoral conforme execução | Diferenciar o iliopsoas profundo do reto femoral anterior. |
 | Rotação externa do quadril | Rotadores laterais profundos como possíveis participantes | Manter como detalhe complementar, sem associação automática a todos os exercícios de rotação externa. |
 
 As associações são hipóteses de validação visual, não prescrições nem atribuições finais. A ordem deve considerar a execução concreta, amplitude, posição da pelve, rotação e trajetória do membro.
@@ -555,10 +558,10 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 | Estrutura | Possibilidade visual e utilidade | Decisão |
 |---|---|---|
 | Sartório | Músculo longo e superficial que cruza obliquamente a coxa, facilmente reconhecível. Entretanto, raramente é alvo primário isolado nos exercícios gerais do catálogo. | Mostrar como referência anatômica, sem classificação própria. |
-| Grácil | Músculo superficial e estreito da coxa medial; participa da adução e flexão do joelho. | Componente/contexto do compartimento medial; não criar classificação própria. |
+
 | Poplíteo | Pequeno músculo profundo na região posterior do joelho, com papel funcional específico na mecânica do joelho. | Complementar; escala e utilidade no mapa geral insuficientes nesta revisão. |
 | Plantar | Pequeno ventre e tendão longo, variável, entre gastrocnêmio e sóleo. | Complementar; não criar classificação própria. |
-| Tibial posterior | Músculo profundo do compartimento posterior, relevante para suporte do arco e inversão. | Complementar ao mapa geral; reavaliar se exercícios específicos de pé/tornozelo forem incluídos. |
+
 | Flexor longo do hálux e flexor longo dos dedos | Músculos profundos posteriores, com tendões que seguem ao pé. | Complementares nesta revisão. |
 | Extensores longos dos dedos e do hálux | Músculos do compartimento anterior com tendões individualizados no dorso do pé. | Componentes dos dorsiflexores; não criar classificações individuais nesta etapa. |
 | Fibular terceiro | Pequeno músculo anterior, variável, associado à dorsiflexão/eversão. | Componente dos dorsiflexores; não criar entrada própria. |
@@ -742,3 +745,22 @@ A associação de um grupo e de um músculo componente para representar a mesma 
 - A ordem indica predominância qualitativa; não usar cor, tamanho ou saturação como escala de ativação.
 - Os músculos auxiliares podem aparecer em contexto anatômico sem serem pintados como parte do grupo ou promovidos a associação principal.
 
+
+
+## Auditoria de cobertura — decisões visuais para ombro, pescoço e grupos existentes
+
+### Substituição do manguito rotador coletivo
+
+O antigo grupo foi substituído por quatro classificações individuais: **Supraespinal, Infraespinal, Redondo menor e Subescapular**. O conjunto pode continuar identificado em texto como manguito rotador, mas não é uma quinta classificação. A vista posterior profunda mostra os três músculos posteriores; o subescapular exige uma vista anterior profunda. As ações específicas justificam associações diferentes em exercícios de abdução inicial, rotação lateral e rotação medial. Fontes anatômicas descrevem tanto a composição quanto a função individual dos quatro músculos. [NCBI — Rotator Cuff](https://www.ncbi.nlm.nih.gov/books/NBK441844/); [TeachMeAnatomy — Intrinsic Muscles of the Shoulder](https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/).
+
+### Esternocleidomastoideo
+
+Nova classificação individual, vista anterolateral do pescoço, camada superficial. Mostrar os dois ventres/cabeças de origem (esternal e clavicular) como sub-regiões do mesmo músculo, não como entradas separadas. O trapézio permanece distinto e cobre parte da região posterior cervical. A inclusão se justifica pela clareza visual e pela relação direta com movimentos cervicais. [NCBI — Sternocleidomastoid Muscle](https://www.ncbi.nlm.nih.gov/books/NBK532881/).
+
+### Sub-regiões do deltoide
+
+Manter a classificação única **Músculo deltoide**, com porções anterior, média e posterior selecionáveis como sub-regiões visuais. A seleção de uma porção não deve pintar as outras duas. Isso é detalhe visual da classificação, não nova associação do catálogo.
+
+### Grupos mantidos
+
+Romboides, eretores da espinha, adutores do quadril, Iliopsoas, flexores/extensores do punho e dedos, dorsiflexores e fibulares permanecem coletivos conforme os escopos aprovados. A individualidade anatômica de seus componentes não justifica, por si só, novas classificações no mapa geral.
