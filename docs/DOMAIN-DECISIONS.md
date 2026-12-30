@@ -75,11 +75,12 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 
 ## Classificação anatômica visual — catálogo aprovado
 
-- O catálogo controlado contém 22 classificações musculares, definidas em [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md).
-- As classificações são unidades anatômicas visualmente representáveis; podem representar músculos individuais ou grupos musculares/funcionais anatomicamente justificáveis.
-- A nomenclatura canônica pode ser técnica. Termos populares e fitness podem ser sinônimos de busca.
-- Cada exercício pode ter de zero a quatro classificações, ordenadas qualitativamente por predominância. Não são percentuais e não é obrigatório preencher quatro posições.
-- O limite de quatro também orienta a granularidade do catálogo: agrupar componentes quando isso gerar uma unidade visual coerente, sem criar entradas para músculos secundários ou subdivisões de baixo valor.
-- O catálogo não é inventário anatômico completo. Músculos secundários, estabilizadores e estruturas adicionais permanecem no detalhamento anatômico do enriquecimento, sem exigir classificação própria.
-- Cada classificação deverá ter componentes, sinônimos, região e vistas anatômicas documentados antes da implementação visual. O inventário anatômico visual é a próxima etapa.
-- A aprovação do catálogo não autoriza atribuição automática às fichas/exercícios existentes nem migração de dados.
+- O catálogo-base contém 22 classificações, definidas em [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md), mas não é fechado.
+- A granularidade depende da possibilidade de representação visual: qualquer músculo individual ou grupo anatômico/funcional que possa ser destacado e diferenciado visualmente com clareza e tenha utilidade para mapear exercícios pode constituir uma classificação própria.
+- Não é necessário manter agrupamentos amplos apenas para reduzir o número de entradas. O catálogo pode crescer ou subdividir grupos quando a representação visual justificar.
+- O limite de quatro classificações é por exercício, não por catálogo. Cada exercício pode ter de zero a quatro associações, ordenadas qualitativamente por predominância; não são percentuais e não é obrigatório preencher quatro posições.
+- Os nomes **Flexores do antebraço** e **Extensores do antebraço** foram aprovados como **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos**, respectivamente.
+- O inventário visual registra as decisões de agrupamento e os critérios de revisão em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
+- Componentes, sinônimos, região, vistas e limites de destaque devem ser documentados para cada classificação antes da implementação visual.
+- Músculos secundários e estabilizadores podem permanecer no detalhamento do enriquecimento, sem classificação própria, salvo quando forem visualmente distinguíveis e úteis para mapear exercícios.
+- A aprovação não autoriza atribuição automática às fichas/exercícios existentes nem migração de dados.
