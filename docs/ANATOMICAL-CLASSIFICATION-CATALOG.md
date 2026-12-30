@@ -46,12 +46,18 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 24 | Quadril | Tensor da fáscia lata |
 | 25 | Quadril | Adutores do quadril |
 | 26 | Quadril | Flexores do quadril |
-| 27 | Coxas | Quadríceps femoral |
-| 28 | Coxas | Isquiotibiais |
-| 29 | Pernas | Tríceps sural |
-| 30 | Pernas | Dorsiflexores do tornozelo |
-| 31 | Pernas | Fibulares |
-| 32 | Tronco lateral | Quadrado lombar |
+| 27 | Coxas | Reto femoral |
+| 28 | Coxas | Vasto lateral |
+| 29 | Coxas | Vasto medial |
+| 30 | Coxas | Vasto intermédio |
+| 31 | Coxas | Bíceps femoral |
+| 32 | Coxas | Semitendíneo |
+| 33 | Coxas | Semimembranáceo |
+| 34 | Pernas | Gastrocnêmio |
+| 35 | Pernas | Sóleo |
+| 36 | Pernas | Dorsiflexores do tornozelo |
+| 37 | Pernas | Fibulares |
+| 38 | Tronco lateral | Quadrado lombar |
 
 ## Limite de associações por exercício
 
@@ -154,3 +160,14 @@ O **quadrado lombar** já possui entrada própria no catálogo e permanece disti
 A classificação **Glúteo médio e mínimo** foi dividida em duas entradas, pois os músculos podem ser mostrados em camadas distintas: o glúteo médio é mais superficial e o glúteo mínimo fica profundo a ele. Foi acrescentado **Tensor da fáscia lata**, músculo superficial anterolateral do quadril, com ventre e trajeto próprios até o trato iliotibial.
 
 O catálogo passa de 30 para **32 classificações**. Permanecem como grupos as classificações Adutores do quadril e Flexores do quadril, pois esta revisão não exige subdividir todos os músculos de uma região quando a distinção individual não melhora de forma suficiente o mapa geral. Os rotadores laterais profundos do quadril permanecem complementares nesta etapa: são estruturas pequenas, em camada profunda e com utilidade visual mais específica. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
+
+
+## Revisão aprovada — coxas e pernas
+
+As classificações coletivas **Quadríceps femoral**, **Isquiotibiais** e **Tríceps sural** foram substituídas por classificações dos ventres musculares que têm identidade e camada visual próprias:
+
+- Quadríceps: **Reto femoral**, **Vasto lateral**, **Vasto medial** e **Vasto intermédio**.
+- Isquiotibiais: **Bíceps femoral**, **Semitendíneo** e **Semimembranáceo**.
+- Tríceps sural: **Gastrocnêmio** e **Sóleo**.
+
+O catálogo passa de 32 para **38 classificações**. As cabeças do gastrocnêmio podem ser mostradas como sub-regiões do mesmo músculo, sem criar entradas separadas. O plantar permanece complementar. Sartório, grácil, poplíteo e músculos profundos do compartimento posterior também permanecem complementares nesta revisão, por não terem utilidade suficiente como alvos primários do mapa geral. Dorsiflexores do tornozelo e fibulares permanecem como grupos funcionais, com seus componentes detalhados na ilustração. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
