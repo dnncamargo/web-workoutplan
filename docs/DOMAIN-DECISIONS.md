@@ -29,7 +29,7 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 ## Classificação e ordenação
 
 - As classificações anatômicas usam nomenclatura anatômica; nomes populares e fitness podem ser termos alternativos de busca, não o cânone.
-- Cada exercício pode ter de zero a quatro classificações do catálogo, ordenadas qualitativamente por predominância. Grupos musculares e músculos individuais ocupam o mesmo nível. Não se exige preencher quatro associações; exercícios sem finalidade muscular predominante podem permanecer sem classificação.
+- Cada exercício pode ter de zero a oito classificações do catálogo, ordenadas qualitativamente por predominância. Grupos musculares e músculos individuais ocupam o mesmo nível. Não se exige preencher oito associações; exercícios sem finalidade muscular predominante podem permanecer sem classificação.
 - A organização de exercícios por classificação deve considerar todas as associações do catálogo, respeitando sua ordem de predominância. A ordenação alfabética do nome do exercício permanece aplicável dentro de cada agrupamento; exercícios sem classificação não recebem uma classificação artificial.
 - Fichas são listadas alfabeticamente pelo nome.
 - A ordem dos circuitos e dos exercícios dentro de cada ficha é definida pelo usuário e deve ser preservada exatamente; nenhuma ordenação automática pode alterá-la.
@@ -78,7 +78,7 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 - O catálogo-base contém 22 classificações, definidas em [ANATOMICAL-CLASSIFICATION-CATALOG.md](ANATOMICAL-CLASSIFICATION-CATALOG.md), mas não é fechado.
 - A granularidade depende da possibilidade de representação visual: qualquer músculo individual ou grupo anatômico/funcional que possa ser destacado e diferenciado visualmente com clareza e tenha utilidade para mapear exercícios pode constituir uma classificação própria.
 - Não é necessário manter agrupamentos amplos apenas para reduzir o número de entradas. O catálogo pode crescer ou subdividir grupos quando a representação visual justificar.
-- O limite de quatro classificações é por exercício, não por catálogo. Cada exercício pode ter de zero a quatro associações, ordenadas qualitativamente por predominância; não são percentuais e não é obrigatório preencher quatro posições.
+- O limite de oito classificações é por exercício, não por catálogo. Cada exercício pode ter de zero a oito associações, ordenadas qualitativamente por predominância; não são percentuais e não é obrigatório preencher oito posições.
 - Os nomes **Flexores do antebraço** e **Extensores do antebraço** foram aprovados como **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos**, respectivamente.
 - O inventário visual registra as decisões de agrupamento e os critérios de revisão em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
 - Componentes, sinônimos, região, vistas e limites de destaque devem ser documentados para cada classificação antes da implementação visual.
@@ -90,7 +90,7 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 - O catálogo anatômico é uma lista predefinida e controlada de musculaturas/regiões musculares que possuem representação visual própria no mapa do aplicativo. Sua finalidade é facilitar a identificação e informar o usuário; não pretende enumerar toda a musculatura humana.
 - Exercícios são cadastrados independentemente do catálogo. O enriquecimento por IA analisa a execução do exercício e propõe associações com entradas existentes do catálogo, considerando a predominância muscular.
 - A IA não cria entradas no catálogo automaticamente. Músculos secundários, estabilizadores e detalhes anatômicos podem permanecer como informação complementar do enriquecimento.
-- Cada exercício pode ter até quatro associações com o catálogo, ordenadas qualitativamente por predominância. O limite de quatro é uma decisão de clareza e composição estética da representação visual, não um limite fisiológico ou percentual de ativação. Não é obrigatório preencher quatro posições.
+- Cada exercício pode ter até oito associações com o catálogo, ordenadas qualitativamente por predominância. O limite de oito é de dados; a composição estética da interface usa destaque de uma região por vez e lista progressivamente expandida. Não é um limite fisiológico ou percentual de ativação. Não é obrigatório preencher oito posições.
 - A inclusão ou subdivisão de musculaturas no catálogo é uma decisão de curadoria baseada na utilidade informativa e na possibilidade de representação visual clara.
 - As propostas de associação geradas por IA continuam sujeitas ao fluxo de revisão/aprovação humana definido para o enriquecimento; a existência de uma entrada no catálogo não significa que ela já esteja atribuída a exercícios existentes.
 
@@ -105,7 +105,7 @@ A matriz visual de braço e antebraço amplia o catálogo-base de 22 para **25 c
 
 Os grupos **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos** não incluem pronadores, braquiorradial, supinador, ancôneo ou abdutor longo do polegar. A classificação deve seguir a ação e a identidade anatômica da musculatura, não apenas o compartimento em que ela se encontra.
 
-A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
+A ampliação não aplica classificações automaticamente aos exercícios já existentes. O limite atual é de até oito associações ordenadas por predominância.
 
 ## Ampliação do catálogo — tórax e costas
 
@@ -115,7 +115,7 @@ A matriz visual de tórax e costas amplia o catálogo de 25 para **27 classifica
 
 O peitoral menor, subclávio e músculos intercostais permanecem como estruturas complementares nesta revisão, sem classificação própria no mapa de exercícios gerais. As porções do peitoral maior permanecem sub-regiões visuais de uma única classificação.
 
-A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
+A ampliação não aplica classificações automaticamente aos exercícios já existentes. O limite atual é de até oito associações ordenadas por predominância.
 
 ## Revisão do catálogo — abdômen e tronco profundo
 
