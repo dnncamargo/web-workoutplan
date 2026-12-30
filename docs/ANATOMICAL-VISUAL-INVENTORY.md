@@ -671,3 +671,44 @@ As fontes sustentam a anatomia, compartimentos e camadas. A licença de cada ima
 - Intrínsecos dorsais e plantares permanecem complementares; suas camadas podem ser mostradas sem criar classificações primárias individuais ou coletivas nesta revisão.
 - Catálogo ampliado de 38 para **39 classificações**.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Auditoria transversal — consistência anatômica e apresentação
+
+**Referência de catálogo:** 39 classificações vigentes. Esta auditoria não transforma o inventário em atlas completo; verifica sobreposições, limites de grupos e clareza visual entre as matrizes regionais.
+
+### Regras para evitar duplicação entre classificações
+
+| Área | Escopo que deve ser preservado | Risco identificado | Tratamento na representação |
+|---|---|---|---|
+| Quadríceps | Reto femoral, vasto lateral, vasto medial e vasto intermédio são entradas individuais. | Recriar o grupo “Quadríceps femoral” como associação adicional duplicaria seus componentes. | Mostrar os quatro músculos como opções independentes; não reintroduzir o grupo coletivo. |
+| Isquiotibiais | Bíceps femoral, semitendíneo e semimembranáceo são entradas individuais. | Um grupo adicional “Isquiotibiais” duplicaria as entradas individuais. | Manter músculos individuais; as duas cabeças do bíceps femoral permanecem sub-regiões. |
+| Tríceps sural | Gastrocnêmio e sóleo são entradas individuais. | A classificação coletiva “Tríceps sural” duplicaria as duas entradas. | Manter duas entradas; cabeças do gastrocnêmio são sub-regiões. |
+| Glúteos | Máximo, médio e mínimo são entradas distintas; tensor da fáscia lata também é independente. | Atribuir simultaneamente “glúteos” como grupo genérico e os músculos individuais duplicaria a mesma região. | Selecionar músculos específicos; não criar grupo coletivo de glúteos nesta revisão. |
+| Adutores | Grupo funcional permanece coletivo. | Composição ainda inconsistente entre matrizes: grácil e pectíneo aparecem como possíveis componentes; obturador externo aparece em algumas descrições apesar de ser rotador profundo. | Adotar provisoriamente a composição a validar: adutor longo, curto e magno, grácil e pectíneo. Manter obturador externo como contexto profundo, não como componente do destaque coletivo. |
+| Flexores do quadril | Entrada funcional ampla atualmente existente. | Pode sobrepor iliopsoas, reto femoral e tensor da fáscia lata, que têm classificações ou detalhes próprios. | Pendência de curadoria: avaliar renomear para **Iliopsoas**, restrito a psoas maior e ilíaco. Não alterar o nome até decisão final. |
+| Dorsiflexores e fibulares | Dorsiflexores incluem tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro; fibulares inclui fibular longo e curto. | Fibular terceiro pode ser confundido com o grupo Fibulares pelo nome e localização. | Mostrar o fibular terceiro apenas no destaque de Dorsiflexores; longo e curto apenas em Fibulares. |
+| Antebraço | Flexores/extensores do punho e dedos são grupos extrínsecos; pronadores têm entrada própria. | Pronador redondo, braquiorradial e supinador podem ser incorporados por engano apenas por posição compartimental. | Excluir pronadores do grupo flexor; excluir braquiorradial e supinador do grupo extensor. Detalhar os componentes completos dos grupos antes da implementação. |
+| Tibial posterior | Entrada própria, compartimento posterior profundo. | Pode ser confundido com flexores longos dos dedos/hálux por proximidade tendínea atrás do maléolo medial. | Diferenciar pelo trajeto e inserção tendínea; manter flexores longos como contexto complementar. |
+
+### Limite de associações e composição estética
+
+O limite de dados por exercício passa a **oito associações**, sem obrigação de preenchimento. Para manter o mapa legível, a interface deve aplicar divulgação progressiva:
+
+1. **Mapa:** destacar uma classificação por vez. A seleção de uma região substitui a anterior; não empilhar cores de até oito músculos.
+2. **Resumo:** exibir as três primeiras associações em lista compacta e ordenada.
+3. **Detalhes adicionais:** recolher posições 4–8 atrás de “Ver todas (N)”. A expansão mostra a mesma lista, sem novo grupo semântico.
+4. **Navegação:** cada item, inclusive os recolhidos, seleciona sua região no mapa. O mapa permanece focado em uma estrutura por vez.
+5. **Sem codificação visual de rank:** a ordem numérica comunica predominância; cor, tamanho, saturação e dimensão do músculo não devem sugerir percentuais ou força de ativação.
+6. **Sem categorias artificiais:** não criar “músculos extras”, “acessórios” ou um catálogo secundário para as posições adicionais. Todas as associações são do mesmo tipo e continuam pertencendo ao catálogo anatômico controlado.
+
+A interface não deve reduzir nem alterar o conjunto de associações persistidas para caber no resumo. O resumo é apenas uma apresentação parcial; “Ver todas” recupera as oito posições na ordem original.
+
+### Pontos a validar antes do contrato de enriquecimento
+
+- Composição definitiva de Adutores do quadril.
+- Decisão sobre o nome e escopo de Flexores do quadril versus Iliopsoas.
+- Lista anatômica completa dos componentes dos grupos Flexores do punho e dos dedos e Extensores do punho e dos dedos.
+- Regra de não duplicar um grupo e seus próprios componentes no mesmo conjunto de associações, salvo justificativa explícita.
+- Confirmar que os oito lugares são um máximo e não um objetivo do agente: evidência insuficiente deve produzir menos associações, inclusive zero.
+
+Nenhuma associação foi atribuída automaticamente a exercícios cadastrados. A auditoria não altera IDs, polígonos, código ou dados de produção.
