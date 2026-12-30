@@ -16,7 +16,9 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 - Estruturas secundárias identificadas pela IA não precisam ser destacadas como classificações do catálogo.
 - Quando duas classificações ocuparem áreas próximas, a seleção visual deve diferenciá-las sem sugerir que são músculos isolados quando representam grupos.
 
-## Inventário preliminar das 22 classificações
+## Inventário inicial — referência histórica de 22 classificações
+
+> Esta tabela registra o primeiro inventário visual e não representa mais a composição atual do catálogo. As matrizes regionais e o catálogo controlado mais recente prevalecem quando houver divergência. O catálogo atual contém 39 classificações.
 
 | # | Classificação aprovada | Componentes anatômicos preliminares | Vistas necessárias |
 |---:|---|---|---|
@@ -598,4 +600,74 @@ As fontes sustentam a anatomia, camadas e compartimentos. A licença de cada ima
 - Catálogo ampliado de 32 para **38 classificações**.
 - Sartório, grácil, poplíteo e plantar permanecem complementares.
 - Dorsiflexores e fibulares permanecem grupos funcionais, com componentes descritos visualmente.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Matriz visual — pé e tornozelo
+
+**Escopo:** perna distal, tornozelo, dorso do pé e planta do pé. O desenho deve separar músculos extrínsecos (ventres na perna e tendões que chegam ao pé) dos intrínsecos (ventres inteiramente no pé). Usar vistas anterior, posterior, medial, lateral, dorsal e plantar, com camadas profundas quando necessário.
+
+### Organização dos recortes
+
+1. **Perna anterior e dorso do pé:** tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro; mostrar continuidade tendínea sobre o tornozelo.
+2. **Perna lateral e tornozelo lateral:** fibular longo e curto, com tendões passando posteriormente ao maléolo lateral; o fibular longo cruza a planta até a base do primeiro metatarsal.
+3. **Perna posterior profunda e tornozelo medial:** tibial posterior, flexor longo dos dedos e flexor longo do hálux; demonstrar o trajeto atrás do maléolo medial.
+4. **Perna posterior superficial:** gastrocnêmio e sóleo já documentados na matriz de coxas e pernas; mostrar a continuidade do tendão calcâneo até o calcâneo.
+5. **Dorso do pé — intrínsecos:** extensor curto dos dedos e extensor curto do hálux, em plano profundo aos tendões extensores longos.
+6. **Planta do pé — primeira camada:** abdutor do hálux, flexor curto dos dedos e abdutor do dedo mínimo.
+7. **Planta do pé — segunda camada:** quadrado plantar e lumbricais, em relação aos tendões do flexor longo dos dedos.
+8. **Planta do pé — terceira camada:** flexor curto do hálux, adutor do hálux e flexor curto do dedo mínimo.
+9. **Planta do pé — quarta camada:** interósseos plantares e dorsais, com metatarsos como referência.
+
+### Matriz por classificação atual
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Tibial posterior | Músculo tibial posterior e seu tendão distal. | Perna posterior profunda; vista medial do tornozelo e mediopé. | Ventre profundo, junto à tíbia/fíbula e membrana interóssea; tendão passa atrás do maléolo medial e alcança o navicular e expansões plantares. Distinguir do flexor longo dos dedos e do hálux pelo trajeto tendíneo. | **Nova classificação própria.** A função de inversão e suporte dinâmico do arco medial torna-o útil para exercícios específicos. |
+| Dorsiflexores do tornozelo | Tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. | Compartimento anterior da perna, vista anterior; tendões no dorso do pé. | Os ventres e tendões são separáveis em atlas, mas formam um grupo funcional de dorsiflexão. O tibial anterior também contribui para inversão; extensores longos movimentam os dedos. | Manter grupo. Identificar os componentes e seus tendões, sem criar uma entrada por músculo. |
+| Fibulares | Fibular longo e fibular curto. | Compartimento lateral da perna, vista lateral; tendões atrás do maléolo lateral. | Dois ventres distintos, com trajetos tendíneos diferentes; o longo cruza a planta até o primeiro raio, o curto insere-se na base do quinto metatarsal. | Manter grupo. Mostrar longo e curto como sub-regiões visuais. |
+| Gastrocnêmio | Cabeças medial e lateral do gastrocnêmio. | Perna posterior superficial; vista posterior. | Já descrito na matriz de coxas e pernas. O tendão calcâneo continua até o calcâneo. | Manter classificação existente; cabeças são sub-regiões. |
+| Sóleo | Sóleo. | Perna posterior profunda ao gastrocnêmio; vistas posterior e lateral. | Já descrito na matriz de coxas e pernas. Participa do tendão calcâneo. | Manter classificação existente. |
+
+### Estruturas intrínsecas do pé — complementares nesta revisão
+
+| Estrutura | Organização e possibilidade visual | Decisão |
+|---|---|---|
+| Extensor curto dos dedos e extensor curto do hálux | Pequenos músculos intrínsecos do dorso, profundos aos tendões extensores longos; podem ser representados juntos no recorte dorsal. | Complementares; não criar classificação primária separada. |
+| Abdutor do hálux, flexor curto dos dedos e abdutor do dedo mínimo | Três músculos superficiais da primeira camada plantar, com posições medial, central e lateral claramente distinguíveis. | Detalhar como primeira camada em exercícios específicos, mas sem classificação coletiva própria nesta revisão. |
+| Quadrado plantar e lumbricais | Segunda camada; relação estreita com tendões do flexor longo dos dedos. | Complementares; escala pequena e função de controle fino dos dedos. |
+| Flexor curto do hálux, adutor do hálux e flexor curto do dedo mínimo | Terceira camada plantar; músculos próximos, com cabeças e trajetos próprios. | Complementares nesta etapa. |
+| Interósseos plantares e dorsais | Quarta camada, entre metatarsos; interósseos dorsais também podem ser vistos pelo dorso. | Complementares; grande densidade de estruturas e baixo benefício de classificação primária para exercícios gerais. |
+| Fáscia plantar e retináculos | Estruturas fasciais, não músculos. | Podem aparecer como referências anatômicas em camadas, nunca como classificação muscular. |
+
+### Exercícios sentinela para validar pé e tornozelo
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Dorsiflexão com faixa/máquina | Dorsiflexores do tornozelo | Mostrar compartimento anterior e continuidade dos tendões extensores. |
+| Inversão com faixa | Tibial posterior; tibial anterior pode participar conforme posição | Destacar o tibial posterior profundo e o trajeto atrás do maléolo medial. |
+| Eversão com faixa | Fibulares | Mostrar fibulares longo e curto e a passagem posterior ao maléolo lateral. |
+| Elevação do arco / short-foot | Tibial posterior e intrínsecos plantares como estabilizadores | Distinguir suporte dinâmico do arco de flexão isolada dos dedos. |
+| Flexão dos dedos / towel curl | Intrínsecos plantares e flexores longos dos dedos, conforme técnica | Não atribuir o movimento exclusivamente aos músculos intrínsecos. |
+| Extensão dos dedos | Extensores longos e curtos dos dedos | Diferenciar músculos extrínsecos na perna dos intrínsecos no dorso do pé. |
+| Abdução/adução dos dedos | Intrínsecos plantares e interósseos | Mostrar as camadas plantares sem exigir que cada músculo vire classificação. |
+| Elevação de panturrilha | Gastrocnêmio e sóleo | Manter a distinção superficial/profunda já documentada. |
+
+As associações são hipóteses de validação visual, não atribuições finais. A participação depende da posição do tornozelo, articulações dos dedos, apoio, resistência e técnica.
+
+### Referências anatômicas consultadas
+
+- [TeachMeAnatomy — Muscles of the Foot](https://teachmeanatomy.info/lower-limb/muscles/foot/): distinção entre músculos extrínsecos e intrínsecos; dorso e planta; quatro camadas plantares.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Foot Muscles](https://www.ncbi.nlm.nih.gov/books/NBK539705/): compartimentos do pé, músculos extrínsecos, camadas plantares e músculos dorsais intrínsecos.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Foot and Ankle](https://www.ncbi.nlm.nih.gov/sites/books/NBK546698/): tendões extrínsecos, compartimentos da perna e funções musculares do pé/tornozelo.
+- [PMC — Midfoot and Forefoot Involvement in Lateral Ankle Sprains and Chronic Ankle Instability](https://pmc.ncbi.nlm.nih.gov/articles/PMC5095951/): organização dos intrínsecos plantares em quatro camadas e papel no controle do pé durante a marcha.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Arches of the Foot](https://www.ncbi.nlm.nih.gov/books/NBK587361/): contribuição muscular e fascial para suporte dos arcos plantares.
+
+As fontes sustentam a anatomia, compartimentos e camadas. A licença de cada imagem candidata deve ser verificada separadamente antes de incorporação ao aplicativo.
+
+### Resultado desta etapa
+
+- Tibial posterior acrescentado como classificação própria.
+- Dorsiflexores do tornozelo e fibulares permanecem grupos funcionais, com componentes e trajetos descritos visualmente.
+- Intrínsecos dorsais e plantares permanecem complementares; suas camadas podem ser mostradas sem criar classificações primárias individuais ou coletivas nesta revisão.
+- Catálogo ampliado de 38 para **39 classificações**.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
