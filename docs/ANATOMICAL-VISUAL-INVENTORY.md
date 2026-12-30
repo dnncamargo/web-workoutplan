@@ -224,3 +224,86 @@ A ampliação do cadastro está autorizada quando a análise regional demonstrar
 - não duplica de forma ambígua uma classificação existente.
 
 Quando esses critérios forem atendidos, a matriz pode propor e registrar a nova entrada sem interromper o trabalho para pedir autorização individual. Documentar nome canônico, componentes, recorte, vistas/camadas, limites e justificativa. A autorização não significa criar uma entrada para todo músculo identificado e não aplica associações automaticamente aos exercícios existentes.
+
+## Matriz visual — braço e antebraço
+
+**Escopo:** braço anterior/posterior e antebraço anterior/posterior, com recortes regionais ampliados, ilustração colorida e camadas superficiais, intermediárias e profundas.
+
+### Organização dos recortes
+
+1. **Braço anterior superficial:** bíceps braquial e contorno do compartimento anterior.
+2. **Braço anterior profundo:** braquial e coracobraquial, com o bíceps refletido/removido.
+3. **Braço posterior superficial:** cabeças longa e lateral do tríceps braquial.
+4. **Braço posterior profundo:** cabeça medial do tríceps, após afastar as cabeças superficiais; incluir ancôneo como contexto anatômico.
+5. **Antebraço anterior superficial:** flexores superficiais e pronador redondo.
+6. **Antebraço anterior intermediário/profundo:** flexor superficial dos dedos, flexor profundo dos dedos, flexor longo do polegar e pronador quadrado.
+7. **Antebraço posterior superficial:** extensores superficiais e braquiorradial na margem lateral.
+8. **Antebraço posterior profundo:** extensores profundos do polegar/indicador e supinador.
+9. **Vista lateral do cotovelo e antebraço proximal:** braquiorradial em relação ao bíceps, braquial e músculos extensores radiais.
+
+### Matriz por classificação
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Bíceps braquial | Cabeças longa e curta. | Braço anterior; superficial. Vista anterior e oblíqua. | Muito evidente superficialmente; as duas cabeças podem ser diferenciadas proximalmente, mas convergem no ventre distal/tendão. | Manter uma entrada; porções podem ser destacadas como sub-regiões, sem separar o catálogo por cabeça. |
+| Músculo braquial | Braquial. | Braço anterior profundo, principalmente distal ao bíceps; mostrar bíceps refletido ou removido. | Delimitação própria e relevante; oculto em boa parte pela massa do bíceps na vista superficial. | **Nova entrada de catálogo.** É um flexor do cotovelo com identidade visual e funcional própria; relevante para curls e informação anatômica. |
+| Tríceps braquial | Cabeças longa, lateral e medial. | Braço posterior; superficial para longa/lateral e profunda para medial. | Cabeça medial fica em grande parte coberta pelas cabeças longa e lateral; a vista profunda é necessária. | Manter uma entrada; representar as três cabeças em camadas, sem subdividir o catálogo neste momento. |
+| Braquiorradial | Braquiorradial. | Face lateral do antebraço proximal, vista lateral e anterior oblíqua; camada superficial. | Ventre superficial e contorno característico entre braço distal e antebraço. Não é extensor do punho/dedos; atua principalmente na flexão do cotovelo. | **Nova entrada de catálogo.** A distinção visual e a utilidade em exercícios com pegada neutra justificam destaque próprio. |
+| Flexores do punho e dos dedos | Flexor radial do carpo, palmar longo (quando presente), flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. | Antebraço anterior superficial, intermediário e profundo. Vistas anterior e profunda. | Grupo amplo; músculos individuais têm trajetos distinguíveis em atlas, mas há sobreposição de ventres e tendões. | Manter como grupo visual. Não incluir pronador redondo/quadrado, braquial ou braquiorradial. |
+| Extensores do punho e dos dedos | Extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. | Antebraço posterior superficial e profundo. Vistas posterior, lateral e profunda. | Os extensores superficiais formam o relevo posterior; os músculos profundos são mais visíveis após remoção da camada superficial. | Manter como grupo visual. Não incluir braquiorradial, supinador, ancôneo ou abdutor longo do polegar. |
+| Pronadores do antebraço | Pronador redondo e pronador quadrado. | Vista anterior superficial para o pronador redondo; vista anterior profunda distal para o pronador quadrado. | São músculos separados, em níveis e regiões diferentes, mas compartilham a função de pronação. O pronador quadrado não é visível na superfície. | **Nova entrada de catálogo.** Grupo funcional coerente, visualmente explicável em duas camadas e útil para movimentos/exercícios específicos de pronação. |
+
+### Estruturas complementares — não classificadas separadamente nesta revisão
+
+| Estrutura | Localização e possibilidade visual | Decisão |
+|---|---|---|
+| Coracobraquial | Braço anterior proximal, profundo ao bíceps; pode ser exposto na vista profunda. | Manter como informação complementar. Sua utilidade para o mapa de exercícios é menos distinta que a do braquial. |
+| Ancôneo | Pequeno músculo posterior do cotovelo, adjacente ao tríceps. | Mostrar como contexto em camada posterior profunda, sem entrada própria nesta etapa. |
+| Supinador | Região proximal profunda/posterolateral do antebraço, envolvendo o rádio. | Informação complementar. A supinação também envolve o bíceps braquial e o músculo é pequeno/profundo; reavaliar se houver exercícios específicos suficientes. |
+| Abdutor longo do polegar | Compartimento posterior profundo, com tendão direcionado ao polegar. | Não incluir no grupo de extensores; manter complementar até haver utilidade para uma classificação própria ou grupo funcional de polegar. |
+| Músculos intrínsecos da mão | Eminências tenar/hipotenar e regiões interósseas/lumbricais. | Fora do escopo desta matriz do antebraço; podem ser avaliados em etapa própria da mão se houver exercícios relevantes. |
+
+### Correção anatômica do escopo dos compartimentos
+
+A divisão em compartimentos não equivale diretamente à divisão do catálogo por ação:
+- O compartimento anterior do antebraço contém flexores e pronadores.
+- O compartimento posterior contém extensores, supinador e músculos relacionados ao polegar.
+- O braquiorradial situa-se na região lateral do antebraço e participa da flexão do cotovelo.
+- Portanto, pronador redondo não deve ser incluído em “Flexores do punho e dos dedos”, e braquiorradial não deve ser incluído em “Extensores do punho e dos dedos”.
+
+### Exercícios sentinela para validar braço e antebraço
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Rosca direta com barra | Bíceps braquial; braquial como participação complementar | Distinguir o ventre superficial do bíceps do braquial profundo sem pintar a camada oculta. |
+| Rosca Scott / preacher curl | Bíceps braquial e braquial, conforme execução | A camada profunda do braquial precisa ser identificável sem sugerir que ele é parte do bíceps. |
+| Rosca martelo | Braquiorradial e braquial; bíceps também participa | Demonstrar o relevo lateral do braquiorradial e o braquial profundo. |
+| Rosca inversa | Braquiorradial e extensores do punho como estabilizadores, conforme execução | Não classificar o movimento como exercício de extensores do punho apenas pela pegada pronada. |
+| Tríceps na polia / extensão de cotovelo | Tríceps braquial | Mostrar as cabeças longa, lateral e medial em camadas. |
+| Flexão de punho | Flexores do punho e dos dedos | Diferenciar a massa flexora anterior sem incluir pronadores como alvo principal. |
+| Flexão dos dedos / pegada | Flexores do punho e dos dedos | Mostrar os trajetos dos flexores extrínsecos até os dedos. |
+| Extensão de punho | Extensores do punho e dos dedos | Mostrar o compartimento posterior superficial. |
+| Extensão dos dedos | Extensores do punho e dos dedos | Incluir os tendões extensores que chegam aos dedos. |
+| Pronação com halter/alavanca | Pronadores do antebraço | Explicar a contribuição do pronador redondo superficial e do quadrado profundo. |
+| Supinação resistida | Supinador como informação complementar; bíceps braquial conforme posição do cotovelo | Avaliar se há demanda futura para uma entrada própria de supinadores. |
+
+As associações listadas são alvos para validação do enriquecimento, não atribuições automáticas. A predominância depende da execução concreta, da pegada, da posição articular e do objetivo do exercício.
+
+### Referências anatômicas consultadas
+
+- [TeachMeAnatomy — Muscles of the Upper Arm](https://teachmeanatomy.info/upper-limb/muscles/upper-arm/): compartimentos anterior/posterior, bíceps, braquial, coracobraquial e tríceps; descreve o braquial profundo ao bíceps e a cabeça medial do tríceps em plano profundo.
+- [TeachMeAnatomy — Anterior Forearm](https://teachmeanatomy.info/upper-limb/muscles/anterior-forearm/): camadas superficial, intermediária e profunda do compartimento anterior; separa flexores e pronadores.
+- [TeachMeAnatomy — Posterior Forearm](https://teachmeanatomy.info/upper-limb/muscles/posterior-forearm/): camadas superficial e profunda do compartimento posterior.
+- [OpenStax — Muscles of the Pectoral Girdle and Upper Limbs](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs): distinção entre músculos que movem o antebraço e músculos extrínsecos que movem punho, mão e dedos; lista os compartimentos anterior e posterior.
+- [NCBI Bookshelf — Forearm Muscles](https://www.ncbi.nlm.nih.gov/books/NBK536975/): organização dos músculos do antebraço em compartimentos anterior/posterior e camadas superficiais/profundas.
+
+As fontes sustentam a organização anatômica e as relações entre camadas. A licença de imagens específicas deve ser verificada separadamente; nenhuma imagem dessas fontes é presumida como liberada para incorporação no aplicativo.
+
+### Resultado desta etapa
+
+- Catálogo ampliado de 22 para **25 classificações**: músculo braquial, braquiorradial e pronadores do antebraço.
+- Bíceps e tríceps permanecem como entradas únicas, com cabeças representadas em sub-regiões/camadas.
+- Flexores e extensores de punho/dedos permanecem como grupos, com escopo corrigido para não confundir músculos por compartimento.
+- Pronador redondo e pronador quadrado passam a compor uma classificação funcional própria.
+- Coracobraquial, ancôneo, supinador e músculos intrínsecos da mão permanecem complementares nesta revisão.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
