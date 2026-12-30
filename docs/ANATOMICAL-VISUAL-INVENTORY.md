@@ -215,3 +215,12 @@ As fontes acima fundamentam a identificação e as relações anatômicas. Não 
 - Manguito rotador e romboides terão componentes distinguíveis em camadas profundas.
 - Serrátil anterior fica registrado como candidato prioritário para avaliação de nova entrada.
 - Nenhuma associação é aplicada automaticamente a exercícios existentes; nenhum polígono, ID definitivo ou migração é implementado nesta etapa.
+
+## Autorização para ampliar o catálogo durante a matriz
+
+A ampliação do cadastro está autorizada quando a análise regional demonstrar que uma musculatura ou subdivisão:
+- pode ser destacada com clareza em uma vista/camada adequada;
+- oferece informação útil e identificável ao usuário;
+- não duplica de forma ambígua uma classificação existente.
+
+Quando esses critérios forem atendidos, a matriz pode propor e registrar a nova entrada sem interromper o trabalho para pedir autorização individual. Documentar nome canônico, componentes, recorte, vistas/camadas, limites e justificativa. A autorização não significa criar uma entrada para todo músculo identificado e não aplica associações automaticamente aos exercícios existentes.
