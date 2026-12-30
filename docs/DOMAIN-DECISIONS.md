@@ -95,3 +95,14 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 - As propostas de associação geradas por IA continuam sujeitas ao fluxo de revisão/aprovação humana definido para o enriquecimento; a existência de uma entrada no catálogo não significa que ela já esteja atribuída a exercícios existentes.
 
 - **Ampliação autorizada do catálogo anatômico:** durante a construção da matriz visual, é permitido acrescentar classificações quando a musculatura/subdivisão puder ser destacada com clareza e tiver utilidade informativa própria para o mapa e para a associação de exercícios. Cada inclusão deve ser documentada e evitar sobreposição ambígua com entradas existentes. A autorização para ampliar o catálogo não autoriza atribuir automaticamente novas classificações aos exercícios já cadastrados.
+
+## Ampliação do catálogo — braço e antebraço
+
+A matriz visual de braço e antebraço amplia o catálogo-base de 22 para **25 classificações**, acrescentando:
+- **Músculo braquial** — músculo individual, anterior e profundo ao bíceps braquial.
+- **Braquiorradial** — músculo individual, superficial na face lateral do antebraço proximal.
+- **Pronadores do antebraço** — grupo funcional composto por pronador redondo e pronador quadrado, representados em camadas diferentes.
+
+Os grupos **Flexores do punho e dos dedos** e **Extensores do punho e dos dedos** não incluem pronadores, braquiorradial, supinador, ancôneo ou abdutor longo do polegar. A classificação deve seguir a ação e a identidade anatômica da musculatura, não apenas o compartimento em que ela se encontra.
+
+A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
