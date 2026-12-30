@@ -148,12 +148,13 @@ A matriz deve ser construída por região, podendo usar mais de uma ilustração
 
 ### Visão geral da região
 
-A região deve ser representada por pelo menos três recortes complementares:
+A região deve ser representada por recortes complementares, sem exigir uma única prancha que reúna todas as camadas:
 
 1. **Ombro anterior e lateral:** deltoide anterior e médio, contorno do ombro e transição para o braço.
 2. **Ombro posterior e escápula superficial:** deltoide posterior e trapézio, com contexto da escápula.
 3. **Ombro posterior profundo / escápula exposta:** remoção visual seletiva de camadas superficiais para mostrar manguito rotador e romboides.
 4. **Ombro anterior profundo:** vista específica para o subescapular na face anterior da escápula. Pode ser um recorte separado, sem necessidade de representar todo o tórax.
+5. **Pescoço anterolateral superficial:** esternocleidomastoideo bilateral, com esterno, clavícula e processo mastoide como referências discretas.
 
 ### Matriz por classificação
 
@@ -164,7 +165,7 @@ A região deve ser representada por pelo menos três recortes complementares:
 | Supraespinal | Músculo supraespinal. | Ombro posterior superior, vista posterior profunda; fossa supraespinal. | Ventre próprio, parcialmente coberto por trapézio/deltoide; tendão passa sob o arco coracoacromial. | Classificação individual; destacar sem incluir os demais músculos do manguito. |
 | Infraespinal | Músculo infraespinal. | Ombro posterior, vista posterior profunda; fossa infraespinal. | Grande ventre triangular abaixo da espinha da escápula; distinto do redondo menor, embora seus tendões se aproximem distalmente. | Classificação individual; destacar sem incluir os demais músculos do manguito. |
 | Redondo menor | Músculo redondo menor. | Ombro posterior lateral, vista posterior profunda; margem lateral da escápula. | Faixa estreita inferior ao infraespinal e superior ao redondo maior. | Classificação individual; manter separação clara do redondo maior. |
-| Subescapular | Músculo subescapular. | Ombro anterior profundo; face costal da escápula, vista anterior com remoção/afastamento do plano anterior. | Amplo ventre em leque na face anterior da escápula; não pode ser representado corretamente na vista posterior. | Classificação individual; exige recorte anterior profundo.
+| Subescapular | Músculo subescapular. | Ombro anterior profundo; face costal da escápula, vista anterior com remoção/afastamento do plano anterior. | Amplo ventre em leque na face anterior da escápula; não pode ser representado corretamente na vista posterior. | Classificação individual; exige recorte anterior profundo. |
 | Romboides | Romboide menor e romboide maior. | Recorte posterior da escápula; camada profunda, após afastar/remover o trapézio. | Podem ser diferenciados pela posição superior/inferior e pelas inserções na borda medial da escápula. Não são adequadamente identificáveis na vista superficial intacta. | Manter a classificação coletiva; representar os dois componentes em camada profunda. Subdividir apenas se houver utilidade demonstrável no mapeamento de exercícios. |
 
 ### Estruturas adjacentes identificadas — candidatas para avaliação
@@ -178,9 +179,11 @@ Estas estruturas aparecem na região e podem ter valor informativo, mas não pas
 | Redondo maior | Estrutura distinta, inferior ao redondo menor e próxima ao latíssimo do dorso. | Classificação própria já aprovada; não confundir com redondo menor. |
 | Peitoral menor | Músculo anterior profundo, relacionado ao processo coracoide e às costelas. | Candidato complementar; não confundir com peitoral maior. Avaliar necessidade de classificação própria em exercícios específicos. |
 | Coracobraquial | Estrutura anterior do braço proximal, próxima à axila. | Fora do escopo principal do mapa de ombro nesta etapa; pode aparecer como contexto anatômico sem classificação própria. |
+| Esternocleidomastoideo | Músculo superficial anterolateral do pescoço, com cabeças esternal e clavicular que convergem superiormente. | Classificação própria; mostrar em vista anterolateral, com as duas cabeças como sub-regiões do mesmo músculo. |
 
 ### Regras de composição das ilustrações
 
+- O esternocleidomastoideo deve ser mostrado em recorte próprio do pescoço, sem colorir automaticamente o trapézio ou músculos cervicais profundos.
 - A ilustração superficial não deve pintar estruturas profundas como se estivessem expostas. A camada profunda deve indicar visualmente a remoção ou transparência seletiva da estrutura sobreposta.
 - O deltoide deve poder ser destacado sem ocultar a relação espacial com o manguito rotador; a camada profunda deve mostrar o que fica sob ele.
 - O trapézio deve ser removível/ocultável na vista posterior profunda para revelar os romboides e estruturas escapulares adjacentes.
@@ -205,6 +208,7 @@ A ordem final das associações de cada exercício deve ser definida pelo enriqu
 
 ### Referências consultadas para esta matriz
 
+- [NCBI — Sternocleidomastoid Muscle](https://www.ncbi.nlm.nih.gov/books/NBK532881/): posição superficial, cabeças de origem e ações cervicais do esternocleidomastoideo.
 - [TeachMeAnatomy — Intrinsic Muscles of the Shoulder](https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic./): organização dos músculos intrínsecos do ombro, deltoide e quatro componentes do manguito rotador.
 - [OpenStax — Muscles of the Pectoral Girdle and Upper Limbs](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs): grupos musculares da cintura escapular e relação do manguito rotador com a articulação do ombro.
 - [Kenhub — Shoulder Muscles](https://www.kenhub.com/en/library/anatomy/shoulder-muscles): distinção entre camadas superficiais e profundas e localização dos romboides profundos ao trapézio.
@@ -550,7 +554,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 | Sóleo | Sóleo. | Perna posterior, camada profunda ao gastrocnêmio; vista posterior/lateral após afastar gastrocnêmio. | Ventre largo e profundo, com porções laterais visíveis em vistas oblíquas; participa do tendão calcâneo. | **Entrada própria**, separado do gastrocnêmio. |
 | Dorsiflexores do tornozelo | Tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro. | Perna anterior, vista anterior/lateral; compartimento anterior. | Músculos distinguíveis em atlas e em camadas, mas o grupo funcional é útil para o mapa geral; tendões podem ser mostrados separadamente como contexto. | Manter grupo nesta revisão; identificar componentes no desenho. |
 | Fibulares | Fibular longo e fibular curto. | Perna lateral, vista lateral; compartimento lateral. | Dois músculos com trajetos próprios, parcialmente sobrepostos; tendões passam posteriormente ao maléolo lateral. | Manter grupo nesta revisão; identificar longo e curto como sub-regiões. |
-| Adutores do quadril | Adutor longo, curto e magno, com grácil e obturador externo como componentes/contexto. | Coxa medial, vistas anterior-medial e profunda. | Camadas distinguíveis, mas o grupo mantém boa utilidade e evita excesso de classificações de baixa relevância. | Manter grupo. |
+| Adutores do quadril | Adutor longo, curto, magno, grácil e pectíneo. | Coxa medial, vistas anterior-medial e profunda. | Camadas distinguíveis; o grupo mantém boa utilidade para o mapa geral. | Manter grupo; obturador externo fica fora. |
 | Iliopsoas | Psoas maior e ilíaco; outros flexores são auxiliares e não integram esta entrada. | Quadril anterior profundo. | Estruturas profundas, em continuidade funcional. | Manter classificação própria. |
 
 ### Estruturas complementares — sem classificação própria nesta revisão
@@ -570,7 +574,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 
 | Exercício/padrão | Associações a testar | Questão visual |
 |---|---|---|
-| Cadeira extensora | Reto femoral e vastos | Demonstrar os quatro músculos do quadríceps sem sugerir isolamento perfeito por posição dos pés. |
+| Cadeira extensora | Reto femoral, vasto lateral, vasto medial e vasto intermédio | Demonstrar os quatro músculos sem sugerir isolamento perfeito por posição dos pés. |
 | Agachamento | Quadríceps, glúteo máximo e adutores conforme execução | A associação deve refletir profundidade, postura e amplitude, não o nome isolado. |
 | Leg press | Quadríceps, glúteos e adutores conforme amplitude e posicionamento | Não inferir predominância exclusiva por posição dos pés. |
 | Mesa flexora | Bíceps femoral, semitendíneo e semimembranáceo | Mostrar os três músculos posteriores e evitar alegações simplistas de isolamento por rotação do pé. |
@@ -601,7 +605,7 @@ As fontes sustentam a anatomia, camadas e compartimentos. A licença de cada ima
 - Isquiotibiais foram desmembrados em três classificações.
 - Tríceps sural foi desmembrado em gastrocnêmio e sóleo.
 - Catálogo ampliado de 32 para **38 classificações**.
-- Sartório, grácil, poplíteo e plantar permanecem complementares.
+- Sartório, poplíteo e plantar permanecem complementares; grácil integra Adutores do quadril.
 - Dorsiflexores e fibulares permanecem grupos funcionais, com componentes descritos visualmente.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
@@ -672,95 +676,42 @@ As fontes sustentam a anatomia, compartimentos e camadas. A licença de cada ima
 - Tibial posterior acrescentado como classificação própria.
 - Dorsiflexores do tornozelo e fibulares permanecem grupos funcionais, com componentes e trajetos descritos visualmente.
 - Intrínsecos dorsais e plantares permanecem complementares; suas camadas podem ser mostradas sem criar classificações primárias individuais ou coletivas nesta revisão.
-- Catálogo ampliado de 38 para **39 classificações**.
+- Catálogo regional de perna/pé permaneceu com 39 classificações nesta etapa histórica; a auditoria posterior atualizou o total para 43.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
-## Auditoria transversal — consistência anatômica e apresentação
+## Auditoria de cobertura — estado consolidado
 
-**Referência de catálogo:** 39 classificações vigentes. Esta auditoria não transforma o inventário em atlas completo; verifica sobreposições, limites de grupos e clareza visual entre as matrizes regionais.
+**Catálogo vigente: 43 classificações.** Esta auditoria distingue entradas associáveis de estruturas que aparecem apenas como contexto anatômico. O inventário não pretende representar todos os músculos humanos.
 
-### Regras para evitar duplicação entre classificações
+### Limites e não duplicação
 
-| Área | Escopo que deve ser preservado | Risco identificado | Tratamento na representação |
-|---|---|---|---|
-| Quadríceps | Reto femoral, vasto lateral, vasto medial e vasto intermédio são entradas individuais. | Recriar o grupo “Quadríceps femoral” como associação adicional duplicaria seus componentes. | Mostrar os quatro músculos como opções independentes; não reintroduzir o grupo coletivo. |
-| Isquiotibiais | Bíceps femoral, semitendíneo e semimembranáceo são entradas individuais. | Um grupo adicional “Isquiotibiais” duplicaria as entradas individuais. | Manter músculos individuais; as duas cabeças do bíceps femoral permanecem sub-regiões. |
-| Tríceps sural | Gastrocnêmio e sóleo são entradas individuais. | A classificação coletiva “Tríceps sural” duplicaria as duas entradas. | Manter duas entradas; cabeças do gastrocnêmio são sub-regiões. |
-| Glúteos | Máximo, médio e mínimo são entradas distintas; tensor da fáscia lata também é independente. | Atribuir simultaneamente “glúteos” como grupo genérico e os músculos individuais duplicaria a mesma região. | Selecionar músculos específicos; não criar grupo coletivo de glúteos nesta revisão. |
-| Adutores | Grupo funcional permanece coletivo. | Composição ainda inconsistente entre matrizes: grácil e pectíneo aparecem como possíveis componentes; obturador externo aparece em algumas descrições apesar de ser rotador profundo. | Adotar provisoriamente a composição a validar: adutor longo, curto e magno, grácil e pectíneo. Manter obturador externo como contexto profundo, não como componente do destaque coletivo. |
-| Iliopsoas | Psoas maior e ilíaco. | Reto femoral e tensor da fáscia lata são classificações independentes; outros flexores podem ser complementares. | Nome e escopo aprovados. |
-| Dorsiflexores e fibulares | Dorsiflexores incluem tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro; fibulares inclui fibular longo e curto. | Fibular terceiro pode ser confundido com o grupo Fibulares pelo nome e localização. | Mostrar o fibular terceiro apenas no destaque de Dorsiflexores; longo e curto apenas em Fibulares. |
-| Antebraço | Flexores/extensores do punho e dedos são grupos extrínsecos; pronadores têm entrada própria. | Pronador redondo, braquiorradial e supinador podem ser incorporados por engano apenas por posição compartimental. | Excluir pronadores do grupo flexor; excluir braquiorradial e supinador do grupo extensor. Detalhar os componentes completos dos grupos antes da implementação. |
-| Tibial posterior | Entrada própria, compartimento posterior profundo. | Pode ser confundido com flexores longos dos dedos/hálux por proximidade tendínea atrás do maléolo medial. | Diferenciar pelo trajeto e inserção tendínea; manter flexores longos como contexto complementar. |
-
-### Limite de associações e composição estética
-
-O limite de dados por exercício passa a **oito associações**, sem obrigação de preenchimento. Para manter o mapa legível, a interface deve aplicar divulgação progressiva:
-
-1. **Mapa:** destacar uma classificação por vez. A seleção de uma região substitui a anterior; não empilhar cores de até oito músculos.
-2. **Resumo:** exibir as três primeiras associações em lista compacta e ordenada.
-3. **Detalhes adicionais:** recolher posições 4–8 atrás de “Ver todas (N)”. A expansão mostra a mesma lista, sem novo grupo semântico.
-4. **Navegação:** cada item, inclusive os recolhidos, seleciona sua região no mapa. O mapa permanece focado em uma estrutura por vez.
-5. **Sem codificação visual de rank:** a ordem numérica comunica predominância; cor, tamanho, saturação e dimensão do músculo não devem sugerir percentuais ou força de ativação.
-6. **Sem categorias artificiais:** não criar “músculos extras”, “acessórios” ou um catálogo secundário para as posições adicionais. Todas as associações são do mesmo tipo e continuam pertencendo ao catálogo anatômico controlado.
-
-A interface não deve reduzir nem alterar o conjunto de associações persistidas para caber no resumo. O resumo é apenas uma apresentação parcial; “Ver todas” recupera as oito posições na ordem original.
-
-### Pontos a validar antes do contrato de enriquecimento
-
-- Composição definitiva de Adutores do quadril.
-- Decisão sobre o nome e escopo de Flexores do quadril versus Iliopsoas.
-- Lista anatômica completa dos componentes dos grupos Flexores do punho e dos dedos e Extensores do punho e dos dedos.
-- Regra de não duplicar um grupo e seus próprios componentes no mesmo conjunto de associações, salvo justificativa explícita.
-- Confirmar que os oito lugares são um máximo e não um objetivo do agente: evidência insuficiente deve produzir menos associações, inclusive zero.
-
-Nenhuma associação foi atribuída automaticamente a exercícios cadastrados. A auditoria não altera IDs, polígonos, código ou dados de produção.
-
-
-## Fechamento da auditoria transversal — escopos aprovados
-
-Esta seção substitui qualquer formulação anterior marcada como “proposta”, “a confirmar” ou “pendente” sobre os grupos abaixo.
-
-| Classificação | Componentes incluídos | Exclusões/limites |
+| Região | Escopo associável | Contexto/exclusões |
 |---|---|---|
-| Adutores do quadril | Adutor longo, adutor curto, adutor magno, grácil e pectíneo. | Obturador externo fica como estrutura complementar dos rotadores laterais profundos. |
-| Iliopsoas | Psoas maior e ilíaco. | Substitui o nome amplo “Flexores do quadril”. Psoas menor, quando presente, não integra o destaque. Reto femoral, tensor da fáscia lata e demais auxiliares mantêm identidade própria ou complementar. |
-| Dorsiflexores do tornozelo | Tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. | Fibular terceiro não entra em Fibulares. |
-| Fibulares | Fibular longo e fibular curto. | Não inclui fibular terceiro. |
-| Flexores do punho e dos dedos | Flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. | Exclui pronador redondo, pronador quadrado e braquiorradial. |
-| Extensores do punho e dos dedos | Extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. | Exclui braquiorradial, supinador, ancôneo e abdutor longo do polegar. |
-| Pronadores do antebraço | Pronador redondo e pronador quadrado. | Supinador não integra o grupo. |
-| Manguito rotador | Supraespinal, infraespinal, redondo menor e subescapular. | Redondo maior é classificação independente. |
-| Romboides | Romboide maior e romboide menor. | Não inclui trapézio nem levantador da escápula. |
-| Músculos eretores da espinha | Iliocostal, longuíssimo e espinal. | Não inclui multífidos nem quadrado lombar. |
+| Ombro | Deltoide; supraespinal; infraespinal; redondo menor; subescapular. | O termo “manguito rotador” descreve o conjunto, não é uma classificação adicional. Redondo maior permanece independente. |
+| Cintura escapular/costas | Trapézio; romboides; serrátil anterior; latíssimo do dorso; redondo maior; eretores da espinha. | Levantador da escápula, peitoral menor, serráteis posteriores e multífidos são contextuais nesta revisão. |
+| Quadril | Glúteo máximo, médio e mínimo; tensor da fáscia lata; adutores do quadril; Iliopsoas. | Adutores = adutor longo, curto, magno, grácil e pectíneo. Obturador externo fica nos rotadores profundos complementares. Iliopsoas = psoas maior e ilíaco. |
+| Coxa | Reto femoral, vasto lateral, vasto medial, vasto intermédio, bíceps femoral, semitendíneo e semimembranáceo. | Não reintroduzir quadríceps ou isquiotibiais como grupos associáveis. Grácil integra Adutores do quadril. |
+| Perna/tornozelo | Gastrocnêmio, sóleo, dorsiflexores, fibulares e tibial posterior. | Dorsiflexores = tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. Fibulares = longo e curto. |
+| Antebraço | Flexores do punho/dedos, extensores do punho/dedos e pronadores. | Pronadores = pronador redondo e quadrado. Braquiorradial é flexor do cotovelo; supinador, ancôneo e abdutor longo do polegar não entram nos grupos flexor/extensor. |
+| Pescoço | Esternocleidomastoideo. | Levantador da escápula e musculatura cervical profunda permanecem complementares. |
 
-### Regra de associação sem duplicação
+Não associar um grupo e um de seus músculos componentes para representar a mesma participação no mesmo exercício. Uma exceção requer justificativa explícita de função/região distinta.
 
-A associação de um grupo e de um músculo componente para representar a mesma participação no mesmo exercício é considerada duplicação e deve ser evitada. Uma exceção requer justificativa explícita de função/região distinta. A regra vale igualmente para grupos e músculos individuais em todas as regiões do catálogo.
+### Apresentação visual e camadas
 
-### Implicações visuais
+- O mapa destaca uma classificação por vez; não acumula cores para todas as associações.
+- Deltoide permanece uma classificação com três sub-regiões selecionáveis; selecionar uma porção não destaca automaticamente as demais.
+- Supraespinal, infraespinal e redondo menor usam vista posterior profunda. Subescapular exige vista anterior profunda.
+- O conjunto pode ser nomeado “manguito rotador” em texto explicativo, mas não deve aparecer como uma associação coletiva selecionável.
+- Esternocleidomastoideo exige recorte anterolateral cervical; suas cabeças esternal e clavicular são sub-regiões do mesmo músculo.
+- Estruturas profundas só podem receber destaque quando a ilustração explicitar a camada ou afastamento das estruturas superficiais.
+- A ordem das associações comunica predominância qualitativa; cor, tamanho e saturação não representam ativação ou rank.
+- Até três associações aparecem no resumo; as demais ficam recolhidas em “Ver todas (N)”, sem mudar sua identidade ou ordem.
 
-- A seleção de qualquer associação destaca uma única classificação por vez.
-- A lista mantém até oito associações na mesma taxonomia; o resumo mostra as três primeiras e recolhe as demais.
-- A ordem indica predominância qualitativa; não usar cor, tamanho ou saturação como escala de ativação.
-- Os músculos auxiliares podem aparecer em contexto anatômico sem serem pintados como parte do grupo ou promovidos a associação principal.
+### Itens documentais encerrados
 
+As antigas propostas sobre adutores, Iliopsoas, dorsiflexores/fibulares, componentes dos grupos do antebraço e regra de não duplicação foram aprovadas e não são mais pendências. Trechos históricos anteriores permanecem apenas como registro da evolução, mas não prevalecem sobre as matrizes e decisões consolidadas.
 
+### Limites desta auditoria
 
-## Auditoria de cobertura — decisões visuais para ombro, pescoço e grupos existentes
-
-### Substituição do manguito rotador coletivo
-
-O antigo grupo foi substituído por quatro classificações individuais: **Supraespinal, Infraespinal, Redondo menor e Subescapular**. O conjunto pode continuar identificado em texto como manguito rotador, mas não é uma quinta classificação. A vista posterior profunda mostra os três músculos posteriores; o subescapular exige uma vista anterior profunda. As ações específicas justificam associações diferentes em exercícios de abdução inicial, rotação lateral e rotação medial. Fontes anatômicas descrevem tanto a composição quanto a função individual dos quatro músculos. [NCBI — Rotator Cuff](https://www.ncbi.nlm.nih.gov/books/NBK441844/); [TeachMeAnatomy — Intrinsic Muscles of the Shoulder](https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic/).
-
-### Esternocleidomastoideo
-
-Nova classificação individual, vista anterolateral do pescoço, camada superficial. Mostrar os dois ventres/cabeças de origem (esternal e clavicular) como sub-regiões do mesmo músculo, não como entradas separadas. O trapézio permanece distinto e cobre parte da região posterior cervical. A inclusão se justifica pela clareza visual e pela relação direta com movimentos cervicais. [NCBI — Sternocleidomastoid Muscle](https://www.ncbi.nlm.nih.gov/books/NBK532881/).
-
-### Sub-regiões do deltoide
-
-Manter a classificação única **Músculo deltoide**, com porções anterior, média e posterior selecionáveis como sub-regiões visuais. A seleção de uma porção não deve pintar as outras duas. Isso é detalhe visual da classificação, não nova associação do catálogo.
-
-### Grupos mantidos
-
-Romboides, eretores da espinha, adutores do quadril, Iliopsoas, flexores/extensores do punho e dedos, dorsiflexores e fibulares permanecem coletivos conforme os escopos aprovados. A individualidade anatômica de seus componentes não justifica, por si só, novas classificações no mapa geral.
+Nenhuma associação foi atribuída automaticamente a exercícios existentes. Não foram criados polígonos, IDs definitivos, migrações ou alterações de código/dados de produção. A inclusão de novas classificações não implica que todo exercício tenha de usar todas elas.
