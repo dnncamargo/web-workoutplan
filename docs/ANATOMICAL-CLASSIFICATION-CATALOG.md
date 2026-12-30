@@ -13,7 +13,7 @@ Este documento define o catálogo controlado de classificações musculares do W
 - Cada classificação deverá ter componentes anatômicos documentados e uma ou mais vistas de referência para destaque visual.
 - Músculos secundários, estabilizadores e estruturas identificadas no enriquecimento podem permanecer no detalhamento anatômico sem criar novas classificações.
 - O catálogo pode crescer ou ser subdividido quando uma estrutura tiver representação visual própria, clara e útil. A quantidade total de entradas não é limitada a 22.
-- Um exercício pode ter de zero a quatro classificações, ordenadas qualitativamente por predominância. Não são percentuais e não é obrigatório preencher quatro posições.
+- Um exercício pode ter de zero a oito classificações, ordenadas qualitativamente por predominância. Não são percentuais e não é obrigatório preencher oito posições.
 - A ausência de classificação é permitida quando não há finalidade muscular predominante relevante. Uma classificação pendente por insuficiência do catálogo deve ser distinguida internamente de um exercício sem classificação anatômica.
 
 ## Catálogo aprovado
@@ -114,7 +114,7 @@ A criação ou subdivisão de entradas do catálogo é uma decisão de produto/c
 
 Cada exercício pode ser associado a **zero, uma, duas, três ou quatro** entradas do catálogo. Quando houver mais de uma, as associações são ordenadas qualitativamente por predominância muscular.
 
-O limite máximo de quatro existe por razões de clareza e composição estética do mapa apresentado ao usuário. Não representa um limite fisiológico do número de músculos recrutados, não é percentual de ativação e não exige completar quatro posições. A ausência de associação também é válida quando não houver predominância muscular pertinente ou quando a evidência for insuficiente.
+O limite máximo de oito é de dados e não de exibição simultânea. Não representa limite fisiológico nem percentual de ativação; a clareza visual é preservada pelo destaque de uma região por vez e pela divulgação progressiva da lista. A ausência de associação também é válida quando não houver predominância muscular pertinente ou quando a evidência for insuficiente.
 
 ## Autorização de ampliação do catálogo
 
