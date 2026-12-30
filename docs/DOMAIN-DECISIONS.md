@@ -206,3 +206,16 @@ Foi acrescentado **Esternocleidomastoideo** como classificação individual de p
 O catálogo passa de 39 para **43 classificações**: substituição de uma entrada coletiva por quatro individuais (+3) e inclusão do esternocleidomastoideo (+1). Deltoide permanece uma classificação com três sub-regiões selecionáveis; romboides, eretores da espinha e os grupos funcionais aprovados permanecem coletivos.
 
 Nenhuma associação foi atribuída automaticamente aos exercícios já cadastrados.
+
+
+## Consolidação da auditoria de cobertura visual
+
+O catálogo controlado passou de 39 para **43 classificações** após a auditoria de cobertura:
+- A antiga entrada coletiva **Manguito rotador** foi substituída por **Supraespinal, Infraespinal, Redondo menor e Subescapular** (+3 entradas).
+- **Esternocleidomastoideo** foi incluído como classificação individual do pescoço (+1 entrada).
+
+O conjunto “manguito rotador” permanece como contexto anatômico, não como classificação associável. O deltoide continua como uma classificação com porções anterior, média e posterior selecionáveis como sub-regiões visuais. A musculatura cervical profunda permanece complementar nesta etapa.
+
+Os escopos aprovados de Adutores do quadril, Iliopsoas, grupos do antebraço, Dorsiflexores e Fibulares foram mantidos. Grácil é componente de Adutores do quadril; obturador externo permanece complementar. Tibial posterior é uma classificação própria, não um músculo complementar.
+
+A auditoria não atribui classificações automaticamente a exercícios existentes e não altera código, IDs, polígonos ou dados de produção.
