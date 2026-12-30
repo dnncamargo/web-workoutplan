@@ -18,7 +18,7 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 
 ## Inventário inicial — referência histórica de 22 classificações
 
-> Esta tabela registra o primeiro inventário visual e não representa mais a composição atual do catálogo. As matrizes regionais e o catálogo controlado mais recente prevalecem quando houver divergência. O catálogo atual contém 43 classificações.
+> Esta tabela registra o primeiro inventário visual e não representa mais a composição atual do catálogo. As matrizes regionais e o catálogo controlado mais recente prevalecem quando houver divergência. Na época deste primeiro inventário, o catálogo continha 43 classificações.
 
 | # | Classificação aprovada | Componentes anatômicos preliminares | Vistas necessárias |
 |---:|---|---|---|
