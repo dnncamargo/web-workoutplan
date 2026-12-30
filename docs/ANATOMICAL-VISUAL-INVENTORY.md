@@ -715,3 +715,67 @@ As antigas propostas sobre adutores, Iliopsoas, dorsiflexores/fibulares, compone
 ### Limites desta auditoria
 
 Nenhuma associação foi atribuída automaticamente a exercícios existentes. Não foram criados polígonos, IDs definitivos, migrações ou alterações de código/dados de produção. A inclusão de novas classificações não implica que todo exercício tenha de usar todas elas.
+
+
+## Auditoria de cobertura por exercícios sentinela — consolidação
+
+**Resultado da rodada:** catálogo ampliado de 43 para **45 classificações**. A auditoria percorreu exercícios sentinela de ombro/cintura escapular, tórax/costas, braço/antebraço, abdômen/tronco profundo, quadril/glúteos, coxas/pernas e pé/tornozelo. A análise verifica cobertura visual e informativa; as associações listadas são exemplos de teste, não atribuições a exercícios cadastrados.
+
+### Matriz transversal de cobertura
+
+| Região/padrão | Exercícios sentinela | Cobertura atual | Resultado da auditoria |
+|---|---|---|---|
+| Peitoral e cintura escapular | Supino reto/inclinado, crucifixo, flexão com protração final, soco/protração escapular, elevação lateral/frontal, crucifixo inverso, desenvolvimento, rotação interna/externa do ombro | Peitoral maior, serrátil anterior, deltoide, supraespinal, infraespinal, redondo menor, subescapular, trapézio | **Suficiente com sub-regiões e camadas.** Deltoide e trapézio permanecem classificações únicas; suas porções devem ser selecionáveis no detalhe visual. Manguito rotador continua sendo conjunto textual, não associação coletiva. |
+| Escápula e dorso | Remada, puxada alta, pullover, encolhimento, face pull, elevação/depressão escapular | Latíssimo, redondo maior, romboides, trapézio, eretores da espinha, serrátil anterior | **Suficiente com vista posterior profunda.** Levantador da escápula permanece complementar: participa da elevação/rotação inferior escapular, mas costuma atuar em sinergia e não há evidência suficiente de necessidade como associação independente no mapa geral. |
+| Braço e antebraço | Rosca direta, Scott, martelo, inversa, extensão de cotovelo, flexão/extensão de punho e dedos, pronação e supinação resistidas | Bíceps, braquial, braquiorradial, tríceps, flexores, extensores e pronadores | **Uma lacuna corrigida.** Acrescentado Supinador como classificação própria (#44), com vista profunda proximal. Os grupos de flexores/extensores mantêm seus escopos e não absorvem supinador. |
+| Mão e pegada | Pinça, oposição do polegar, abdução/adução dos dedos, extensão independente dos dedos, controle intrínseco e pegada | Flexores/extensores extrínsecos do punho e dedos; músculos intrínsecos aparecem apenas como contexto | **Cobertura parcial intencional.** Os intrínsecos da mão são anatomicamente distinguíveis em compartimentos tenar, hipotênar e intermediário, mas não serão promovidos nesta rodada: a utilidade para o conjunto geral de exercícios ainda depende de confirmar que o aplicativo incluirá exercícios específicos de polegar/dedos, além de exercícios de pegada atendidos pelos músculos extrínsecos. OpenStax descreve os compartimentos e seus movimentos finos. |
+| Abdômen e tronco profundo | Crunch, sit-up, elevação de pernas, rotação/anti-rotação, prancha, vacuum, inclinação lateral e extensão lombar | Reto abdominal, oblíquos externo/interno, transverso, quadrado lombar, eretores da espinha, Iliopsoas | **Suficiente com camadas.** Multífidos permanecem complementares; não devem ser confundidos com eretores da espinha. Prancha e anti-rotação não devem gerar associações artificiais para preencher o limite de oito. |
+| Quadril e glúteos | Hip thrust, agachamento, abdução, caminhada lateral, adução, flexão de quadril, rotação externa resistida | Glúteos máximo/médio/mínimo, tensor da fáscia lata, adutores, Iliopsoas | **Uma lacuna corrigida.** Acrescentado Rotadores laterais profundos do quadril (#45), grupo funcional para exercícios específicos de rotação lateral. O grupo exige vista posterior profunda. |
+| Coxas e joelhos | Cadeira extensora, agachamento, leg press, mesa flexora, flexora sentada, flexão nórdica | Reto femoral, vastos, bíceps femoral, semitendíneo, semimembranáceo, adutores, glúteos | **Suficiente.** Manter músculos individuais do quadríceps e isquiotibiais; não reintroduzir os grupos antigos como associações duplicadas. Sartório e poplíteo continuam complementares. |
+| Perna, tornozelo e pé | Elevação de panturrilha, tibial raise, dorsiflexão, inversão, eversão, short-foot, flexão/extensão e abdução dos dedos | Gastrocnêmio, sóleo, dorsiflexores, fibulares, tibial posterior | **Suficiente para exercícios gerais, parcial para controle fino do pé.** Intrínsecos plantares/dorsais permanecem contextuais. Não criar uma entrada coletiva apenas para reunir músculos pequenos sem uma necessidade de associação bem definida. |
+| Pescoço | Flexão, extensão, inclinação lateral e rotação cervical resistidas/isométricas | Esternocleidomastoideo; musculatura posterior e profunda cervical contextual | **Cobertura parcial deliberada.** Não criar “musculatura cervical” genérica. Escalenos, esplênios, semiespinal da cabeça, longos da cabeça/pescoço e suboccipitais têm planos e funções diferentes; uma eventual expansão exige exercícios cervicais explicitamente presentes no escopo do produto e uma matriz regional própria. |
+
+### Novas classificações e especificação visual
+
+| Classificação | Componentes | Recorte, vista e camada | Limites |
+|---|---|---|---|
+| Supinador | Músculo supinador. | Antebraço proximal, vista lateral/posterolateral profunda; mostrar o trajeto que envolve o rádio proximal, com rádio, ulna e cotovelo como referências. | Não incluir braquiorradial, bíceps ou extensores. Bíceps pode participar da supinação conforme a posição do cotovelo, mas não compõe a classificação. |
+| Rotadores laterais profundos do quadril | Piriforme, obturador interno, obturador externo, gêmeo superior, gêmeo inferior e quadrado femoral. | Quadril posterior profundo; vista posterior oblíqua, com glúteos afastados em camadas e trocânter maior, sacro e tuberosidade isquiática como referências. | Não incluir glúteos médio/mínimo nem tensor da fáscia lata. Obturador externo pertence ao grupo para esta finalidade funcional, não aos Adutores do quadril. |
+
+### Candidatos reavaliados e mantidos como complementares
+
+- **Intrínsecos da mão:** OpenStax descreve grupos tenares, hipotenares e intermediários (lumbricais/interósseos) com funções de oposição, abdução/adução e controle fino. São visualmente distinguíveis, mas sua inclusão fica condicionada à confirmação de exercícios específicos de dedos/polegar no escopo do catálogo. Exercícios gerais de pegada continuam cobertos principalmente pelos flexores extrínsecos. Fonte: [OpenStax — Intrinsic Muscles of the Hand](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs).
+- **Levantador da escápula:** é identificável em vista posterior profunda e participa de elevação/rotação inferior da escápula, mas normalmente atua em sinergia com trapézio e romboides. Mantido complementar no mapa geral. Fontes: [Complete Anatomy — Levator Scapulae](https://www.elsevier.com/resources/anatomy/muscular-system/muscles-of-back/levator-scapulae/18540), [ACE — Muscles That Move the Scapulae](https://www.acefitness.org/fitness-certifications/ace-answers/exam-preparation-blog/3516/muscles-that-move-the-scapulae/).
+- **Musculatura cervical profunda/posterior:** não criar classificação coletiva indiferenciada. A região contém grupos superficiais, laterais, pré-vertebrais e suboccipitais em camadas distintas. Reavaliar se houver exercícios cervicais explícitos no catálogo. Fonte: [Cleveland Clinic — Neck Muscles](https://my.clevelandclinic.org/health/articles/21670-neck-muscles).
+- **Intrínsecos do pé:** manter as quatro camadas plantares e os músculos dorsais como contexto visual; sem classificação primária coletiva nesta rodada.
+- **Multífidos:** manter distintos dos eretores da espinha e complementares, sem agrupamento automático.
+- **Sartório, poplíteo, plantar, ancôneo, coracobraquial e peitoral menor:** permanecem complementares conforme decisões anteriores.
+
+### Regras de interpretação dos exercícios sentinela
+
+1. O nome do exercício não basta para definir predominância. Técnica, amplitude, posição articular, trajetória, resistência e objetivo podem mudar a seleção.
+2. Uma associação deve ser útil para explicar a musculatura ao usuário, não apenas fisiologicamente possível.
+3. Não associar simultaneamente um grupo e um componente para representar a mesma participação.
+4. Não usar associações para preencher o limite máximo de oito.
+5. Músculos profundos exigem uma vista/camada que mostre sua posição real; não podem ser coloridos por cima de músculos superficiais intactos.
+6. As associações sentinela não são atribuídas aos exercícios existentes sem revisão humana.
+
+### Fontes anatômicas adicionais consultadas
+
+- [Elsevier Complete Anatomy — Supinator](https://www.elsevier.com/resources/anatomy/muscular-system/muscles-of-upper-limb/supinator/21216): localização profunda no compartimento posterior proximal e ação de supinação.
+- [NCBI Bookshelf — Obturator Muscles](https://www.ncbi.nlm.nih.gov/books/NBK589636/): composição funcional dos rotadores laterais profundos do quadril.
+- [NCBI Bookshelf — Gemelli Muscles](https://www.ncbi.nlm.nih.gov/books/NBK557420/): localização e relação dos gêmeos com o obturador interno.
+- [TeachMeAnatomy — Gluteal Region](https://teachmeanatomy.info/Lower-limb/Muscles/Gluteal-region/): camada profunda glútea e função dos rotadores laterais.
+- [OpenStax — Intrinsic Muscles of the Hand](https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs): compartimentos intrínsecos da mão e movimentos finos.
+- [Cleveland Clinic — Neck Muscles](https://my.clevelandclinic.org/health/articles/21670-neck-muscles): organização regional dos músculos cervicais.
+
+As fontes apoiam anatomia, componentes e relações em camadas. Não constituem licença de reutilização de imagens. A licença de cada asset visual deve ser verificada separadamente.
+
+### Resultado e limites da auditoria
+
+- Catálogo atualizado de 43 para **45 classificações**.
+- Incluídos Supinador e Rotadores laterais profundos do quadril.
+- Intrínsecos da mão, levantador da escápula e musculatura cervical profunda permanecem complementares/condicionados a evidência de exercícios específicos.
+- Deltoide e trapézio permanecem classificações únicas com sub-regiões visuais selecionáveis.
+- Nenhuma associação foi atribuída automaticamente a exercícios cadastrados.
+- Nenhum código, ID definitivo, polígono, migração ou dado de produção foi alterado.
