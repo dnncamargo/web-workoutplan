@@ -116,3 +116,15 @@ A matriz visual de tórax e costas amplia o catálogo de 25 para **27 classifica
 O peitoral menor, subclávio e músculos intercostais permanecem como estruturas complementares nesta revisão, sem classificação própria no mapa de exercícios gerais. As porções do peitoral maior permanecem sub-regiões visuais de uma única classificação.
 
 A ampliação não altera o limite de até quatro associações ordenadas por predominância e não aplica classificações automaticamente aos exercícios já existentes.
+
+## Revisão do catálogo — abdômen e tronco profundo
+
+A classificação ampla **Musculatura abdominal** foi substituída por quatro entradas independentes:
+- Reto abdominal.
+- Oblíquo externo do abdome.
+- Oblíquo interno do abdome.
+- Transverso do abdome.
+
+A separação é justificada pela identidade anatômica, orientação das fibras, profundidade e possibilidade de representação em camadas coloridas distintas. O catálogo passa de 27 para **30 classificações**.
+
+O quadrado lombar já possui classificação própria e permanece distinto dos eretores da espinha. O psoas maior continua contemplado em Flexores do quadril/Iliopsoas. Multífidos, piramidal do abdome e diafragma permanecem complementares nesta revisão. Nenhuma associação é aplicada automaticamente a exercícios existentes.
