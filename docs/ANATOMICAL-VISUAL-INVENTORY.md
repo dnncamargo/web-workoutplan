@@ -37,12 +37,12 @@ Cada classificação deve ter uma região de destaque visual coerente. A represe
 | 13 | Glúteo máximo | Glúteo máximo. | Posterior e lateral |
 | 14 | Glúteo médio e mínimo | Glúteo médio e glúteo mínimo. Tensor da fáscia lata não é incluído automaticamente. | Lateral e profunda |
 | 15 | Adutores do quadril | Adutor longo, curto e magno; grácil e pectíneo conforme o escopo funcional adotado. A composição visual deve explicitar os músculos efetivamente destacados. A inclusão de componentes deve depender de sua identidade anatômica e possibilidade de destaque, não apenas de participação funcional indireta. | Anterior medial, medial e profunda |
-| 16 | Flexores do quadril | Grupo funcional com iliopsoas (psoas maior e ilíaco) como componentes centrais; reto femoral, sartório, tensor da fáscia lata, pectíneo e outros podem atuar como auxiliares. A classificação visual deve delimitar o grupo principal sem sugerir que todos os auxiliares são componentes equivalentes. | Anterior e profunda |
+| 16 | Iliopsoas | Psoas maior e ilíaco; psoas menor não integra o destaque canônico. | Anterior profunda e posterior abdominal |
 | 17 | Quadríceps femoral | Reto femoral, vasto lateral, vasto medial e vasto intermédio. | Anterior e profunda |
 | 18 | Isquiotibiais | Bíceps femoral (cabeças longa e curta), semitendíneo e semimembranáceo. | Posterior |
 | 19 | Tríceps sural | Gastrocnêmio (cabeças medial e lateral) e sóleo. | Posterior e profunda |
 | 20 | Dorsiflexores do tornozelo | Tibial anterior, extensor longo dos dedos e extensor longo do hálux. O fibular terceiro requer decisão explícita por também pertencer ao compartimento lateral/fibular. | Anterior |
-| 21 | Fibulares | Fibular longo e fibular curto. A inclusão do fibular terceiro deve ser decidida em conjunto com a classificação de dorsiflexores para evitar dupla representação confusa. | Lateral |
+| 21 | Fibulares | Fibular longo e fibular curto. Fibular terceiro excluído; pertence a Dorsiflexores do tornozelo. | Lateral |
 | 22 | Quadrado lombar | Quadrado lombar, na parede posterior do abdome, lateral à coluna lombar. | Posterior, lateral e profunda |
 
 ## Pontos anatômicos para especificação visual
@@ -57,9 +57,9 @@ Nomes aprovados:
 
 A nomenclatura explicita a unidade representada e evita confusão com flexão/extensão do cotovelo.
 
-### 2. Flexores do quadril
+### 2. Iliopsoas
 
-É um grupo funcional, não um compartimento muscular isolado. O iliopsoas é o núcleo mais característico; outros músculos podem auxiliar a flexão conforme a posição e a tarefa. A representação deve evitar pintar todos os auxiliares como se fossem um grupo anatômico discreto.
+Classificação restrita a psoas maior e ilíaco. Reto femoral, tensor da fáscia lata, sartório, pectíneo e adutores não são componentes desta entrada; podem ser descritos como participantes auxiliares conforme a execução.
 
 ### 3. Dorsiflexores e fibulares
 
@@ -407,7 +407,7 @@ As fontes fundamentam anatomia e organização regional. A licença de cada imag
 | Transverso do abdome | Músculo transverso do abdome direito e esquerdo. | Parede lateral profunda, vista lateral/oblíqua; camada mais profunda dos músculos planos. | Fibras predominantemente transversais; não é visível na superfície. Exige remoção das camadas externa e interna. | **Entrada própria.** A profundidade e a orientação própria das fibras justificam classificação independente. |
 | Quadrado lombar | Quadrado lombar bilateral. | Parede posterior do abdome, vista posterior e lateral profunda; entre crista ilíaca, 12ª costela e processos transversos lombares. | Músculo distinto e bem delimitado, profundo ao plano abdominal posterior e lateral aos corpos vertebrais. | Manter a classificação existente. Mostrar em recorte próprio, não fundir com eretores da espinha. |
 | Músculos eretores da espinha | Iliocostal, longuíssimo e espinal. | Região paravertebral posterior, vista posterior; camada profunda aos músculos superficiais do dorso. | Colunas longitudinais podem ser diferenciadas em atlas detalhado; multífidos ficam em plano mais profundo e medial. | Manter classificação coletiva; mostrar colunas como sub-regiões. Não incluir multífidos automaticamente. |
-| Flexores do quadril (relação posterior/anterior profunda) | Psoas maior e ilíaco como iliopsoas; psoas maior também forma parte da parede posterior abdominal. | Recorte posterior abdominal e anterior profundo do quadril, com continuidade até o trocânter menor. | O psoas maior é visível junto às vértebras lombares, mas sua continuidade funcional com o ilíaco exige outro recorte. | Manter na classificação existente de Flexores do quadril; não criar entrada duplicada para psoas maior. |
+| Flexores do quadril (relação posterior/anterior profunda) | Psoas maior e ilíaco como iliopsoas; psoas maior também forma parte da parede posterior abdominal. | Recorte posterior abdominal e anterior profundo do quadril, com continuidade até o trocânter menor. | O psoas maior é visível junto às vértebras lombares, mas sua continuidade funcional com o ilíaco exige outro recorte. | Manter na classificação Iliopsoas; não criar entrada duplicada para psoas maior. |
 
 ### Estruturas complementares — sem classificação própria nesta revisão
 
@@ -450,7 +450,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 - A classificação genérica “Musculatura abdominal” foi substituída por quatro entradas: reto abdominal, oblíquo externo, oblíquo interno e transverso do abdome.
 - Catálogo ampliado de 27 para **30 classificações**.
 - Quadrado lombar permanece independente dos eretores da espinha.
-- Psoas maior permanece contemplado em Flexores do quadril/Iliopsoas, sem duplicação.
+- Psoas maior permanece contemplado em Iliopsoas, sem duplicação.
 - Multífidos, piramidal do abdome, diafragma, psoas menor e intercostais permanecem complementares nesta revisão.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
@@ -477,7 +477,7 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 | Glúteo mínimo | Glúteo mínimo bilateral. | Vista lateral/posterior oblíqua; camada profunda, após afastar o médio. | Menor e profundo ao médio, com ventre e inserção próprios no trocânter maior. | **Entrada própria**, separada do médio; não exigir subdivisão por porções nesta etapa. |
 | Tensor da fáscia lata | Tensor da fáscia lata bilateral. | Vista anterior-lateral do quadril e coxa proximal; camada superficial. | Pequeno ventre muscular anterolateral, próximo à espinha ilíaca anterossuperior, continuando no trato iliotibial. É distinguível do glúteo médio e do máximo. | **Nova entrada própria.** O trato iliotibial é estrutura fascial, não parte muscular a colorir como ventre. |
 | Adutores do quadril | Adutor longo, curto e magno; grácil e obturador externo como componentes do compartimento medial. | Vista medial/anterior-medial da coxa; camadas superficial e profunda. | Componentes individualizáveis em atlas por dissecção/camadas, mas a classificação coletiva mantém boa utilidade para o mapa geral de adução. | Manter grupo nesta etapa; detalhar músculos como sub-regiões, sem multiplicar entradas. |
-| Flexores do quadril | Iliopsoas (psoas maior e ilíaco) como principal conjunto profundo; outros músculos podem auxiliar conforme o exercício, sem serem automaticamente incorporados ao grupo. | Vista anterior profunda do quadril, com extensão para parede posterior abdominal. | Psoas maior e ilíaco são músculos separados que convergem em tendão comum; o reto femoral e sartório são músculos distintos e não devem ser confundidos com o iliopsoas. | Manter grupo; especificar iliopsoas como componente principal. Não criar entrada duplicada para psoas maior. |
+| Flexores do quadril | Iliopsoas (psoas maior e ilíaco) como principal conjunto profundo; outros músculos podem auxiliar conforme o exercício, sem serem automaticamente incorporados ao grupo. | Vista anterior profunda do quadril, com extensão para parede posterior abdominal. | Psoas maior e ilíaco são músculos separados que convergem em tendão comum; o reto femoral e sartório são músculos distintos e não devem ser confundidos com o iliopsoas. | Manter como Iliopsoas, restrito a psoas maior e ilíaco. Não criar entrada duplicada para psoas maior. |
 | Rotadores laterais profundos (complementar) | Piriforme, obturador interno, obturador externo, gêmeos superior/inferior e quadrado femoral. | Vista posterior profunda, abaixo do glúteo mínimo; algumas estruturas exigem vista pélvica/interna. | Músculos pequenos, próximos e sobrepostos; piriforme é referência anatômica importante. A distinção individual é possível em atlas, mas requer detalhe de dissecção maior que o necessário para o mapa geral atual. | Manter como contexto complementar, sem entrada de catálogo nesta revisão. |
 
 ### Exercícios sentinela para validar quadril e glúteos
@@ -513,7 +513,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 - Glúteo médio e glúteo mínimo passam a ser classificações separadas.
 - Tensor da fáscia lata é acrescentado como classificação própria.
 - Catálogo ampliado de 30 para **32 classificações**.
-- Adutores e flexores do quadril permanecem grupos; rotadores laterais profundos ficam como contexto complementar.
+- Adutores do quadril permanece grupo; Iliopsoas é restrito a psoas maior e ilíaco; rotadores laterais profundos ficam como contexto complementar.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
 
 ## Matriz visual — coxas e pernas
@@ -548,7 +548,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 | Dorsiflexores do tornozelo | Tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro. | Perna anterior, vista anterior/lateral; compartimento anterior. | Músculos distinguíveis em atlas e em camadas, mas o grupo funcional é útil para o mapa geral; tendões podem ser mostrados separadamente como contexto. | Manter grupo nesta revisão; identificar componentes no desenho. |
 | Fibulares | Fibular longo e fibular curto. | Perna lateral, vista lateral; compartimento lateral. | Dois músculos com trajetos próprios, parcialmente sobrepostos; tendões passam posteriormente ao maléolo lateral. | Manter grupo nesta revisão; identificar longo e curto como sub-regiões. |
 | Adutores do quadril | Adutor longo, curto e magno, com grácil e obturador externo como componentes/contexto. | Coxa medial, vistas anterior-medial e profunda. | Camadas distinguíveis, mas o grupo mantém boa utilidade e evita excesso de classificações de baixa relevância. | Manter grupo. |
-| Flexores do quadril | Iliopsoas como principal conjunto profundo; outros flexores podem participar conforme execução. | Quadril anterior profundo. | Estruturas profundas, algumas já representadas em outras classificações. | Manter grupo. |
+| Iliopsoas | Psoas maior e ilíaco; outros flexores são auxiliares e não integram esta entrada. | Quadril anterior profundo. | Estruturas profundas, em continuidade funcional. | Manter classificação própria. |
 
 ### Estruturas complementares — sem classificação própria nesta revisão
 
@@ -685,7 +685,7 @@ As fontes sustentam a anatomia, compartimentos e camadas. A licença de cada ima
 | Tríceps sural | Gastrocnêmio e sóleo são entradas individuais. | A classificação coletiva “Tríceps sural” duplicaria as duas entradas. | Manter duas entradas; cabeças do gastrocnêmio são sub-regiões. |
 | Glúteos | Máximo, médio e mínimo são entradas distintas; tensor da fáscia lata também é independente. | Atribuir simultaneamente “glúteos” como grupo genérico e os músculos individuais duplicaria a mesma região. | Selecionar músculos específicos; não criar grupo coletivo de glúteos nesta revisão. |
 | Adutores | Grupo funcional permanece coletivo. | Composição ainda inconsistente entre matrizes: grácil e pectíneo aparecem como possíveis componentes; obturador externo aparece em algumas descrições apesar de ser rotador profundo. | Adotar provisoriamente a composição a validar: adutor longo, curto e magno, grácil e pectíneo. Manter obturador externo como contexto profundo, não como componente do destaque coletivo. |
-| Flexores do quadril | Entrada funcional ampla atualmente existente. | Pode sobrepor iliopsoas, reto femoral e tensor da fáscia lata, que têm classificações ou detalhes próprios. | Pendência de curadoria: avaliar renomear para **Iliopsoas**, restrito a psoas maior e ilíaco. Não alterar o nome até decisão final. |
+| Iliopsoas | Psoas maior e ilíaco. | Reto femoral e tensor da fáscia lata são classificações independentes; outros flexores podem ser complementares. | Nome e escopo aprovados. |
 | Dorsiflexores e fibulares | Dorsiflexores incluem tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro; fibulares inclui fibular longo e curto. | Fibular terceiro pode ser confundido com o grupo Fibulares pelo nome e localização. | Mostrar o fibular terceiro apenas no destaque de Dorsiflexores; longo e curto apenas em Fibulares. |
 | Antebraço | Flexores/extensores do punho e dedos são grupos extrínsecos; pronadores têm entrada própria. | Pronador redondo, braquiorradial e supinador podem ser incorporados por engano apenas por posição compartimental. | Excluir pronadores do grupo flexor; excluir braquiorradial e supinador do grupo extensor. Detalhar os componentes completos dos grupos antes da implementação. |
 | Tibial posterior | Entrada própria, compartimento posterior profundo. | Pode ser confundido com flexores longos dos dedos/hálux por proximidade tendínea atrás do maléolo medial. | Diferenciar pelo trajeto e inserção tendínea; manter flexores longos como contexto complementar. |
