@@ -179,3 +179,20 @@ A ordem de zero a oito associações é qualitativa e não percentual. O limite 
 5. **Grupos versus músculos individuais:** coexistência no catálogo é permitida, mas uma associação não deve listar simultaneamente um grupo e um músculo que já seja componente desse grupo para a mesma função/exercício, salvo justificativa específica. Evita duplicação semântica e inflação artificial das oito posições.
 
 As propostas 1 e 2 são pendências de curadoria, não renomeações já aplicadas ao catálogo. Nenhuma associação foi atribuída automaticamente aos exercícios existentes.
+
+
+## Fechamento da auditoria transversal — decisões aprovadas
+
+As propostas anteriormente registradas como pendentes foram aprovadas e passam a orientar o catálogo:
+
+- **Adutores do quadril:** adutor longo, adutor curto, adutor magno, grácil e pectíneo. Obturador externo permanece complementar, associado aos rotadores laterais profundos.
+- **Flexores do quadril:** renomear a classificação para **Iliopsoas**, restrita a psoas maior e ilíaco. Psoas menor, quando presente, não compõe o destaque canônico. Reto femoral e tensor da fáscia lata mantêm suas entradas próprias; outros auxiliares ficam no detalhamento complementar.
+- **Dorsiflexores do tornozelo:** tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. **Fibulares:** fibular longo e fibular curto.
+- **Flexores do punho e dos dedos:** flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. Pronadores ficam excluídos.
+- **Extensores do punho e dos dedos:** extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. Braquiorradial, supinador, ancôneo e abdutor longo do polegar ficam excluídos.
+- **Não duplicação:** não associar um grupo e um de seus músculos componentes para representar a mesma participação no mesmo exercício, salvo justificativa funcional específica e documentada.
+- **Manguito rotador:** supraespinal, infraespinal, redondo menor e subescapular.
+- **Romboides:** romboide maior e menor.
+- **Eretores da espinha:** iliocostal, longuíssimo e espinal; multífidos e quadrado lombar permanecem distintos.
+
+O limite de zero a oito associações e a divulgação progressiva permanecem aprovados. Essas definições não atribuem classificações automaticamente a exercícios já cadastrados e não autorizam migração de dados.
