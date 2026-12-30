@@ -513,3 +513,89 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 - Catálogo ampliado de 30 para **32 classificações**.
 - Adutores e flexores do quadril permanecem grupos; rotadores laterais profundos ficam como contexto complementar.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Matriz visual — coxas e pernas
+
+**Escopo:** coxa anterior, posterior e medial; perna anterior, lateral e posterior superficial/profunda. Usar recortes regionais ampliados, vistas anterior, posterior, lateral e medial, e camadas removíveis para distinguir músculos sobrepostos.
+
+### Organização dos recortes
+
+1. **Coxa anterior superficial:** reto femoral, vasto lateral e vasto medial; sartório como estrutura de contexto.
+2. **Coxa anterior profunda:** vasto intermédio, sob o reto femoral, com o fêmur como referência.
+3. **Coxa posterior superficial:** bíceps femoral e semitendíneo.
+4. **Coxa posterior profunda:** semimembranáceo, profundo ao semitendíneo em parte de sua extensão; distinguir cabeça longa e curta do bíceps femoral como detalhes da mesma classificação.
+5. **Coxa medial:** adutores em planos superficial e profundo; grácil e sartório como referências superficiais.
+6. **Perna posterior superficial:** gastrocnêmio, com cabeças medial e lateral, e sóleo profundo/proximalmente coberto pelo gastrocnêmio.
+7. **Perna posterior profunda:** poplíteo, tibial posterior, flexor longo dos dedos e flexor longo do hálux como estruturas complementares.
+8. **Perna anterior:** tibial anterior, extensores longos dos dedos e do hálux e fibular terceiro.
+9. **Perna lateral:** fibular longo e curto, com seus trajetos atrás do maléolo lateral.
+
+### Matriz por classificação
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Reto femoral | Reto femoral. | Coxa anterior, vista frontal; camada superficial e central. | Superficial ao vasto intermédio e entre os vastos lateral e medial; cruza quadril e joelho. | **Entrada própria**, separada dos vastos. |
+| Vasto lateral | Vasto lateral. | Coxa anterior-lateral; superficial/lateral. | Grande massa lateral, contorna o fêmur e pode ser distinguida do reto femoral. | **Entrada própria.** |
+| Vasto medial | Vasto medial. | Coxa anterior-medial, vista frontal/oblíqua. | Ventre medial com porção distal reconhecível junto à patela; parcialmente cruzado pelo sartório. | **Entrada própria.** |
+| Vasto intermédio | Vasto intermédio. | Coxa anterior profunda, vista frontal após afastar reto femoral. | Profundo ao reto femoral e entre vastos lateral e medial; não aparece na vista superficial. | **Entrada própria**, pois a camada profunda é representável e anatomicamente distinta. |
+| Bíceps femoral | Cabeças longa e curta do bíceps femoral. | Coxa posterior-lateral; superficial, com cabeça curta em plano mais profundo/distal. | Massa lateral posterior; tendão distal dirige-se à cabeça da fíbula. As duas cabeças são componentes do mesmo músculo para este catálogo. | **Entrada própria.** Mostrar as cabeças como sub-regiões. |
+| Semitendíneo | Semitendíneo. | Coxa posterior-medial, superficial. | Tendão distal longo e fino; superficial ao semimembranáceo. | **Entrada própria.** |
+| Semimembranáceo | Semimembranáceo. | Coxa posterior-medial, camada profunda. | Mais largo e profundo ao semitendíneo; contorno próprio em vista posterior após afastar a camada superficial. | **Entrada própria.** |
+| Gastrocnêmio | Cabeças medial e lateral do gastrocnêmio. | Perna posterior, vista posterior; camada superficial. | Forma o contorno superficial da panturrilha; cabeças distinguíveis, mas convergem no tendão calcâneo. | **Entrada própria.** Cabeças são sub-regiões, não classificações separadas. |
+| Sóleo | Sóleo. | Perna posterior, camada profunda ao gastrocnêmio; vista posterior/lateral após afastar gastrocnêmio. | Ventre largo e profundo, com porções laterais visíveis em vistas oblíquas; participa do tendão calcâneo. | **Entrada própria**, separado do gastrocnêmio. |
+| Dorsiflexores do tornozelo | Tibial anterior, extensor longo dos dedos, extensor longo do hálux e fibular terceiro. | Perna anterior, vista anterior/lateral; compartimento anterior. | Músculos distinguíveis em atlas e em camadas, mas o grupo funcional é útil para o mapa geral; tendões podem ser mostrados separadamente como contexto. | Manter grupo nesta revisão; identificar componentes no desenho. |
+| Fibulares | Fibular longo e fibular curto. | Perna lateral, vista lateral; compartimento lateral. | Dois músculos com trajetos próprios, parcialmente sobrepostos; tendões passam posteriormente ao maléolo lateral. | Manter grupo nesta revisão; identificar longo e curto como sub-regiões. |
+| Adutores do quadril | Adutor longo, curto e magno, com grácil e obturador externo como componentes/contexto. | Coxa medial, vistas anterior-medial e profunda. | Camadas distinguíveis, mas o grupo mantém boa utilidade e evita excesso de classificações de baixa relevância. | Manter grupo. |
+| Flexores do quadril | Iliopsoas como principal conjunto profundo; outros flexores podem participar conforme execução. | Quadril anterior profundo. | Estruturas profundas, algumas já representadas em outras classificações. | Manter grupo. |
+
+### Estruturas complementares — sem classificação própria nesta revisão
+
+| Estrutura | Possibilidade visual e utilidade | Decisão |
+|---|---|---|
+| Sartório | Músculo longo e superficial que cruza obliquamente a coxa, facilmente reconhecível. Entretanto, raramente é alvo primário isolado nos exercícios gerais do catálogo. | Mostrar como referência anatômica, sem classificação própria. |
+| Grácil | Músculo superficial e estreito da coxa medial; participa da adução e flexão do joelho. | Componente/contexto do compartimento medial; não criar classificação própria. |
+| Poplíteo | Pequeno músculo profundo na região posterior do joelho, com papel funcional específico na mecânica do joelho. | Complementar; escala e utilidade no mapa geral insuficientes nesta revisão. |
+| Plantar | Pequeno ventre e tendão longo, variável, entre gastrocnêmio e sóleo. | Complementar; não criar classificação própria. |
+| Tibial posterior | Músculo profundo do compartimento posterior, relevante para suporte do arco e inversão. | Complementar ao mapa geral; reavaliar se exercícios específicos de pé/tornozelo forem incluídos. |
+| Flexor longo do hálux e flexor longo dos dedos | Músculos profundos posteriores, com tendões que seguem ao pé. | Complementares nesta revisão. |
+| Extensores longos dos dedos e do hálux | Músculos do compartimento anterior com tendões individualizados no dorso do pé. | Componentes dos dorsiflexores; não criar classificações individuais nesta etapa. |
+| Fibular terceiro | Pequeno músculo anterior, variável, associado à dorsiflexão/eversão. | Componente dos dorsiflexores; não criar entrada própria. |
+
+### Exercícios sentinela para validar coxas e pernas
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Cadeira extensora | Reto femoral e vastos | Demonstrar os quatro músculos do quadríceps sem sugerir isolamento perfeito por posição dos pés. |
+| Agachamento | Quadríceps, glúteo máximo e adutores conforme execução | A associação deve refletir profundidade, postura e amplitude, não o nome isolado. |
+| Leg press | Quadríceps, glúteos e adutores conforme amplitude e posicionamento | Não inferir predominância exclusiva por posição dos pés. |
+| Mesa flexora | Bíceps femoral, semitendíneo e semimembranáceo | Mostrar os três músculos posteriores e evitar alegações simplistas de isolamento por rotação do pé. |
+| Flexora sentada | Isquiotibiais, com participação dependente da posição do quadril | Mostrar diferenças de comprimento/posição sem afirmar isolamento absoluto. |
+| Elevação pélvica / flexão nórdica | Isquiotibiais | Representar o grupo posterior sem confundir com glúteo máximo. |
+| Panturrilha em pé | Gastrocnêmio e sóleo | Destacar o gastrocnêmio superficial e mostrar o sóleo abaixo. |
+| Panturrilha sentada | Sóleo e gastrocnêmio | Não afirmar exclusividade do sóleo; a flexão do joelho altera a contribuição relativa. |
+| Dorsiflexão com faixa/máquina | Dorsiflexores do tornozelo | Destacar compartimento anterior e seus músculos componentes. |
+| Eversão com faixa | Fibulares | Mostrar fibular longo e curto na face lateral. |
+
+As associações são hipóteses de validação, não atribuições finais. A predominância depende da execução, amplitude, posição articular, resistência e características individuais.
+
+### Referências anatômicas consultadas
+
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Thigh Muscles](https://www.ncbi.nlm.nih.gov/sites/books/NBK482445/): quadríceps, músculos anteriores e posteriores da coxa, origens e relações.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Thigh Quadriceps Muscle](https://www.ncbi.nlm.nih.gov/books/NBK513334/): componentes do quadríceps e organização em camadas.
+- [Cleveland Clinic — Hamstring Muscles](https://my.clevelandclinic.org/health/body/21904-hamstring-muscles): três músculos posteriores da coxa.
+- [NCBI / PMC — Sonographic landmarks in hamstring muscles](https://pmc.ncbi.nlm.nih.gov/articles/PMC6776567/): disposição superficial/profunda de bíceps femoral, semitendíneo e semimembranáceo.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Leg Anterior Compartment](https://www.ncbi.nlm.nih.gov/sites/books/NBK539725/): compartimento anterior e músculos dorsiflexores.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Leg Posterior Compartment](https://www.ncbi.nlm.nih.gov/sites/books/NBK537340/): camadas superficial e profunda do compartimento posterior.
+- [Kenhub — Visão geral dos músculos da perna](https://www.kenhub.com/pt/library/anatomia/visao-geral-dos-musculos-da-perna): compartimentos anterior, lateral e posterior e seus componentes.
+
+As fontes sustentam a anatomia, camadas e compartimentos. A licença de cada imagem candidata deve ser verificada separadamente antes de incorporação ao aplicativo.
+
+### Resultado desta etapa
+
+- Quadríceps femoral foi desmembrado em quatro classificações.
+- Isquiotibiais foram desmembrados em três classificações.
+- Tríceps sural foi desmembrado em gastrocnêmio e sóleo.
+- Catálogo ampliado de 32 para **38 classificações**.
+- Sartório, grácil, poplíteo e plantar permanecem complementares.
+- Dorsiflexores e fibulares permanecem grupos funcionais, com componentes descritos visualmente.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
