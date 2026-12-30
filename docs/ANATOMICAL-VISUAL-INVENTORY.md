@@ -307,3 +307,77 @@ As fontes sustentam a organização anatômica e as relações entre camadas. A 
 - Pronador redondo e pronador quadrado passam a compor uma classificação funcional própria.
 - Coracobraquial, ancôneo, supinador e músculos intrínsecos da mão permanecem complementares nesta revisão.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Matriz visual — tórax e costas
+
+**Escopo:** parede anterior do tórax, parede lateral torácica, região posterior escapular e dorsal, e musculatura paravertebral. A representação será regional e colorida, com camadas superficiais e profundas; não se exige uma única prancha de tronco completo.
+
+### Organização dos recortes
+
+1. **Peitoral anterior superficial:** peitoral maior em vista anterior, com porções clavicular e esternocostal diferenciadas como sub-regiões.
+2. **Peitoral anterior profundo:** peitoral menor e estruturas da parede torácica profunda, após remoção seletiva do peitoral maior.
+3. **Parede torácica lateral:** serrátil anterior em vista lateral/anterolateral, com digitizações costais e relação com escápula, peitoral maior e latíssimo do dorso.
+4. **Costas superficiais:** trapézio e latíssimo do dorso em vista posterior, com deltoide e braço como referências de contexto.
+5. **Costas posteriores intermediárias:** redondo maior, romboides e levantador da escápula após remoção seletiva de trapézio e/ou latíssimo do dorso.
+6. **Região axilar posterior profunda:** redondo maior em relação ao redondo menor, infraespinal, cabeça longa do tríceps e úmero.
+7. **Coluna posterior profunda:** eretores da espinha e, em camada ainda mais profunda, multífidos e músculos segmentares; não fundir automaticamente todos esses grupos.
+
+### Matriz por classificação
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Peitoral maior | Porções clavicular e esternocostal; a transição inferior pode ser descrita como parte esternocostal/abdominal conforme a referência anatômica adotada, sem impor uma terceira entrada. | Tórax anterior ampliado; superficial. Vistas anterior e oblíqua. | Muito bem delimitado superficialmente; a porção clavicular e a esternocostal podem ser diferenciadas pela direção das fibras e origem. Cobre o peitoral menor. | Manter uma classificação, com sub-regiões visuais selecionáveis. |
+| Serrátil anterior | Digitizações do músculo nas faces laterais das costelas, com fibras convergindo para a face costal da borda medial da escápula. | Tórax lateral/anterolateral, vista oblíqua; camada superficial lateral, com escápula em posição que não esconda toda a inserção. | Contorno em “serrilha” é visualmente reconhecível entre peitoral maior e latíssimo do dorso. Parte do músculo passa profundamente à escápula e ao peitoral. | **Nova entrada de catálogo.** Tem identidade visual própria, função informativa clara e relação com exercícios de protração/controle escapular. |
+| Latíssimo do dorso | Latíssimo do dorso; não incluir redondo maior como se fosse parte do mesmo músculo. | Costas posterior e lateral; camada superficial. Vista posterior e oblíqua. | Grande superfície contínua, com limite superior próximo ao redondo maior e limite lateral próximo à região axilar. | Manter entrada própria, com limite visual separado do redondo maior na camada profunda/axilar. |
+| Redondo maior | Redondo maior. Não confundir com redondo menor, que pertence ao manguito rotador. | Região posterior da axila, vista posterior oblíqua/lateral; camada intermediária após afastar deltoide/latíssimo conforme necessário. | Ventre muscular distinto, inferior ao redondo menor e com trajeto para o úmero. Pode ser encoberto pelo latíssimo do dorso e pela cabeça longa do tríceps em algumas vistas. | **Nova entrada de catálogo.** É anatomicamente distinto e visualmente representável; possui utilidade em exercícios de puxada e extensão/adução do braço. |
+| Trapézio | Porções superior, média e inferior. | Costas posterior; superficial. | Já descrito na matriz de ombros. Cobre romboides e parte da região escapular profunda. | Manter uma entrada; usar porções como sub-regiões visuais. |
+| Romboides | Romboide maior e menor. | Região interescapular posterior; camada profunda ao trapézio. | Os dois músculos podem ser diferenciados pela posição superior/inferior, mas não são expostos com trapézio intacto. | Manter a entrada coletiva, com componentes separados na camada profunda. |
+| Músculos eretores da espinha | Iliocostal, longuíssimo e espinal. | Região paravertebral posterior, vista posterior e oblíqua; camada profunda aos músculos extrínsecos superficiais. | As três colunas podem ser distinguidas em ilustração anatômica detalhada; a separação longitudinal é clara, mas a área de cada coluna varia ao longo da coluna. | Manter a classificação coletiva por enquanto; representar as três colunas como sub-regiões. Não incluir multífidos automaticamente. |
+
+### Estruturas complementares — não classificadas separadamente nesta revisão
+
+| Estrutura | Possibilidade visual e utilidade | Decisão |
+|---|---|---|
+| Peitoral menor | Músculo distinto, profundo ao peitoral maior, indo das costelas ao processo coracoide; pode ser destacado em vista anterior profunda. Atua sobre a escápula, mas raramente é o alvo isolado em exercícios gerais. | Manter complementar; reavaliar se exercícios específicos de controle escapular justificarem classificação própria. |
+| Subclávio | Pequeno músculo sob a clavícula, difícil de destacar em escala de mapa de exercícios. | Não incluir no catálogo geral. |
+| Intercostais | Músculos múltiplos entre as costelas, com camadas e ações respiratórias; a representação exigiria outra finalidade de mapa. | Não incluir no catálogo de musculaturas de exercício nesta etapa. |
+| Levantador da escápula | Músculo posterior do pescoço até o ângulo superior da escápula, distinguível em camada profunda. | Manter complementar; avaliar na matriz de pescoço/cintura escapular se houver utilidade própria. |
+| Redondo menor | Músculo do manguito rotador, superior ao redondo maior. | Permanece no manguito rotador; não criar duplicação. |
+| Serrátil posterior superior/inferior | Músculos respiratórios profundos, distintos do serrátil anterior. | Não incluir no catálogo de exercícios gerais nesta etapa. |
+| Multífidos | Grupo profundo transversoespinal, situado abaixo dos eretores da espinha e visível em camada profunda. | Manter como informação complementar; não incorporar ao grupo eretor da espinha. Reavaliar na matriz de tronco profundo. |
+
+### Exercícios sentinela para validar tórax e costas
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Supino reto | Peitoral maior; deltoide anterior e tríceps podem ser complementares ou associações conforme predominância/execução | Distinguir a porção clavicular da esternocostal sem multiplicar classificações. |
+| Supino inclinado | Peitoral maior, com ênfase clavicular; deltoide anterior como participação adicional | Mostrar a sub-região clavicular no mapa sem exigir uma entrada separada. |
+| Crucifixo | Peitoral maior | Mostrar a superfície e o trajeto das fibras peitorais. |
+| Flexão com protração final / push-up plus | Serrátil anterior, além de peitoral/tríceps conforme fase e execução | Demonstrar a região lateral e a função escapular sem confundir com oblíquos. |
+| Soco / protração escapular resistida | Serrátil anterior | Validar utilidade informativa da nova classificação. |
+| Puxada alta / pulldown | Latíssimo do dorso; redondo maior e bíceps podem ser complementares ou associações conforme execução | Separar a grande superfície do latíssimo do ventre do redondo maior. |
+| Remada | Latíssimo, romboides, trapézio e redondo maior podem participar conforme trajetória e cotovelo | Confirmar que o enriquecimento seleciona no máximo quatro classificações predominantes, sem pintar toda a musculatura das costas. |
+| Pullover | Latíssimo do dorso; peitoral maior e redondo maior podem participar conforme execução | Diferenciar latíssimo de redondo maior e peitoral. |
+| Encolhimento | Trapézio, sobretudo porção superior | Reutiliza a matriz da região escapular. |
+| Extensão de tronco / cadeira romana | Eretores da espinha; glúteo máximo e isquiotibiais podem participar conforme execução | Mostrar colunas paravertebrais sem incluir automaticamente multífidos. |
+
+As associações são alvos de teste, não atribuições finais. A ordem depende da execução concreta, amplitude, trajetória, posição do braço e objetivo do exercício.
+
+### Referências anatômicas consultadas
+
+- [TeachMeAnatomy — Muscles of the Pectoral Region](https://teachmeanatomy.info/upper-limb/muscles/pectoral-region/): peitoral maior, peitoral menor e serrátil anterior; localização, camadas e função escapular.
+- [TeachMeAnatomy — Back Muscles](https://teachmeanatomy.info/back/muscles/): organização dos músculos superficiais, intermediários e profundos do dorso.
+- [UAMS — Muscles of the Back Region](https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-back-region/): distinção entre latíssimo, romboides, levantador da escápula e colunas do eretor da espinha.
+- [StatPearls / NCBI — Anatomy, Thorax, Serratus Anterior Muscles](https://www.ncbi.nlm.nih.gov/books/NBK531457/): digitizações costais, partes superior/intermediária/inferior e funções de protração e rotação da escápula.
+- [StatPearls / NCBI — Anatomy, Back, Extrinsic Muscles](https://www.ncbi.nlm.nih.gov/books/NBK537216/): camadas extrínsecas do dorso, trapézio, latíssimo e romboides.
+- [FACS — Chest Wall Best Practices Guidelines, anatomical considerations](https://www.facs.org/media/qdgliayt/2025_tr_bestpracticesguidelines_chest-wall.pdf): ilustração das camadas posteriores do tórax e relações entre trapézio, redondos, latíssimo e eretores da espinha.
+
+As fontes fundamentam anatomia e organização regional. A licença de cada imagem candidata deve ser verificada separadamente antes de incorporação ao aplicativo.
+
+### Resultado desta etapa
+
+- Catálogo ampliado de 25 para **27 classificações**: serrátil anterior e redondo maior.
+- Peitoral maior permanece uma entrada, com porções clavicular e esternocostal destacáveis.
+- Peitoral menor, subclávio, intercostais, levantador da escápula, serráteis posteriores e multífidos permanecem complementares nesta revisão.
+- Redondo maior é separado do redondo menor/manguito rotador e do latíssimo do dorso.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
