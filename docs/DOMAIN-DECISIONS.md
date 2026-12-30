@@ -11,7 +11,7 @@ Este documento consolida decisões de produto aprovadas para orientar o Incremen
 
 ## Exercícios e fichas
 
-- Há uma biblioteca de exercícios executáveis, cada um com identidade própria e reutilizável em fichas diferentes. Cada exercício pode ter de zero a quatro classificações anatômicas do catálogo controlado, ordenadas por predominância. Cada classificação pode representar um grupo muscular ou um músculo individual, ambos no mesmo nível, sem hierarquia obrigatória entre eles. Músculos secundários/estabilizadores e articulações são informações complementares. Não há entidade de exercício-base/variação nem agrupamento intermediário de famílias.
+- Há uma biblioteca de exercícios executáveis, cada um com identidade própria e reutilizável em fichas diferentes. Cada exercício pode ter de zero a oito classificações anatômicas do catálogo controlado, ordenadas qualitativamente por predominância. Cada classificação pode representar um grupo muscular ou um músculo individual, ambos no mesmo nível, sem hierarquia obrigatória entre eles. Músculos secundários/estabilizadores e articulações são informações complementares. Não há entidade de exercício-base/variação nem agrupamento intermediário de famílias.
 - Um exercício pode ter execução simples ou conjugada. Um conjugado é uma única identidade de exercício formada por duas ou mais etapas internas, nomeadas e ordenadas; cada etapa pode ter instrução opcional. As etapas não são cadastradas como exercícios independentes.
 - A anatomia combina catálogos controlados do sistema com elementos customizados pelo usuário. Identidades oficiais e customizadas são distintas. Grupos musculares e músculos específicos são entidades distintas; músculos específicos podem ter papel principal, secundário ou estabilizador.
 - O nome é o único campo de conteúdo obrigatório no cadastro do exercício. Informações técnicas, anatômicas e biomecânicas são opcionais. A identidade do exercício não depende de seu uso em uma ficha.
@@ -154,3 +154,28 @@ Foi acrescentado **Tibial posterior** como classificação própria, por sua ide
 **Dorsiflexores do tornozelo** permanecem como grupo funcional (tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro); **Fibulares** permanece como grupo (fibular longo e curto). O catálogo passa de 38 para **39 classificações**.
 
 Os músculos intrínsecos do pé permanecem complementares, apesar de sua representação em quatro camadas plantares e uma região dorsal. Não se cria uma classificação coletiva nesta etapa: a granularidade muscular é alta e a utilidade como alvo primário não está suficientemente demonstrada para o mapa geral. Podem ser mostrados como contexto em exercícios específicos de controle dos dedos e dos arcos. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+
+## Revisão transversal do catálogo e limite de associações
+
+O limite máximo por exercício foi ampliado de quatro para **oito classificações**. A mudança acomoda exercícios compostos com várias regiões musculares relevantes sem exigir que toda musculatura recrutada seja promovida a associação de catálogo. A seleção continua restrita às classificações com relevância informativa para a execução concreta; estabilizadores incidentais e músculos de participação secundária baixa permanecem no detalhamento complementar.
+
+A ordem de zero a oito associações é qualitativa e não percentual. O limite de oito é de dados, não de exibição simultânea.
+
+### Regra de apresentação para preservar a estética
+
+- O mapa anatômico destaca uma classificação por vez; selecionar outra substitui o destaque anterior.
+- A interface pode resumir as três primeiras associações em uma lista compacta.
+- As posições seguintes ficam recolhidas atrás de “Ver todas (N)” e continuam na mesma lista, sem nova categoria ou catálogo.
+- Selecionar qualquer associação revela sua região no mapa.
+- A ordem da lista comunica predominância. Cor, tamanho e saturação não codificam rank.
+- Não se acumulam oito cores no corpo nem se criam grupos artificiais “principais”/“extras”. Todas as entradas mantêm a mesma identidade e pertencem ao mesmo catálogo.
+
+### Achados da auditoria — pontos para fechamento
+
+1. **Adutores do quadril:** as fontes anatômicas divergem na composição funcional do grupo. A matriz atual mistura grácil, obturador externo e pectíneo em descrições diferentes. Proposta de escopo canônico: adutor longo, adutor curto, adutor magno, grácil e pectíneo; manter obturador externo como rotador lateral profundo complementar, evitando misturar critério compartimental e ação secundária. Confirmar essa composição na próxima revisão da matriz.
+2. **Flexores do quadril:** o nome descreve um grupo funcional muito amplo e sobrepõe músculos já classificados individualmente (reto femoral e tensor da fáscia lata), além de músculos auxiliares. O iliopsoas é o núcleo anatômico mais coerente. Proposta a decidir: renomear a entrada para **Iliopsoas** e delimitar seus componentes a psoas maior e ilíaco; os demais flexores permanecem em suas próprias classificações ou como informação complementar.
+3. **Dorsiflexores do tornozelo e fibulares:** explicitar que o fibular terceiro pertence ao grupo de dorsiflexores nesta classificação, enquanto “Fibulares” representa fibular longo e curto. Isso evita dupla contagem e ambiguidade nominal.
+4. **Antebraço:** manter pronadores fora de flexores do punho/dedos e manter braquiorradial fora dos extensores do punho/dedos. Documentar os componentes anatômicos exatos dos grupos flexor e extensor antes da implementação, incluindo músculos profundos e extensores do polegar/indicador conforme escopo.
+5. **Grupos versus músculos individuais:** coexistência no catálogo é permitida, mas uma associação não deve listar simultaneamente um grupo e um músculo que já seja componente desse grupo para a mesma função/exercício, salvo justificativa específica. Evita duplicação semântica e inflação artificial das oito posições.
+
+As propostas 1 e 2 são pendências de curadoria, não renomeações já aplicadas ao catálogo. Nenhuma associação foi atribuída automaticamente aos exercícios existentes.
