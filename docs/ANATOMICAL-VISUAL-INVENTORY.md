@@ -109,3 +109,33 @@ As referências abaixo apoiam a revisão dos grupos e componentes; não substitu
 A próxima etapa é construir uma matriz de representação visual para cada classificação, usando atlas anatômico ou ilustrações de referência consistentes. A matriz deverá determinar quais estruturas podem ser destacadas separadamente, quais vistas/camadas são necessárias e onde existem sobreposições. A granularidade poderá ser ampliada sempre que a representação visual justificar.
 
 Não implementar ainda polígonos, IDs finais de catálogo, atribuições automáticas aos exercícios existentes ou migrações de dados.
+
+## Padrão visual aprovado para o mapa anatômico
+
+**Decisão aprovada:** as representações do mapa anatômico serão coloridas, com músculos individualizados e destaque visual identificável.
+
+A referência estética e editorial indicada é [TeachMeAnatomy — V](https://teachmeanatomy.info/encyclopaedia/v/). O projeto pode utilizar representações regionais e ampliadas; não há exigência de um modelo corporal completo.
+
+Diretrizes:
+- **Representação regional:** mostrar apenas a região anatômica necessária para dar legibilidade e detalhe.
+- **Ilustração colorida:** utilizar cores para distinguir músculos ou grupos musculares e permitir realçar a classificação selecionada.
+- **Identificação individual:** cada estrutura destacada deve ter limites visuais suficientemente claros para não confundir músculos adjacentes.
+- **Camadas:** quando necessário, apresentar vistas superficiais e profundas da mesma região.
+- **Vistas complementares:** selecionar vistas anterior, posterior, lateral, medial ou oblíqua conforme a anatomia da região.
+- **Consistência gráfica:** manter linguagem de ilustração, tratamento de cores, escala e comportamento de destaque coerentes entre regiões.
+- **Granularidade orientada pela representação:** uma estrutura pode receber classificação própria quando puder ser destacada com clareza e a distinção for útil ao mapa. Se a ilustração não sustentar a distinção, manter o agrupamento ou buscar outra vista/camada.
+
+TeachMeAnatomy é uma referência de estilo, organização regional e apresentação didática. Isso **não autoriza reutilizar diretamente suas imagens**: antes de incorporar qualquer asset ao produto, verificar licença, atribuição e condições específicas de uso. A matriz deve registrar separadamente a referência anatômica consultada e a fonte/licença de cada asset candidato.
+
+### Consequência para a matriz
+
+A matriz deixa de pressupor pranchas de corpo inteiro. Para cada classificação, deverá registrar:
+1. região e recorte visual;
+2. vista necessária;
+3. camada anatômica (superficial, intermediária ou profunda);
+4. estruturas que precisam aparecer juntas para dar contexto;
+5. possibilidade de destaque individual e eventuais sobreposições;
+6. decisão de manter agrupado, subdividir ou buscar referência adicional;
+7. referência anatômica e situação de licença do material candidato.
+
+A matriz deve ser construída por região, podendo usar mais de uma ilustração para a mesma classificação quando isso melhorar a clareza.
