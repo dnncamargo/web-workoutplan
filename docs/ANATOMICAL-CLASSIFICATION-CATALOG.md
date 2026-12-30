@@ -94,7 +94,7 @@ O catálogo atual contém 39 classificações. Cada entrada deverá manter uma f
 - critérios de destaque e limites da área visual;
 - exercícios de referência para testar a utilidade do mapeamento.
 
-A revisão deve prestar atenção especial a agrupamentos funcionais e possíveis sobreposições, incluindo flexores/extensores do antebraço, flexores do quadril, dorsiflexores do tornozelo e fibulares. Os componentes definitivos não devem ser inferidos apenas pelo nome da classificação.
+A revisão deve prestar atenção especial a agrupamentos funcionais e possíveis sobreposições, incluindo flexores/extensores do punho e dedos, Iliopsoas, dorsiflexores do tornozelo e fibulares. Os componentes definitivos não devem ser inferidos apenas pelo nome da classificação.
 
 ## Limites
 
@@ -168,7 +168,7 @@ O **quadrado lombar** já possui entrada própria no catálogo e permanece disti
 
 A classificação **Glúteo médio e mínimo** foi dividida em duas entradas, pois os músculos podem ser mostrados em camadas distintas: o glúteo médio é mais superficial e o glúteo mínimo fica profundo a ele. Foi acrescentado **Tensor da fáscia lata**, músculo superficial anterolateral do quadril, com ventre e trajeto próprios até o trato iliotibial.
 
-O catálogo passa de 30 para **32 classificações**. Permanecem como grupos as classificações Adutores do quadril e Flexores do quadril, pois esta revisão não exige subdividir todos os músculos de uma região quando a distinção individual não melhora de forma suficiente o mapa geral. Os rotadores laterais profundos do quadril permanecem complementares nesta etapa: são estruturas pequenas, em camada profunda e com utilidade visual mais específica. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
+Registro histórico da etapa: o catálogo passou de 30 para **32 classificações**. Na auditoria transversal posterior, Adutores do quadril foi mantido como grupo e Flexores do quadril foi renomeado para Iliopsoas, com escopo restrito a psoas maior e ilíaco. Os rotadores laterais profundos do quadril permanecem complementares nesta etapa: são estruturas pequenas, em camada profunda e com utilidade visual mais específica. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
 
 
 ## Revisão aprovada — coxas e pernas
