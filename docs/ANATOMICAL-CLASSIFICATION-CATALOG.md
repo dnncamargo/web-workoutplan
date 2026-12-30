@@ -110,11 +110,10 @@ Os exercícios são cadastrados como entidades independentes. No enriquecimento,
 
 A criação ou subdivisão de entradas do catálogo é uma decisão de produto/curadoria, orientada pela utilidade informativa e pela possibilidade de representação visual clara. A IA não amplia o catálogo automaticamente apenas por identificar outra estrutura anatômica.
 
-## Limite visual por exercício
+## Limite de associações por exercício
 
-Cada exercício pode ser associado a **zero, uma, duas, três ou quatro** entradas do catálogo. Quando houver mais de uma, as associações são ordenadas qualitativamente por predominância muscular.
+Cada exercício pode ter de zero a **oito associações** do catálogo, ordenadas qualitativamente por predominância. O limite não é uma meta, não representa percentuais e não exige preencher todas as posições. A interface apresenta as três primeiras como resumo e mantém as demais recolhidas em “Ver todas (N)”; o mapa destaca uma classificação por vez.
 
-O limite máximo de oito é de dados e não de exibição simultânea. Não representa limite fisiológico nem percentual de ativação; a clareza visual é preservada pelo destaque de uma região por vez e pela divulgação progressiva da lista. A ausência de associação também é válida quando não houver predominância muscular pertinente ou quando a evidência for insuficiente.
 
 ## Autorização de ampliação do catálogo
 
@@ -190,3 +189,44 @@ Foi acrescentado **Tibial posterior** como classificação própria. É um músc
 A classificação **Dorsiflexores do tornozelo** permanece como grupo funcional, incluindo tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. **Fibulares** permanece como grupo, com fibular longo e curto. O catálogo passa de 38 para **39 classificações**.
 
 A musculatura intrínseca do pé, embora visualmente organizada em quatro camadas plantares e uma região dorsal própria, permanece como detalhamento anatômico complementar nesta etapa, sem classificação primária coletiva. A grande quantidade de músculos pequenos e a baixa especificidade de muitos exercícios gerais não justificam uma entrada adicional neste momento. Extensores curtos, interósseos, lumbricais, abdutores e flexores curtos dos dedos podem ser mostrados como estruturas contextuais quando o exercício exigir. Nenhuma associação é aplicada automaticamente aos exercícios existentes.
+
+
+## Escopos anatômicos aprovados — auditoria transversal
+
+As decisões abaixo fecham as pendências de composição e nomenclatura. Elas refinam o escopo das entradas existentes; não criam associações automáticas para exercícios.
+
+### Adutores do quadril
+
+Composição canônica do grupo para o mapa: **adutor longo, adutor curto, adutor magno, grácil e pectíneo**. O pectíneo tem ações combinadas de flexão e adução, mas permanece incluído no grupo por sua posição e contribuição adutora. O obturador externo permanece como estrutura complementar dos rotadores laterais profundos; sua ação adutora secundária não o torna componente do destaque coletivo nesta taxonomia.
+
+### Iliopsoas
+
+A antiga classificação **Flexores do quadril** passa a se chamar **Iliopsoas**. Seu escopo é o músculo psoas maior e o músculo ilíaco. O psoas menor, quando presente, não integra o destaque principal. Reto femoral e tensor da fáscia lata permanecem nas próprias classificações; sartório, pectíneo, adutores e outros auxiliares podem ser descritos como participantes secundários conforme a execução, sem serem agregados ao Iliopsoas.
+
+### Dorsiflexores e fibulares
+
+- **Dorsiflexores do tornozelo:** tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro.
+- **Fibulares:** fibular longo e fibular curto.
+- O fibular terceiro pertence somente ao grupo Dorsiflexores nesta taxonomia.
+
+### Flexores do punho e dos dedos
+
+Componentes do grupo: **flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar**. O pronador redondo e o pronador quadrado pertencem a Pronadores do antebraço. Braquiorradial é flexor do cotovelo, não componente deste grupo.
+
+### Extensores do punho e dos dedos
+
+Componentes do grupo: **extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador**. Braquiorradial, supinador e ancôneo não integram o grupo. O abdutor longo do polegar também não integra a classificação, pois sua ação principal é abdução do polegar.
+
+### Grupos e músculos individuais
+
+Não associar simultaneamente uma classificação coletiva e um músculo que já seja componente dela para representar a mesma participação no mesmo exercício. A exceção exige justificativa explícita de que a associação representa uma função/região distinta, e não duplicação do mesmo tecido. Exemplos: não combinar Iliopsoas com uma descrição duplicada de psoas maior; não combinar Adutores do quadril com adutor longo como duas associações equivalentes.
+
+### Outros grupos mantidos
+
+- **Manguito rotador:** supraespinal, infraespinal, redondo menor e subescapular. O redondo maior permanece independente.
+- **Romboides:** romboide maior e romboide menor; não inclui trapézio nem levantador da escápula.
+- **Músculos eretores da espinha:** iliocostal, longuíssimo e espinal; não inclui multífidos nem quadrado lombar.
+- **Pronadores do antebraço:** pronador redondo e pronador quadrado; não inclui supinador.
+- **Dorsiflexores/Fibulares:** respeitar a separação explícita acima para evitar duplicação do fibular terceiro.
+
+A documentação dos grupos define o que o mapa destaca. Não impede que o enriquecimento descreva músculos sinergistas, estabilizadores ou ações secundárias em texto complementar.
