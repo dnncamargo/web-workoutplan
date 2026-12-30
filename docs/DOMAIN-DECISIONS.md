@@ -219,3 +219,19 @@ O conjunto “manguito rotador” permanece como contexto anatômico, não como 
 Os escopos aprovados de Adutores do quadril, Iliopsoas, grupos do antebraço, Dorsiflexores e Fibulares foram mantidos. Grácil é componente de Adutores do quadril; obturador externo permanece complementar. Tibial posterior é uma classificação própria, não um músculo complementar.
 
 A auditoria não atribui classificações automaticamente a exercícios existentes e não altera código, IDs, polígonos ou dados de produção.
+
+
+## Auditoria de cobertura por exercícios sentinela — decisão consolidada
+
+A auditoria transversal de exercícios sentinela ampliou o catálogo anatômico controlado de 43 para **45 classificações**:
+
+- **Supinador:** nova classificação individual do antebraço proximal profundo, justificada por identidade anatômica, possibilidade de destaque em vista lateral/posterolateral profunda e utilidade em exercícios de supinação resistida.
+- **Rotadores laterais profundos do quadril:** nova classificação de grupo funcional composto por piriforme, obturador interno, obturador externo, gêmeo superior, gêmeo inferior e quadrado femoral. Justifica-se por sua identidade funcional, camada posterior profunda e utilidade em exercícios específicos de rotação lateral resistida.
+
+O obturador externo integra o grupo de rotadores laterais profundos para fins de mapeamento e continua excluído da composição de Adutores do quadril. Não associar grupo e componente para representar a mesma participação no mesmo exercício.
+
+A auditoria também avaliou exercícios de pegada e movimentos finos da mão. Os músculos intrínsecos da mão são visualmente organizáveis em compartimentos tenar, hipotênar e intermediário, mas permanecem fora do catálogo nesta rodada até que o escopo de exercícios do produto confirme demanda consistente por oposição do polegar, abdução/adução dos dedos e controle intrínseco. Flexores e extensores extrínsecos continuam cobrindo os padrões gerais de pegada e movimentos de punho/dedos.
+
+Levantador da escápula, musculatura cervical profunda/posterior, multífidos e intrínsecos do pé permanecem complementares. Deltoide e trapézio permanecem classificações únicas com sub-regiões visuais selecionáveis; não foram subdivididos no catálogo nesta rodada.
+
+A auditoria não atribuiu classificações automaticamente aos exercícios existentes e não alterou código, IDs, polígonos, migrações ou dados de produção. A matriz completa e os exercícios sentinela estão documentados em [ANATOMICAL-VISUAL-INVENTORY.md](ANATOMICAL-VISUAL-INVENTORY.md).
