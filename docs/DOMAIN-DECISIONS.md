@@ -136,3 +136,13 @@ A classificação **Glúteo médio e mínimo** foi dividida em **Glúteo médio*
 Foi acrescentado **Tensor da fáscia lata** como classificação própria. É um músculo superficial anterolateral, com ventre identificável e continuidade pelo trato iliotibial; sua participação em abdução, flexão e rotação medial do quadril e estabilização funcional justifica destaque independente.
 
 O catálogo passa de 30 para **32 classificações**. Adutores do quadril e Flexores do quadril permanecem como grupos. Rotadores laterais profundos (piriforme, obturadores, gêmeos e quadrado femoral) permanecem complementares nesta revisão, sem criar uma classificação coletiva adicional. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+
+## Revisão do catálogo — coxas e pernas
+
+As classificações coletivas **Quadríceps femoral**, **Isquiotibiais** e **Tríceps sural** foram desmembradas para refletir músculos com identidade anatômica, camada e possibilidade de destaque visual próprios:
+
+- Quadríceps femoral → Reto femoral, Vasto lateral, Vasto medial e Vasto intermédio.
+- Isquiotibiais → Bíceps femoral, Semitendíneo e Semimembranáceo.
+- Tríceps sural → Gastrocnêmio e Sóleo.
+
+O catálogo passa de 32 para **38 classificações**. As cabeças medial e lateral do gastrocnêmio permanecem sub-regiões do mesmo músculo. Plantar, sartório, grácil e poplíteo permanecem complementares nesta revisão. Dorsiflexores do tornozelo e fibulares permanecem grupos, com seus músculos componentes descritos na matriz visual. Nenhuma associação é aplicada automaticamente a exercícios existentes.
