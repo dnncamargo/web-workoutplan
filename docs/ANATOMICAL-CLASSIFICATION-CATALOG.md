@@ -35,16 +35,16 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 13 | Antebraços | Flexores do punho e dos dedos |
 | 14 | Antebraços | Extensores do punho e dos dedos |
 | 15 | Antebraços | Pronadores do antebraço |
-| 13 | Quadril | Glúteo máximo |
-| 14 | Quadril | Glúteo médio e mínimo |
-| 15 | Quadril | Adutores do quadril |
-| 16 | Quadril | Flexores do quadril |
-| 17 | Coxas | Quadríceps femoral |
-| 18 | Coxas | Isquiotibiais |
-| 19 | Pernas | Tríceps sural |
-| 20 | Pernas | Dorsiflexores do tornozelo |
-| 21 | Pernas | Fibulares |
-| 22 | Tronco lateral | Quadrado lombar |
+| 16 | Quadril | Glúteo máximo |
+| 17 | Quadril | Glúteo médio e mínimo |
+| 18 | Quadril | Adutores do quadril |
+| 19 | Quadril | Flexores do quadril |
+| 20 | Coxas | Quadríceps femoral |
+| 21 | Coxas | Isquiotibiais |
+| 22 | Pernas | Tríceps sural |
+| 23 | Pernas | Dorsiflexores do tornozelo |
+| 24 | Pernas | Fibulares |
+| 25 | Tronco lateral | Quadrado lombar |
 
 ## Limite de associações por exercício
 
@@ -60,7 +60,7 @@ O limite também orienta a granularidade do catálogo: classificações devem ag
 
 ## Inventário anatômico visual — próxima etapa
 
-Antes da implementação, cada uma das 22 entradas deverá receber uma ficha anatômica com:
+Antes da implementação, cada uma das 25 entradas deverá receber uma ficha anatômica com:
 - definição e escopo da unidade representada;
 - músculos componentes (quando for um grupo);
 - estruturas incluídas e excluídas para evitar sobreposição com outras entradas;
