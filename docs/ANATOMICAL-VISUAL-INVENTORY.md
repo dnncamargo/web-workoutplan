@@ -73,9 +73,9 @@ O grupo funcional é geralmente composto por adutor longo, curto e magno, gráci
 
 A classificação combinada é a base aprovada. Se a representação em camadas não permitir reconhecer as duas estruturas com clareza, ou se a separação trouxer utilidade própria para mapear exercícios, glúteo médio e mínimo podem virar classificações separadas.
 
-### 6. Manguito rotador
+### 6. Manguito rotador — conjunto anatômico, não classificação associável
 
-É um grupo de quatro músculos com inserções e posições diferentes. A representação exige vista posterior e uma camada anterior profunda para o subescapular.
+O conjunto é composto por supraespinal, infraespinal, redondo menor e subescapular, agora representados como quatro classificações individuais. A representação exige vista posterior profunda para os três primeiros e vista anterior profunda para o subescapular.
 
 ## Exercícios sentinela para testar cobertura
 
@@ -535,7 +535,7 @@ As referências sustentam anatomia, relações e camadas. A licença de cada ima
 4. **Coxa posterior profunda:** semimembranáceo, profundo ao semitendíneo em parte de sua extensão; distinguir cabeça longa e curta do bíceps femoral como detalhes da mesma classificação.
 5. **Coxa medial:** adutores em planos superficial e profundo; grácil e sartório como referências superficiais.
 6. **Perna posterior superficial:** gastrocnêmio, com cabeças medial e lateral, e sóleo profundo/proximalmente coberto pelo gastrocnêmio.
-7. **Perna posterior profunda:** poplíteo, tibial posterior, flexor longo dos dedos e flexor longo do hálux como estruturas complementares.
+7. **Perna posterior profunda:** poplíteo, flexor longo dos dedos e flexor longo do hálux como estruturas complementares; tibial posterior tem classificação própria e deve ser destacado separadamente.
 8. **Perna anterior:** tibial anterior, extensores longos dos dedos e do hálux e fibular terceiro.
 9. **Perna lateral:** fibular longo e curto, com seus trajetos atrás do maléolo lateral.
 
