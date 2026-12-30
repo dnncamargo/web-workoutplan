@@ -128,3 +128,11 @@ A classificação ampla **Musculatura abdominal** foi substituída por quatro en
 A separação é justificada pela identidade anatômica, orientação das fibras, profundidade e possibilidade de representação em camadas coloridas distintas. O catálogo passa de 27 para **30 classificações**.
 
 O quadrado lombar já possui classificação própria e permanece distinto dos eretores da espinha. O psoas maior continua contemplado em Flexores do quadril/Iliopsoas. Multífidos, piramidal do abdome e diafragma permanecem complementares nesta revisão. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+
+## Revisão do catálogo — quadril e glúteos
+
+A classificação **Glúteo médio e mínimo** foi dividida em **Glúteo médio** e **Glúteo mínimo**. A distinção é representável em camadas: o médio é superficial ao mínimo, e ambos têm identidade anatômica e funções próprias, embora atuem em sinergia na abdução e estabilização pélvica.
+
+Foi acrescentado **Tensor da fáscia lata** como classificação própria. É um músculo superficial anterolateral, com ventre identificável e continuidade pelo trato iliotibial; sua participação em abdução, flexão e rotação medial do quadril e estabilização funcional justifica destaque independente.
+
+O catálogo passa de 30 para **32 classificações**. Adutores do quadril e Flexores do quadril permanecem como grupos. Rotadores laterais profundos (piriforme, obturadores, gêmeos e quadrado femoral) permanecem complementares nesta revisão, sem criar uma classificação coletiva adicional. Nenhuma associação é aplicada automaticamente a exercícios existentes.
