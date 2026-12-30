@@ -139,3 +139,79 @@ A matriz deixa de pressupor pranchas de corpo inteiro. Para cada classificação
 7. referência anatômica e situação de licença do material candidato.
 
 A matriz deve ser construída por região, podendo usar mais de uma ilustração para a mesma classificação quando isso melhorar a clareza.
+
+## Matriz visual — ombros e cintura escapular
+
+**Escopo desta etapa:** deltoide, trapézio, manguito rotador e romboides, já presentes no catálogo-base. A matriz considera recortes regionais ampliados, ilustração colorida e camadas superficiais/profundas. Estruturas adicionais identificadas durante a análise são registradas como candidatas, não como entradas aprovadas automaticamente.
+
+### Visão geral da região
+
+A região deve ser representada por pelo menos três recortes complementares:
+
+1. **Ombro anterior e lateral:** deltoide anterior e médio, contorno do ombro e transição para o braço.
+2. **Ombro posterior e escápula superficial:** deltoide posterior e trapézio, com contexto da escápula.
+3. **Ombro posterior profundo / escápula exposta:** remoção visual seletiva de camadas superficiais para mostrar manguito rotador e romboides.
+4. **Ombro anterior profundo:** vista específica para o subescapular na face anterior da escápula. Pode ser um recorte separado, sem necessidade de representar todo o tórax.
+
+### Matriz por classificação
+
+| Classificação atual | Componentes e subdivisões visualmente relevantes | Recorte, vista e camada | Clareza e sobreposição | Recomendação para o catálogo |
+|---|---|---|---|---|
+| Músculo deltoide | Porções anterior, média/lateral e posterior. As três porções pertencem ao mesmo músculo, mas ocupam faces distintas e podem ser coloridas separadamente. | Ombro ampliado; vistas anterior, lateral e posterior; camada superficial. | Boa distinção entre as porções em vistas combinadas. Uma única vista não mostra todas com a mesma clareza. O deltoide cobre parte dos músculos profundos do ombro. | Manter a entrada atual como grupo por enquanto; representar as três porções como sub-regiões visuais selecionáveis. Reavaliar entradas separadas se a experiência de mapa e os exercícios sentinela demonstrarem utilidade própria. |
+| Trapézio | Porções superior, média e inferior. | Recorte posterior da nuca, cintura escapular e dorso superior; camada superficial. | As porções podem ser diferenciadas por orientação e localização, embora sejam contínuas e formem um único músculo. Cobre os romboides e parte da musculatura profunda escapular. | Manter uma entrada de catálogo com três sub-regiões visuais. Não criar três classificações apenas porque as porções podem ser coloridas separadamente; exigir utilidade real para distinguir exercícios. |
+| Manguito rotador | Supraespinal, infraespinal, redondo menor e subescapular. | Recorte posterior profundo com deltoide/trapézio removidos seletivamente; recorte anterior profundo para o subescapular. | Os quatro músculos têm posições anatômicas distinguíveis em ilustrações adequadas. Supraespinal, infraespinal e redondo menor aparecem na face posterior; subescapular exige outra face/camada. | Manter a classificação coletiva como entrada-base, mas representar cada um dos quatro componentes separadamente nas camadas profundas. Avaliar subdivisão do catálogo após testar exercícios sentinela de rotação interna/externa e abdução. |
+| Romboides | Romboide menor e romboide maior. | Recorte posterior da escápula; camada profunda, após afastar/remover o trapézio. | Podem ser diferenciados pela posição superior/inferior e pelas inserções na borda medial da escápula. Não são adequadamente identificáveis na vista superficial intacta. | Manter a classificação coletiva; representar os dois componentes em camada profunda. Subdividir apenas se houver utilidade demonstrável no mapeamento de exercícios. |
+
+### Estruturas adjacentes identificadas — candidatas para avaliação
+
+Estas estruturas aparecem na região e podem ter valor informativo, mas não passam a integrar o catálogo automaticamente:
+
+| Estrutura | Possibilidade visual | Tratamento nesta etapa |
+|---|---|---|
+| Serrátil anterior | Pode ser mostrado em vista lateral/anterior, com digitizações sobre as costelas e relação com a borda medial da escápula. | Candidato a nova classificação. Avaliar exercícios de protração/controle escapular e se a região merece destaque próprio. |
+| Levantador da escápula | Visível em recorte posterior profundo, entre região cervical e ângulo superior da escápula. | Manter como detalhe anatômico complementar por enquanto; avaliar utilidade independente antes de incluir no catálogo. |
+| Redondo maior | Estrutura distinta, inferior ao redondo menor e próxima ao latíssimo do dorso. | Não incorporar ao manguito rotador. Manter como estrutura complementar nesta etapa; avaliar catálogo conforme cobertura de exercícios. |
+| Peitoral menor | Músculo anterior profundo, relacionado ao processo coracoide e às costelas. | Candidato complementar; não confundir com peitoral maior. Avaliar necessidade de classificação própria em exercícios específicos. |
+| Coracobraquial | Estrutura anterior do braço proximal, próxima à axila. | Fora do escopo principal do mapa de ombro nesta etapa; pode aparecer como contexto anatômico sem classificação própria. |
+
+### Regras de composição das ilustrações
+
+- A ilustração superficial não deve pintar estruturas profundas como se estivessem expostas. A camada profunda deve indicar visualmente a remoção ou transparência seletiva da estrutura sobreposta.
+- O deltoide deve poder ser destacado sem ocultar a relação espacial com o manguito rotador; a camada profunda deve mostrar o que fica sob ele.
+- O trapézio deve ser removível/ocultável na vista posterior profunda para revelar os romboides e estruturas escapulares adjacentes.
+- O manguito rotador deve ter uma representação posterior e outra anterior profunda; não tentar mostrar os quatro músculos em uma única vista impossível.
+- As porções do deltoide e do trapézio podem ser coloridas em tons distinguíveis, preservando uma cor-base coerente por músculo/classificação e uma cor de seleção para o estado ativo do mapa.
+- As ilustrações devem manter referências ósseas discretas (clavícula, acrômio, espinha e borda da escápula, cabeça do úmero) para orientar o usuário, sem competir visualmente com os músculos.
+
+### Exercícios sentinela para validar esta região
+
+| Exercício/padrão | Associações a testar | O que a representação precisa demonstrar |
+|---|---|---|
+| Elevação lateral | Deltoide, com predominância da porção média/lateral | Possibilidade de destacar a porção média sem criar obrigatoriamente uma nova entrada de catálogo. |
+| Elevação frontal | Deltoide, com predominância da porção anterior | Distinção da porção anterior em relação à porção média. |
+| Crucifixo inverso / reverse fly | Deltoide posterior; romboides e trapézio podem ser complementares conforme execução | Separar a musculatura posterior do ombro dos retratores escapulares. |
+| Encolhimento | Trapézio, com ênfase superior | Mostrar a porção superior sem sugerir que todo o trapézio é igualmente predominante. |
+| Remada com retração escapular | Romboides e trapézio, conforme execução | Diferenciar romboides profundos do trapézio superficial. |
+| Rotação externa do ombro | Manguito rotador, especialmente infraespinal e redondo menor | Verificar se o mapa coletivo informa o suficiente ou se a subdivisão seria útil. |
+| Rotação interna do ombro | Manguito rotador, especialmente subescapular, além de outros motores | Validar a necessidade da vista anterior profunda e a utilidade de distinguir subescapular. |
+| Desenvolvimento de ombros | Deltoide; tríceps e outras estruturas podem aparecer como complementares conforme execução | Verificar se a associação principal permanece compreensível e visualmente limpa. |
+
+A ordem final das associações de cada exercício deve ser definida pelo enriquecimento considerando a execução concreta; a tabela acima lista alvos de validação, não atribuições finais nem percentuais.
+
+### Referências consultadas para esta matriz
+
+- [TeachMeAnatomy — Intrinsic Muscles of the Shoulder](https://teachmeanatomy.info/upper-limb/muscles/shoulder/intrinsic./): organização dos músculos intrínsecos do ombro, deltoide e quatro componentes do manguito rotador.
+- [OpenStax — Muscles of the Pectoral Girdle and Upper Limbs](https://openstax.org/books/anatomy-and-physiology-2e/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs): grupos musculares da cintura escapular e relação do manguito rotador com a articulação do ombro.
+- [Kenhub — Shoulder Muscles](https://www.kenhub.com/en/library/anatomy/shoulder-muscles): distinção entre camadas superficiais e profundas e localização dos romboides profundos ao trapézio.
+- [StatPearls / NCBI — Anatomy, Shoulder and Upper Limb, Shoulder](https://www.ncbi.nlm.nih.gov/books/NBK536933/): componentes e funções dos músculos intrínsecos do ombro.
+- [Hospital for Special Surgery — Shoulder Muscle Anatomy](https://www.hss.edu/health-library/move-better/shoulder-muscle-anatomy): visão geral clínica dos músculos do manguito rotador, deltoide e estabilizadores escapulares.
+
+As fontes acima fundamentam a identificação e as relações anatômicas. Não definem licença para reutilização de imagens. A seleção de assets e seus direitos de uso será verificada separadamente antes de qualquer incorporação ao produto.
+
+### Resultado desta etapa
+
+- As quatro classificações atuais permanecem no catálogo-base nesta revisão.
+- Deltoide e trapézio terão sub-regiões visuais, sem subdivisão imediata das entradas do catálogo.
+- Manguito rotador e romboides terão componentes distinguíveis em camadas profundas.
+- Serrátil anterior fica registrado como candidato prioritário para avaliação de nova entrada.
+- Nenhuma associação é aplicada automaticamente a exercícios existentes; nenhum polígono, ID definitivo ou migração é implementado nesta etapa.
