@@ -63,6 +63,8 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 41 | Tronco lateral | Quadrado lombar |
 | 42 | Perna posterior profunda | Tibial posterior |
 | 43 | Pescoço | Esternocleidomastoideo |
+| 44 | Antebraços | Supinador |
+| 45 | Quadril | Rotadores laterais profundos do quadril |
 
 ## Limite de associações por exercício
 
@@ -250,3 +252,15 @@ O conjunto continua podendo aparecer como contexto anatômico chamado “manguit
 Foi acrescentado **Esternocleidomastoideo** como classificação própria. É um músculo superficial do pescoço, com ventre e limites reconhecíveis em vista anterolateral, e tem utilidade informativa para exercícios de flexão, inclinação lateral e rotação cervical. A inclusão não cria classificações genéricas para toda a musculatura cervical profunda.
 
 O catálogo passa de 39 para **43 classificações**: a substituição de uma entrada coletiva por quatro individuais acrescenta três, e o esternocleidomastoideo acrescenta uma.
+
+
+## Ampliação aprovada — auditoria por exercícios sentinela
+
+A auditoria de cobertura por exercícios sentinela identificou duas lacunas com utilidade própria e representação visual viável. O catálogo passa de 43 para **45 classificações**:
+
+- **Supinador (#44):** músculo individual do compartimento posterior profundo do antebraço proximal, com trajeto oblíquo em torno do terço proximal do rádio. Exige vista lateral/posterolateral profunda, com referências ao rádio, ulna e cotovelo. A supinação resistida é um padrão sentinela específico; a contribuição do bíceps varia com a posição do cotovelo. Não integra os extensores do punho e dos dedos.
+- **Rotadores laterais profundos do quadril (#45):** grupo funcional formado por piriforme, obturador interno, obturador externo, gêmeo superior, gêmeo inferior e quadrado femoral. Exige vista posterior profunda do quadril, após afastar glúteo máximo, médio e mínimo conforme necessário. O grupo é útil para exercícios específicos de rotação lateral resistida e deve permanecer distinto das classificações glúteas superficiais.
+
+O obturador externo integra este grupo funcional para fins de representação dos rotadores laterais profundos; isso não altera a decisão de não incluí-lo em Adutores do quadril. A associação simultânea de um músculo componente e do grupo não deve ocorrer para representar a mesma participação no mesmo exercício.
+
+A inclusão não autoriza atribuições automáticas a exercícios existentes. A IA só poderá propor essas classificações após análise da execução concreta e revisão humana, conforme as regras gerais do enriquecimento.
