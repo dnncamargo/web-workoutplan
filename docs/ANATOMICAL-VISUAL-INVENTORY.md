@@ -451,3 +451,65 @@ As referências sustentam a anatomia e a organização das camadas. A licença d
 - Psoas maior permanece contemplado em Flexores do quadril/Iliopsoas, sem duplicação.
 - Multífidos, piramidal do abdome, diafragma, psoas menor e intercostais permanecem complementares nesta revisão.
 - Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
+
+## Matriz visual — quadril e glúteos
+
+**Escopo:** região glútea superficial e profunda, face anterolateral do quadril, parede medial da coxa e flexores profundos do quadril. Usar recortes regionais coloridos, com vistas posterior, lateral, anterior e medial, além de camadas sobrepostas quando necessário.
+
+### Organização dos recortes
+
+1. **Glúteo posterior superficial:** glúteo máximo, com sacro, ílio, fêmur proximal e trato iliotibial como referências.
+2. **Glúteo posterior/lateral intermediário:** glúteo médio após afastar o máximo; vista lateral pode mostrar parte do médio sem remoção completa.
+3. **Glúteo lateral profundo:** glúteo mínimo após afastar o glúteo médio.
+4. **Quadril anterolateral superficial:** tensor da fáscia lata, desde a crista ilíaca/espinha ilíaca anterossuperior até sua continuidade no trato iliotibial.
+5. **Coxa medial:** grupo adutor em vista anterior-medial, com adutor longo, curto, magno, grácil e obturador externo identificáveis como componentes do grupo.
+6. **Quadril anterior profundo:** iliopsoas, com psoas maior e ilíaco convergindo para o tendão comum; manter a referência ao compartimento lombar e à fossa ilíaca.
+7. **Quadril posterior profundo:** rotadores laterais profundos como contexto anatômico complementar, abaixo do glúteo mínimo.
+
+### Matriz por classificação
+
+| Classificação | Componentes anatômicos | Recorte, vista e camada | Clareza e sobreposição | Decisão |
+|---|---|---|---|---|
+| Glúteo máximo | Glúteo máximo bilateral. | Região glútea posterior, vista posterior; camada superficial. | Grande ventre superficial que forma o contorno da nádega; cobre parte do glúteo médio e os rotadores profundos. | Manter entrada própria; não fundir com os abdutores profundos. |
+| Glúteo médio | Glúteo médio bilateral, com porções/fibras anterior, média e posterior como detalhes visuais. | Vista lateral e posterior; camada intermediária, após afastar parcialmente o máximo. | Músculo em leque, superficial ao mínimo; parte anterior pode ser vista lateralmente sem remover todo o máximo. | **Entrada própria**, separada do mínimo pela camada e pela possibilidade de destaque individual. |
+| Glúteo mínimo | Glúteo mínimo bilateral. | Vista lateral/posterior oblíqua; camada profunda, após afastar o médio. | Menor e profundo ao médio, com ventre e inserção próprios no trocânter maior. | **Entrada própria**, separada do médio; não exigir subdivisão por porções nesta etapa. |
+| Tensor da fáscia lata | Tensor da fáscia lata bilateral. | Vista anterior-lateral do quadril e coxa proximal; camada superficial. | Pequeno ventre muscular anterolateral, próximo à espinha ilíaca anterossuperior, continuando no trato iliotibial. É distinguível do glúteo médio e do máximo. | **Nova entrada própria.** O trato iliotibial é estrutura fascial, não parte muscular a colorir como ventre. |
+| Adutores do quadril | Adutor longo, curto e magno; grácil e obturador externo como componentes do compartimento medial. | Vista medial/anterior-medial da coxa; camadas superficial e profunda. | Componentes individualizáveis em atlas por dissecção/camadas, mas a classificação coletiva mantém boa utilidade para o mapa geral de adução. | Manter grupo nesta etapa; detalhar músculos como sub-regiões, sem multiplicar entradas. |
+| Flexores do quadril | Iliopsoas (psoas maior e ilíaco) como principal conjunto profundo; outros músculos podem auxiliar conforme o exercício, sem serem automaticamente incorporados ao grupo. | Vista anterior profunda do quadril, com extensão para parede posterior abdominal. | Psoas maior e ilíaco são músculos separados que convergem em tendão comum; o reto femoral e sartório são músculos distintos e não devem ser confundidos com o iliopsoas. | Manter grupo; especificar iliopsoas como componente principal. Não criar entrada duplicada para psoas maior. |
+| Rotadores laterais profundos (complementar) | Piriforme, obturador interno, obturador externo, gêmeos superior/inferior e quadrado femoral. | Vista posterior profunda, abaixo do glúteo mínimo; algumas estruturas exigem vista pélvica/interna. | Músculos pequenos, próximos e sobrepostos; piriforme é referência anatômica importante. A distinção individual é possível em atlas, mas requer detalhe de dissecção maior que o necessário para o mapa geral atual. | Manter como contexto complementar, sem entrada de catálogo nesta revisão. |
+
+### Exercícios sentinela para validar quadril e glúteos
+
+| Exercício/padrão | Associações a testar | Questão visual |
+|---|---|---|
+| Hip thrust / extensão de quadril | Glúteo máximo | Destacar o máximo sem sugerir que médio/mínimo são os principais motores. |
+| Agachamento | Glúteo máximo, adutores e quadríceps conforme profundidade, postura e execução | Evitar atribuição fixa a partir apenas do nome do exercício. |
+| Abdução de quadril em pé/deitado | Glúteo médio, mínimo e tensor da fáscia lata | Demonstrar proximidade e distinção das três estruturas; predominância depende da posição e trajetória. |
+| Abdução de quadril na polia | Glúteo médio/mínimo e tensor da fáscia lata | A vista lateral permite diferenciar ventre do TFL e glúteos. |
+| Caminhada lateral com faixa | Glúteo médio/mínimo e tensor da fáscia lata | Representar estabilização pélvica e abdução sem tratar o trato iliotibial como músculo. |
+| Adução de quadril na máquina/polia | Adutores do quadril | Mostrar o compartimento medial como grupo, com músculos superficiais e profundos. |
+| Cadeira adutora | Adutores do quadril | Manter a classificação coletiva e não criar uma entrada por músculo adutor. |
+| Elevação de joelhos / flexão de quadril | Flexores do quadril, com participação do iliopsoas e reto femoral conforme execução | Diferenciar o iliopsoas profundo do reto femoral anterior. |
+| Rotação externa do quadril | Rotadores laterais profundos como possíveis participantes | Manter como detalhe complementar, sem associação automática a todos os exercícios de rotação externa. |
+
+As associações são hipóteses de validação visual, não prescrições nem atribuições finais. A ordem deve considerar a execução concreta, amplitude, posição da pelve, rotação e trajetória do membro.
+
+### Referências anatômicas consultadas
+
+- [TeachMeAnatomy — Muscles of the Gluteal Region](https://teachmeanatomy.info/Lower-limb/Muscles/Gluteal-region/): glúteos superficiais, tensor da fáscia lata e rotadores laterais profundos; camadas e funções.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Gluteus Medius Muscle](https://www.ncbi.nlm.nih.gov/books/NBK557509/): relações em camadas entre glúteo máximo, médio e mínimo e estabilização pélvica.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Gluteus Minimus Muscle](https://www.ncbi.nlm.nih.gov/books/NBK556144/): posição profunda do mínimo, ação abdutora e estabilizadora.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Tensor Fasciae Latae Muscle](https://www.ncbi.nlm.nih.gov/books/NBK499870/): localização anterolateral, continuidade no trato iliotibial e funções do tensor.
+- [TeachMeAnatomy — Muscles in the Medial Compartment of the Thigh](https://teachmeanatomy.info/lower-limb/muscles/thigh/medial-compartment/): componentes do grupo adutor e organização do compartimento medial.
+- [TeachMeAnatomy — Muscles in the Anterior Compartment of the Thigh](https://teachmeanatomy.info/lower-limb/muscles/thigh/anterior-compartment/): iliopsoas, psoas maior e ilíaco na região anterior do quadril.
+- [NCBI Bookshelf — Anatomy, Bony Pelvis and Lower Limb: Piriformis Muscle](https://www.ncbi.nlm.nih.gov/books/NBK519497/): posição profunda do piriforme e relações anatômicas.
+
+As referências sustentam anatomia, relações e camadas. A licença de cada imagem candidata deve ser verificada separadamente antes de incorporação ao aplicativo.
+
+### Resultado desta etapa
+
+- Glúteo médio e glúteo mínimo passam a ser classificações separadas.
+- Tensor da fáscia lata é acrescentado como classificação própria.
+- Catálogo ampliado de 30 para **32 classificações**.
+- Adutores e flexores do quadril permanecem grupos; rotadores laterais profundos ficam como contexto complementar.
+- Nenhuma associação foi aplicada automaticamente a exercícios existentes; nenhum código, polígono, ID definitivo ou dado de produção foi alterado.
