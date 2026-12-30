@@ -712,3 +712,33 @@ A interface não deve reduzir nem alterar o conjunto de associações persistida
 - Confirmar que os oito lugares são um máximo e não um objetivo do agente: evidência insuficiente deve produzir menos associações, inclusive zero.
 
 Nenhuma associação foi atribuída automaticamente a exercícios cadastrados. A auditoria não altera IDs, polígonos, código ou dados de produção.
+
+
+## Fechamento da auditoria transversal — escopos aprovados
+
+Esta seção substitui qualquer formulação anterior marcada como “proposta”, “a confirmar” ou “pendente” sobre os grupos abaixo.
+
+| Classificação | Componentes incluídos | Exclusões/limites |
+|---|---|---|
+| Adutores do quadril | Adutor longo, adutor curto, adutor magno, grácil e pectíneo. | Obturador externo fica como estrutura complementar dos rotadores laterais profundos. |
+| Iliopsoas | Psoas maior e ilíaco. | Substitui o nome amplo “Flexores do quadril”. Psoas menor, quando presente, não integra o destaque. Reto femoral, tensor da fáscia lata e demais auxiliares mantêm identidade própria ou complementar. |
+| Dorsiflexores do tornozelo | Tibial anterior, extensor longo do hálux, extensor longo dos dedos e fibular terceiro. | Fibular terceiro não entra em Fibulares. |
+| Fibulares | Fibular longo e fibular curto. | Não inclui fibular terceiro. |
+| Flexores do punho e dos dedos | Flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. | Exclui pronador redondo, pronador quadrado e braquiorradial. |
+| Extensores do punho e dos dedos | Extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. | Exclui braquiorradial, supinador, ancôneo e abdutor longo do polegar. |
+| Pronadores do antebraço | Pronador redondo e pronador quadrado. | Supinador não integra o grupo. |
+| Manguito rotador | Supraespinal, infraespinal, redondo menor e subescapular. | Redondo maior é classificação independente. |
+| Romboides | Romboide maior e romboide menor. | Não inclui trapézio nem levantador da escápula. |
+| Músculos eretores da espinha | Iliocostal, longuíssimo e espinal. | Não inclui multífidos nem quadrado lombar. |
+
+### Regra de associação sem duplicação
+
+A associação de um grupo e de um músculo componente para representar a mesma participação no mesmo exercício é considerada duplicação e deve ser evitada. Uma exceção requer justificativa explícita de função/região distinta. A regra vale igualmente para grupos e músculos individuais em todas as regiões do catálogo.
+
+### Implicações visuais
+
+- A seleção de qualquer associação destaca uma única classificação por vez.
+- A lista mantém até oito associações na mesma taxonomia; o resumo mostra as três primeiras e recolhe as demais.
+- A ordem indica predominância qualitativa; não usar cor, tamanho ou saturação como escala de ativação.
+- Os músculos auxiliares podem aparecer em contexto anatômico sem serem pintados como parte do grupo ou promovidos a associação principal.
+
