@@ -21,30 +21,32 @@ Este documento define o catálogo controlado de classificações musculares do W
 | # | Região | Classificação |
 |---:|---|---|
 | 1 | Peitoral | Peitoral maior |
-| 2 | Abdômen | Musculatura abdominal |
-| 3 | Costas | Latíssimo do dorso |
-| 4 | Costas | Trapézio |
-| 5 | Costas | Romboides |
-| 6 | Costas | Músculos eretores da espinha |
-| 7 | Ombros | Músculo deltoide |
-| 8 | Ombros | Manguito rotador |
-| 9 | Braços | Bíceps braquial |
-| 10 | Braços | Músculo braquial |
-| 11 | Braços | Braquiorradial |
-| 12 | Braços | Tríceps braquial |
-| 13 | Antebraços | Flexores do punho e dos dedos |
-| 14 | Antebraços | Extensores do punho e dos dedos |
-| 15 | Antebraços | Pronadores do antebraço |
-| 16 | Quadril | Glúteo máximo |
-| 17 | Quadril | Glúteo médio e mínimo |
-| 18 | Quadril | Adutores do quadril |
-| 19 | Quadril | Flexores do quadril |
-| 20 | Coxas | Quadríceps femoral |
-| 21 | Coxas | Isquiotibiais |
-| 22 | Pernas | Tríceps sural |
-| 23 | Pernas | Dorsiflexores do tornozelo |
-| 24 | Pernas | Fibulares |
-| 25 | Tronco lateral | Quadrado lombar |
+| 2 | Tórax lateral | Serrátil anterior |
+| 3 | Abdômen | Musculatura abdominal |
+| 4 | Costas | Latíssimo do dorso |
+| 5 | Costas | Trapézio |
+| 6 | Costas | Romboides |
+| 7 | Costas | Músculos eretores da espinha |
+| 8 | Costas | Redondo maior |
+| 9 | Ombros | Músculo deltoide |
+| 10 | Ombros | Manguito rotador |
+| 11 | Braços | Bíceps braquial |
+| 12 | Braços | Músculo braquial |
+| 13 | Braços | Braquiorradial |
+| 14 | Braços | Tríceps braquial |
+| 15 | Antebraços | Flexores do punho e dos dedos |
+| 16 | Antebraços | Extensores do punho e dos dedos |
+| 17 | Antebraços | Pronadores do antebraço |
+| 18 | Quadril | Glúteo máximo |
+| 19 | Quadril | Glúteo médio e mínimo |
+| 20 | Quadril | Adutores do quadril |
+| 21 | Quadril | Flexores do quadril |
+| 22 | Coxas | Quadríceps femoral |
+| 23 | Coxas | Isquiotibiais |
+| 24 | Pernas | Tríceps sural |
+| 25 | Pernas | Dorsiflexores do tornozelo |
+| 26 | Pernas | Fibulares |
+| 27 | Tronco lateral | Quadrado lombar |
 
 ## Limite de associações por exercício
 
@@ -116,3 +118,15 @@ A revisão visual regional acrescenta três entradas ao catálogo, totalizando *
 - O braquiorradial não deve ser classificado como extensor do punho: sua ação relevante é a flexão do cotovelo.
 
 O braquial, braquiorradial e pronadores passam a ser entradas do catálogo por terem identidade anatômica própria, representação visual viável e utilidade informativa. Não se criam entradas separadas para coracobraquial, ancôneo ou supinador nesta revisão; permanecem como estruturas complementares, sujeitas a reavaliação se a cobertura futura justificar.
+
+
+## Ampliação aprovada — tórax e costas
+
+A matriz visual de tórax e costas acrescenta duas entradas ao catálogo, totalizando **27 classificações**:
+
+- **Serrátil anterior:** músculo individual da parede torácica lateral, com digitizações costais visualmente reconhecíveis e inserção na face costal da borda medial da escápula. Tem função relevante na protração, rotação superior e estabilização da escápula; justifica destaque próprio.
+- **Redondo maior:** músculo individual da região posterior da axila, inferior ao redondo menor e distinto do manguito rotador. Tem ventre e trajeto identificáveis em camada posterior profunda e participa de extensão, adução e rotação medial do braço; justifica associação própria em exercícios de puxada/remada quando predominante.
+
+O **peitoral menor** permanece como estrutura complementar nesta revisão: é anatomicamente distinto e pode ser mostrado em camada profunda, mas sua utilidade como alvo predominante de exercícios do catálogo geral ainda não justifica uma entrada separada. O subclávio e os músculos intercostais também permanecem fora do catálogo de mapeamento de exercícios nesta etapa.
+
+As porções clavicular e esternocostal do peitoral maior continuam como sub-regiões visuais de uma única classificação. O catálogo não cria entradas distintas apenas para separar cabeças ou porções de um mesmo músculo quando a associação ao exercício pode ser explicada pelo detalhe visual.
