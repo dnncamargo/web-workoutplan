@@ -22,31 +22,34 @@ Este documento define o catálogo controlado de classificações musculares do W
 |---:|---|---|
 | 1 | Peitoral | Peitoral maior |
 | 2 | Tórax lateral | Serrátil anterior |
-| 3 | Abdômen | Musculatura abdominal |
-| 4 | Costas | Latíssimo do dorso |
-| 5 | Costas | Trapézio |
-| 6 | Costas | Romboides |
-| 7 | Costas | Músculos eretores da espinha |
-| 8 | Costas | Redondo maior |
-| 9 | Ombros | Músculo deltoide |
-| 10 | Ombros | Manguito rotador |
-| 11 | Braços | Bíceps braquial |
-| 12 | Braços | Músculo braquial |
-| 13 | Braços | Braquiorradial |
-| 14 | Braços | Tríceps braquial |
-| 15 | Antebraços | Flexores do punho e dos dedos |
-| 16 | Antebraços | Extensores do punho e dos dedos |
-| 17 | Antebraços | Pronadores do antebraço |
-| 18 | Quadril | Glúteo máximo |
-| 19 | Quadril | Glúteo médio e mínimo |
-| 20 | Quadril | Adutores do quadril |
-| 21 | Quadril | Flexores do quadril |
-| 22 | Coxas | Quadríceps femoral |
-| 23 | Coxas | Isquiotibiais |
-| 24 | Pernas | Tríceps sural |
-| 25 | Pernas | Dorsiflexores do tornozelo |
-| 26 | Pernas | Fibulares |
-| 27 | Tronco lateral | Quadrado lombar |
+| 3 | Abdômen | Reto abdominal |
+| 4 | Abdômen | Oblíquo externo do abdome |
+| 5 | Abdômen | Oblíquo interno do abdome |
+| 6 | Abdômen | Transverso do abdome |
+| 7 | Costas | Latíssimo do dorso |
+| 8 | Costas | Trapézio |
+| 9 | Costas | Romboides |
+| 10 | Costas | Músculos eretores da espinha |
+| 11 | Costas | Redondo maior |
+| 12 | Ombros | Músculo deltoide |
+| 13 | Ombros | Manguito rotador |
+| 14 | Braços | Bíceps braquial |
+| 15 | Braços | Músculo braquial |
+| 16 | Braços | Braquiorradial |
+| 17 | Braços | Tríceps braquial |
+| 18 | Antebraços | Flexores do punho e dos dedos |
+| 19 | Antebraços | Extensores do punho e dos dedos |
+| 20 | Antebraços | Pronadores do antebraço |
+| 21 | Quadril | Glúteo máximo |
+| 22 | Quadril | Glúteo médio e mínimo |
+| 23 | Quadril | Adutores do quadril |
+| 24 | Quadril | Flexores do quadril |
+| 25 | Coxas | Quadríceps femoral |
+| 26 | Coxas | Isquiotibiais |
+| 27 | Pernas | Tríceps sural |
+| 28 | Pernas | Dorsiflexores do tornozelo |
+| 29 | Pernas | Fibulares |
+| 30 | Tronco lateral | Quadrado lombar |
 
 ## Limite de associações por exercício
 
@@ -130,3 +133,15 @@ A matriz visual de tórax e costas acrescenta duas entradas ao catálogo, totali
 O **peitoral menor** permanece como estrutura complementar nesta revisão: é anatomicamente distinto e pode ser mostrado em camada profunda, mas sua utilidade como alvo predominante de exercícios do catálogo geral ainda não justifica uma entrada separada. O subclávio e os músculos intercostais também permanecem fora do catálogo de mapeamento de exercícios nesta etapa.
 
 As porções clavicular e esternocostal do peitoral maior continuam como sub-regiões visuais de uma única classificação. O catálogo não cria entradas distintas apenas para separar cabeças ou porções de um mesmo músculo quando a associação ao exercício pode ser explicada pelo detalhe visual.
+
+
+## Revisão aprovada — abdômen e tronco profundo
+
+A classificação genérica **Musculatura abdominal** foi substituída por quatro entradas anatomicamente distinguíveis, totalizando **30 classificações** no catálogo:
+
+- **Reto abdominal:** músculo vertical anterior, com interseções tendíneas que podem ser mostradas como detalhes visuais, não como músculos separados.
+- **Oblíquo externo do abdome:** camada lateral superficial, com fibras orientadas inferomedialmente.
+- **Oblíquo interno do abdome:** camada lateral intermediária, profunda ao oblíquo externo, com orientação de fibras diferente.
+- **Transverso do abdome:** camada lateral mais profunda, com fibras predominantemente transversais; exige recorte profundo.
+
+O **quadrado lombar** já possui entrada própria no catálogo e permanece distinto dos eretores da espinha. O **psoas maior** permanece contemplado na classificação Flexores do quadril/Iliopsoas, sem duplicação nesta etapa. Multífidos, piramidal do abdome e diafragma permanecem como estruturas complementares: apesar de anatomicamente identificáveis em referências especializadas, não justificam neste momento entradas próprias para o mapa geral de exercícios.
