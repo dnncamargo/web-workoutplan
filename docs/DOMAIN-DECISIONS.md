@@ -195,3 +195,14 @@ As propostas anteriormente registradas como pendentes foram aprovadas e passam a
 - **Eretores da espinha:** iliocostal, longuíssimo e espinal; multífidos e quadrado lombar permanecem distintos.
 
 O limite de zero a oito associações e a divulgação progressiva permanecem aprovados. Essas definições não atribuem classificações automaticamente a exercícios já cadastrados e não autorizam migração de dados.
+
+
+## Auditoria de cobertura visual — ombro e pescoço
+
+A classificação coletiva **Manguito rotador** foi substituída por quatro entradas individuais: **Supraespinal, Infraespinal, Redondo menor e Subescapular**. A decisão considera que os músculos ocupam vistas/camadas distintas e têm ações relevantes diferentes, de modo que a associação coletiva poderia destacar regiões que não correspondem ao exercício. O conjunto continua sendo descrito como manguito rotador no contexto anatômico, mas não existe como uma quinta classificação associável.
+
+Foi acrescentado **Esternocleidomastoideo** como classificação individual de pescoço. Sua posição superficial anterolateral, limites visuais claros e participação em movimentos cervicais justificam destaque próprio. As cabeças esternal e clavicular permanecem sub-regiões do mesmo músculo.
+
+O catálogo passa de 39 para **43 classificações**: substituição de uma entrada coletiva por quatro individuais (+3) e inclusão do esternocleidomastoideo (+1). Deltoide permanece uma classificação com três sub-regiões selecionáveis; romboides, eretores da espinha e os grupos funcionais aprovados permanecem coletivos.
+
+Nenhuma associação foi atribuída automaticamente aos exercícios já cadastrados.
