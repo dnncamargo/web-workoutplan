@@ -6,7 +6,7 @@ Este documento organiza as decisões de produto aprovadas para orientar contrato
 
 ### Exercício
 
-Exercício tem identidade própria, separada de qualquer uso em ficha, e pode ser reutilizado em várias fichas. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Possui uma única classificação primária acadêmica, que pode ser um grupo muscular ou um músculo individual; ambos ocupam o mesmo nível, sem hierarquia obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. Não existem relações de exercício-base/variação nem uma entidade intermediária de família.
+Exercício tem identidade própria, separada de qualquer uso em ficha, e pode ser reutilizado em várias fichas. O nome é o único campo de conteúdo obrigatório; dados técnicos, anatômicos e biomecânicos são opcionais. Pode possuir de zero a quatro classificações anatômicas do catálogo controlado, ordenadas qualitativamente por predominância. Cada classificação representa um músculo individual ou grupo muscular/funcional visualmente representável; ambos ocupam o mesmo nível, sem hierarquia obrigatória. Músculos secundários/estabilizadores e articulações são dados complementares. Não existem relações de exercício-base/variação nem uma entidade intermediária de família.
 
 A execução pode ser simples ou conjugada. Um exercício conjugado continua sendo uma única identidade reutilizável e contém duas ou mais etapas internas, nomeadas e ordenadas, com instruções opcionais. Essas etapas descrevem as execuções/técnicas que compõem o exercício (por exemplo, barra e halteres); não criam exercícios independentes nem posições próprias na ficha.
 
@@ -34,7 +34,7 @@ Não há estado ou fluxo separado de rascunho/publicação no modelo inicial. Fi
 
 ## Classificação e ordenação
 
-A classificação primária é única por exercício e usa nomenclatura acadêmica. Grupos musculares e músculos individuais são opções equivalentes no mesmo nível; musculatura secundária/estabilizadora e articulações ficam em campos complementares. Exercícios são apresentados agrupados alfabeticamente pela classificação e ordenados pelo nome dentro do grupo. Fichas são ordenadas alfabeticamente pelo nome. A ordem dos circuitos e das posições de exercício dentro de cada ficha é personalizada e imutável por ordenação automática.
+Cada exercício pode ter de zero a quatro classificações anatômicas do catálogo, ordenadas qualitativamente por predominância. Grupos musculares e músculos individuais são opções equivalentes no mesmo nível; musculatura secundária/estabilizadora e articulações ficam em campos complementares. A organização por classificação deve considerar todas as associações e sua ordem de predominância. Fichas são ordenadas alfabeticamente pelo nome. A ordem dos circuitos e das posições de exercício dentro de cada ficha é personalizada e imutável por ordenação automática.
 
 ## Experiência
 
