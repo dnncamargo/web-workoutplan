@@ -227,7 +227,7 @@ Não associar simultaneamente uma classificação coletiva e um músculo que já
 
 ### Outros grupos mantidos
 
-- **Manguito rotador:** supraespinal, infraespinal, redondo menor e subescapular. O redondo maior permanece independente.
+- **Manguito rotador:** conjunto anatômico de supraespinal, infraespinal, redondo menor e subescapular; essas quatro estruturas são classificações individuais. O redondo maior permanece independente.
 - **Romboides:** romboide maior e romboide menor; não inclui trapézio nem levantador da escápula.
 - **Músculos eretores da espinha:** iliocostal, longuíssimo e espinal; não inclui multífidos nem quadrado lombar.
 - **Pronadores do antebraço:** pronador redondo e pronador quadrado; não inclui supinador.
