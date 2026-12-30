@@ -35,6 +35,25 @@ Os identificadores M-01 a M-45 e AS-01 a AS-20 são **provisórios e exclusivos 
 11. Tendões podem aparecer para explicar continuidade e inserções; fáscias, retináculos, ossos e nervos não recebem o destaque de uma classificação muscular.
 12. Uma diferença anatômica identificável em atlas não basta, isoladamente, para criar uma entrada no catálogo.
 
+
+### 1.3 Finalidade de uso e política de licenciamento
+
+**Finalidade aprovada:** as cópias de ilustrações e demais assets anatômicos selecionados para o WorkoutPlan destinam-se exclusivamente ao uso não comercial do projeto. A documentação e a curadoria devem tratar o uso pretendido como não comercial; não se deve presumir autorização para exploração comercial, sublicenciamento ou redistribuição independente dos materiais.
+
+Esta finalidade não dispensa a verificação da licença e das condições aplicáveis a cada arquivo. Para cada asset candidato, registrar a fonte original, autoria quando identificada, licença/termos aplicáveis, atribuição exigida, permissões de adaptação e redistribuição, restrições e evidência da verificação.
+
+Regras de seleção e tratamento:
+
+1. **Não presumir permissão pela disponibilidade:** acesso público, visualização gratuita ou possibilidade de download não significam autorização para copiar ou incorporar.
+2. **Respeitar a licença individual:** usar somente assets cuja licença ou autorização permita o uso pretendido no projeto, inclusive a cópia, armazenamento, exibição e eventuais adaptações necessárias.
+3. **Não contornar restrições:** se os termos proibirem cópia, incorporação, separação da imagem de seu texto, edição ou uso no aplicativo, não utilizar o asset sem autorização expressa do titular, mesmo que o projeto seja não comercial.
+4. **Preservar atribuição e avisos:** manter créditos, avisos de direitos autorais, links e indicação de alterações sempre que exigidos.
+5. **Controlar obras derivadas:** verificar se a licença exige compartilhamento pela mesma licença ou impõe outras condições a recortes, composições, recolorações, remoção de fundo ou extração de camadas.
+6. **Registrar cada componente:** quando uma composição reunir imagens de fontes diferentes, cada componente deve manter sua própria origem e situação de licença; a licença de uma parte não se estende automaticamente às demais.
+7. **Separar referência de incorporação:** uma imagem consultada apenas como referência anatômica não deve ser tratada como asset incorporado. O registro deve deixar essa diferença explícita.
+
+A classificação “uso não comercial” descreve a finalidade aprovada do projeto, mas não substitui uma análise jurídica nem amplia as permissões concedidas pelos titulares. Se houver dúvida razoável sobre a licença ou sobre o enquadramento do uso, manter o asset como **não aprovado/pendente** até obter esclarecimento ou autorização.
+
 ## 2. Arquitetura mínima de assets regionais
 
 A proposta é organizar a produção em **20 famílias regionais compartilháveis**, compostas por **44 configurações de vista/camada**. Uma configuração não precisa corresponder a um arquivo raster independente: preferir arquivo-fonte organizado em grupos de camadas e pranchetas, permitindo exportações consistentes. As quantidades são uma estimativa de produção, não uma decisão sobre formato final de armazenamento.
