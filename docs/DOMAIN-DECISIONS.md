@@ -145,7 +145,7 @@ As classificações coletivas **Quadríceps femoral**, **Isquiotibiais** e **Tr�
 - Isquiotibiais → Bíceps femoral, Semitendíneo e Semimembranáceo.
 - Tríceps sural → Gastrocnêmio e Sóleo.
 
-O catálogo passa de 32 para **38 classificações**. As cabeças medial e lateral do gastrocnêmio permanecem sub-regiões do mesmo músculo. Plantar, sartório, grácil e poplíteo permanecem complementares nesta revisão. Dorsiflexores do tornozelo e fibulares permanecem grupos, com seus músculos componentes descritos na matriz visual. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+O catálogo passa de 32 para **38 classificações**. As cabeças medial e lateral do gastrocnêmio permanecem sub-regiões do mesmo músculo. Plantar, sartório e poplíteo permanecem complementares nesta revisão; grácil integra Adutores do quadril. Dorsiflexores do tornozelo e fibulares permanecem grupos, com seus músculos componentes descritos na matriz visual. Nenhuma associação é aplicada automaticamente a exercícios existentes.
 
 ## Revisão do catálogo — pé e tornozelo
 
@@ -190,7 +190,7 @@ As propostas anteriormente registradas como pendentes foram aprovadas e passam a
 - **Flexores do punho e dos dedos:** flexor radial do carpo, palmar longo, flexor ulnar do carpo, flexor superficial dos dedos, flexor profundo dos dedos e flexor longo do polegar. Pronadores ficam excluídos.
 - **Extensores do punho e dos dedos:** extensor radial longo do carpo, extensor radial curto do carpo, extensor ulnar do carpo, extensor dos dedos, extensor do dedo mínimo, extensor longo do polegar, extensor curto do polegar e extensor do indicador. Braquiorradial, supinador, ancôneo e abdutor longo do polegar ficam excluídos.
 - **Não duplicação:** não associar um grupo e um de seus músculos componentes para representar a mesma participação no mesmo exercício, salvo justificativa funcional específica e documentada.
-- **Manguito rotador:** supraespinal, infraespinal, redondo menor e subescapular.
+- **Manguito rotador:** conjunto anatômico formado por supraespinal, infraespinal, redondo menor e subescapular, agora representados como quatro classificações individuais.
 - **Romboides:** romboide maior e menor.
 - **Eretores da espinha:** iliocostal, longuíssimo e espinal; multífidos e quadrado lombar permanecem distintos.
 
