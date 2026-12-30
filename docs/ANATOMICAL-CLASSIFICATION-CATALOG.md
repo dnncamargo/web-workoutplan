@@ -75,3 +75,17 @@ A revisão deve prestar atenção especial a agrupamentos funcionais e possívei
 Este catálogo não é um inventário anatômico completo. Não inclui automaticamente todos os músculos identificados no enriquecimento por IA, nem determina como o usuário deve organizar circuitos ou fichas. Circuitos continuam sendo agrupamentos livres, independentes das classificações anatômicas.
 
 A aprovação do catálogo não autoriza atribuir automaticamente classificações aos exercícios já cadastrados, modificar dados de produção ou executar migrações. Essas ações exigem revisão e autorização próprias.
+
+## Finalidade do catálogo e relação com os exercícios
+
+O catálogo anatômico é uma **lista predefinida e controlada de musculaturas/regiões musculares** para as quais o aplicativo oferece representação visual própria no mapa anatômico. Sua finalidade é facilitar a identificação da musculatura e informar o usuário sobre as regiões relacionadas ao exercício. Não é um inventário completo de todos os músculos do corpo nem uma lista criada livremente a cada enriquecimento.
+
+Os exercícios são cadastrados como entidades independentes. No enriquecimento, a IA analisa cada exercício e propõe associações com uma ou mais entradas já existentes no catálogo, considerando a execução concreta do exercício e a predominância muscular. A IA pode descrever músculos secundários, estabilizadores e detalhes biomecânicos como informação complementar, sem que isso obrigue a criação de novas entradas no catálogo.
+
+A criação ou subdivisão de entradas do catálogo é uma decisão de produto/curadoria, orientada pela utilidade informativa e pela possibilidade de representação visual clara. A IA não amplia o catálogo automaticamente apenas por identificar outra estrutura anatômica.
+
+## Limite visual por exercício
+
+Cada exercício pode ser associado a **zero, uma, duas, três ou quatro** entradas do catálogo. Quando houver mais de uma, as associações são ordenadas qualitativamente por predominância muscular.
+
+O limite máximo de quatro existe por razões de clareza e composição estética do mapa apresentado ao usuário. Não representa um limite fisiológico do número de músculos recrutados, não é percentual de ativação e não exige completar quatro posições. A ausência de associação também é válida quando não houver predominância muscular pertinente ou quando a evidência for insuficiente.
