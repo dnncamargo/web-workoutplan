@@ -127,7 +127,7 @@ A classificação ampla **Musculatura abdominal** foi substituída por quatro en
 
 A separação é justificada pela identidade anatômica, orientação das fibras, profundidade e possibilidade de representação em camadas coloridas distintas. O catálogo passa de 27 para **30 classificações**.
 
-O quadrado lombar já possui classificação própria e permanece distinto dos eretores da espinha. O psoas maior continua contemplado em Flexores do quadril/Iliopsoas. Multífidos, piramidal do abdome e diafragma permanecem complementares nesta revisão. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+O quadrado lombar já possui classificação própria e permanece distinto dos eretores da espinha. O psoas maior permanece contemplado em Iliopsoas. Multífidos, piramidal do abdome e diafragma permanecem complementares nesta revisão. Nenhuma associação é aplicada automaticamente a exercícios existentes.
 
 ## Revisão do catálogo — quadril e glúteos
 
@@ -135,7 +135,7 @@ A classificação **Glúteo médio e mínimo** foi dividida em **Glúteo médio*
 
 Foi acrescentado **Tensor da fáscia lata** como classificação própria. É um músculo superficial anterolateral, com ventre identificável e continuidade pelo trato iliotibial; sua participação em abdução, flexão e rotação medial do quadril e estabilização funcional justifica destaque independente.
 
-O catálogo passa de 30 para **32 classificações**. Adutores do quadril e Flexores do quadril permanecem como grupos. Rotadores laterais profundos (piriforme, obturadores, gêmeos e quadrado femoral) permanecem complementares nesta revisão, sem criar uma classificação coletiva adicional. Nenhuma associação é aplicada automaticamente a exercícios existentes.
+O catálogo passa de 30 para **32 classificações**. Adutores do quadril permanece como grupo; Flexores do quadril foi posteriormente renomeado para Iliopsoas. Rotadores laterais profundos (piriforme, obturadores, gêmeos e quadrado femoral) permanecem complementares nesta revisão, sem criar uma classificação coletiva adicional. Nenhuma associação é aplicada automaticamente a exercícios existentes.
 
 ## Revisão do catálogo — coxas e pernas
 
@@ -170,15 +170,14 @@ A ordem de zero a oito associações é qualitativa e não percentual. O limite 
 - A ordem da lista comunica predominância. Cor, tamanho e saturação não codificam rank.
 - Não se acumulam oito cores no corpo nem se criam grupos artificiais “principais”/“extras”. Todas as entradas mantêm a mesma identidade e pertencem ao mesmo catálogo.
 
-### Achados da auditoria — pontos para fechamento
+### Auditoria transversal — itens agora resolvidos
 
-1. **Adutores do quadril:** as fontes anatômicas divergem na composição funcional do grupo. A matriz atual mistura grácil, obturador externo e pectíneo em descrições diferentes. Proposta de escopo canônico: adutor longo, adutor curto, adutor magno, grácil e pectíneo; manter obturador externo como rotador lateral profundo complementar, evitando misturar critério compartimental e ação secundária. Confirmar essa composição na próxima revisão da matriz.
-2. **Flexores do quadril:** o nome descreve um grupo funcional muito amplo e sobrepõe músculos já classificados individualmente (reto femoral e tensor da fáscia lata), além de músculos auxiliares. O iliopsoas é o núcleo anatômico mais coerente. Proposta a decidir: renomear a entrada para **Iliopsoas** e delimitar seus componentes a psoas maior e ilíaco; os demais flexores permanecem em suas próprias classificações ou como informação complementar.
-3. **Dorsiflexores do tornozelo e fibulares:** explicitar que o fibular terceiro pertence ao grupo de dorsiflexores nesta classificação, enquanto “Fibulares” representa fibular longo e curto. Isso evita dupla contagem e ambiguidade nominal.
-4. **Antebraço:** manter pronadores fora de flexores do punho/dedos e manter braquiorradial fora dos extensores do punho/dedos. Documentar os componentes anatômicos exatos dos grupos flexor e extensor antes da implementação, incluindo músculos profundos e extensores do polegar/indicador conforme escopo.
-5. **Grupos versus músculos individuais:** coexistência no catálogo é permitida, mas uma associação não deve listar simultaneamente um grupo e um músculo que já seja componente desse grupo para a mesma função/exercício, salvo justificativa específica. Evita duplicação semântica e inflação artificial das oito posições.
-
-As propostas 1 e 2 são pendências de curadoria, não renomeações já aplicadas ao catálogo. Nenhuma associação foi atribuída automaticamente aos exercícios existentes.
+Os itens abaixo foram inicialmente registrados como propostas e estão encerrados pela seção de decisões aprovadas que segue:
+1. Composição de Adutores do quadril.
+2. Renomeação e escopo de Iliopsoas.
+3. Separação de fibular terceiro em Dorsiflexores e fibulares longo/curto em Fibulares.
+4. Componentes completos dos grupos flexores e extensores do punho/dedos.
+5. Regra contra duplicação entre grupos e músculos componentes.
 
 
 ## Fechamento da auditoria transversal — decisões aprovadas
