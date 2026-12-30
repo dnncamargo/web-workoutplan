@@ -84,3 +84,12 @@ Essas decisões não autorizam por si só a implementação. Autenticação serv
 - Componentes, sinônimos, região, vistas e limites de destaque devem ser documentados para cada classificação antes da implementação visual.
 - Músculos secundários e estabilizadores podem permanecer no detalhamento do enriquecimento, sem classificação própria, salvo quando forem visualmente distinguíveis e úteis para mapear exercícios.
 - A aprovação não autoriza atribuição automática às fichas/exercícios existentes nem migração de dados.
+
+## Consolidação do catálogo anatômico e do mapa visual
+
+- O catálogo anatômico é uma lista predefinida e controlada de musculaturas/regiões musculares que possuem representação visual própria no mapa do aplicativo. Sua finalidade é facilitar a identificação e informar o usuário; não pretende enumerar toda a musculatura humana.
+- Exercícios são cadastrados independentemente do catálogo. O enriquecimento por IA analisa a execução do exercício e propõe associações com entradas existentes do catálogo, considerando a predominância muscular.
+- A IA não cria entradas no catálogo automaticamente. Músculos secundários, estabilizadores e detalhes anatômicos podem permanecer como informação complementar do enriquecimento.
+- Cada exercício pode ter até quatro associações com o catálogo, ordenadas qualitativamente por predominância. O limite de quatro é uma decisão de clareza e composição estética da representação visual, não um limite fisiológico ou percentual de ativação. Não é obrigatório preencher quatro posições.
+- A inclusão ou subdivisão de musculaturas no catálogo é uma decisão de curadoria baseada na utilidade informativa e na possibilidade de representação visual clara.
+- As propostas de associação geradas por IA continuam sujeitas ao fluxo de revisão/aprovação humana definido para o enriquecimento; a existência de uma entrada no catálogo não significa que ela já esteja atribuída a exercícios existentes.
