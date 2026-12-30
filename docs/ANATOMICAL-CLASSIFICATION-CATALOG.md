@@ -1,6 +1,6 @@
 # Catálogo anatômico de classificações musculares
 
-Status: catálogo de produto aprovado; inventário visual detalhado em elaboração.
+Status: catálogo-base aprovado; granularidade orientada pela representação visual.
 
 Este documento define o catálogo controlado de classificações musculares do WorkoutPlan. A classificação é destinada ao mapeamento visual de exercícios, não à descrição exaustiva de toda a musculatura recrutada.
 
@@ -12,7 +12,7 @@ Este documento define o catálogo controlado de classificações musculares do W
 - O nome canônico pode ser técnico. Termos populares e nomes fitness são sinônimos de busca, não necessariamente o nome exibido como cânone.
 - Cada classificação deverá ter componentes anatômicos documentados e uma ou mais vistas de referência para destaque visual.
 - Músculos secundários, estabilizadores e estruturas identificadas no enriquecimento podem permanecer no detalhamento anatômico sem criar novas classificações.
-- O catálogo deve permanecer compacto. Não se cria uma entrada apenas porque a IA identificou um músculo.
+- O catálogo pode crescer ou ser subdividido quando uma estrutura tiver representação visual própria, clara e útil. A quantidade total de entradas não é limitada a 22.
 - Um exercício pode ter de zero a quatro classificações, ordenadas qualitativamente por predominância. Não são percentuais e não é obrigatório preencher quatro posições.
 - A ausência de classificação é permitida quando não há finalidade muscular predominante relevante. Uma classificação pendente por insuficiência do catálogo deve ser distinguida internamente de um exercício sem classificação anatômica.
 
@@ -30,8 +30,8 @@ Este documento define o catálogo controlado de classificações musculares do W
 | 8 | Ombros | Manguito rotador |
 | 9 | Braços | Bíceps braquial |
 | 10 | Braços | Tríceps braquial |
-| 11 | Antebraços | Flexores do antebraço |
-| 12 | Antebraços | Extensores do antebraço |
+| 11 | Antebraços | Flexores do punho e dos dedos |
+| 12 | Antebraços | Extensores do punho e dos dedos |
 | 13 | Quadril | Glúteo máximo |
 | 14 | Quadril | Glúteo médio e mínimo |
 | 15 | Quadril | Adutores do quadril |
