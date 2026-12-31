@@ -2,7 +2,7 @@
 
 **Projeto:** WorkoutPlan  
 **Branch:** \`feat/exercise-primary-classification\`  
-**Estado:** especificação documental consolidada; produção e validação visual dos assets ainda não iniciadas.  
+**Estado:** especificação documental consolidada; levantamento e seleção de candidatos visuais em andamento por família; nenhum asset está aprovado para incorporação ou implementação.  
 **Catálogo de referência:** 45 classificações, conforme \`ANATOMICAL-CLASSIFICATION-CATALOG.md\`.
 
 ## 1. Finalidade, escopo e autoridade
@@ -28,12 +28,13 @@ Os identificadores M-01 a M-45 e AS-01 a AS-20 são **provisórios e exclusivos 
 4. Exibir ossos, articulações e tendões em tons discretos, apenas para orientação.
 5. Nunca colorir uma estrutura profunda sobre uma camada superficial intacta como se estivesse exposta.
 6. Para revelar uma estrutura profunda, usar uma vista própria ou mostrar claramente que a camada superficial foi removida, refletida ou afastada.
-7. O estado padrão do mapa destaca uma classificação por vez. Não acumular cores para todas as associações de um exercício.
+7. Quando houver destaque interativo, ele poderá enfatizar uma classificação por vez. Máscaras, vetores e destaque interativo não são requisitos para aprovar uma ilustração; não acumular cores para todas as associações de um exercício.
 8. Deltoide e trapézio são as classificações com sub-regiões explicitamente selecionáveis nesta etapa. Selecionar uma porção não seleciona automaticamente as demais.
 9. Nas demais entradas, cabeças, porções ou componentes podem ser diferenciados no desenho para explicar a anatomia, mas não se tornam seleções ou classificações adicionais sem decisão própria.
 10. A representação de um grupo funcional pode exigir mais de uma vista. Isso não o transforma em várias classificações.
 11. Tendões podem aparecer para explicar continuidade e inserções; fáscias, retináculos, ossos e nervos não recebem o destaque de uma classificação muscular.
 12. Uma diferença anatômica identificável em atlas não basta, isoladamente, para criar uma entrada no catálogo.
+13. Não exigir máscaras, SVGs, segmentação ou vetorização como procedimento padrão. Primeiro avaliar se a própria imagem original identifica suficientemente a musculatura; só propor adaptação ou produção original diante de uma lacuna concreta.
 
 
 ### 1.3 Finalidade de uso e política de licenciamento
@@ -77,9 +78,53 @@ A busca em outras fontes permanece permitida para preencher lacunas específicas
 
 **Situação visual e de direitos:** a cobertura anatômica textual está confirmada. A página individual indica uma figura geral do manguito rotador e uma imagem de dissecção anterior em área Pro; ainda não foi validado que exista, no acesso público, um asset 2D colorido independente que satisfaça o recorte do M-16. Os termos gerais do site não autorizam separar uma ilustração do texto que a acompanha. As imagens do TeachMeAnatomy permanecem referências prioritárias, mas não estão aprovadas para incorporação no mapa.
 
-**Complemento licenciado em avaliação:** [Insertion-of-subscapularis-muscle.jpg — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Insertion-of-subscapularis-muscle.jpg), autoria atribuída a Doctor Jana, licença CC BY-SA 4.0. A página do arquivo declara permissão de cópia e adaptação, com atribuição, link para a licença, indicação de alterações e compartilhamento de adaptações sob a mesma licença ou compatível. É candidato para estudar/ilustrar a inserção no tubérculo menor, não substitui a vista principal da fossa subescapular e ainda depende de avaliação visual de resolução, composição e consistência estética.
+**Decisão consolidada — caso encerrado (30/12/2026):**
+- **Braus 1921, prancha 167:** referência visual principal e candidata aprovada para representar o ventre do subescapular. A ilustração permite reconhecer o músculo, o processo coracoide e o contexto umeral.
+- **Limite da representação:** a prancha mostra uma vista oblíqua anterior/medial e não constitui exposição anatômica completa da fossa subescapular. Isso permanece explícito e não impede seu uso informativo para identificar o ventre.
+- **Gerrish 1902, figura 302:** referência técnica complementar para compreender as áreas de origem e inserção; não substitui Braus.
+- **Alilet et al. (2016):** referência científica complementar para continuidade ventre–tendão, estruturas vizinhas e variações anatômicas da inserção.
+- **TeachMeAnatomy:** fonte prioritária de consulta anatômica e referência editorial; suas ilustrações não são incorporadas sem autorização específica.
+- **Máscaras SVG, vetorização, polígonos e destaque interativo:** descartados como requisitos do M-16. A identificação fornecida pela própria ilustração é suficiente para esta finalidade.
+- A versão documental final do caso é a prova sem SVG, baseada na imagem original de Braus. As versões HTML anteriores que continham máscaras e os SVGs experimentais não são entregáveis ativos nem são referenciados por esta documentação.
 
-**Decisão provisória:** manter TeachMeAnatomy como primeira referência para M-16; tratar a figura do site como referência até esclarecer autorização para incorporação; avaliar o arquivo CC BY-SA 4.0 apenas como complemento da inserção. Nenhum asset foi aprovado, recortado ou incorporado. A prova visual do M-16 continua pendente.
+Nenhum arquivo de imagem foi alterado, e nenhum asset foi implementado no aplicativo. Não houve criação de IDs definitivos, polígonos de produção, migrações ou alterações de catálogo/dados.
+
+
+### 1.6 Levantamento visual — AS-05 / M-02 Serrátil anterior
+
+**Escopo:** uma vista lateral/anterolateral ampliada da parede torácica, com costelas e escápula como referências. A ilustração deve permitir reconhecer o ventre em leque e suas digitizações costais, sem confundi-las com as fibras do peitoral maior, peitoral menor, oblíquo externo, latíssimo ou intercostais.
+
+**TeachMeAnatomy — referência prioritária**
+- [Serratus Anterior — Attachments, Actions & 3D Model](https://teachmeanatomy.info/encyclopaedia/s/serratus-anterior/): identifica as digitizações da face lateral das costelas e a inserção na face costal da margem medial da escápula; descreve protração e rotação escapular.
+- A ilustração [Deep Chest Muscles — Serratus Anterior and Pectoralis Minor](https://teachmeanatomy.info/wp-content/uploads/Deep-Chest-Muscles-Serratus-Anterior-and-Pectoralis-Minor.jpg) é uma referência editorial 2D especialmente útil: serrátil e peitoral menor recebem cores distintas e aparecem com costelas/escápula como contexto.
+- **Situação de direitos:** os termos do site autorizam cópia para referência pessoal, mas restringem alteração e uso de ilustrações separadas do texto associado. Manter como referência anatômica/estética; não incorporar sem autorização específica compatível.
+
+**Candidato principal — Bourgery & Jacob, tomo II, prancha 66**
+- **Obra:** *Traité complet de l’anatomie de l’homme*, tomo II, pranchas 66–67; prancha 66 intitulada **“Troisième couche — Grand dentelé, transverse abdominal, intercostaux externes”**.
+- **Autoria da ilustração:** a prancha é assinada “Dessiné d’après nature par N. H. Jacob”; autoria artística atribuída a Nicolas Henri Jacob (1781/1782–1871).
+- **Edição digital consultada:** o PDF do Wikimedia Commons identifica a edição como 1866/1867. O catálogo da University of Toronto cataloga a mesma referência como “Tome 2, Pl. 66”, dentro da obra publicada entre 1831–1854, e descreve uma vista lateral do tórax com os peitorais removidos para expor o serrátil anterior e os intercostais. A diferença entre os metadados editoriais deve permanecer documentada; não confundir a data da obra original com a data da edição digitalizada.
+- **Dimensão catalográfica:** 36 × 26 cm no registro da University of Toronto. A resolução em pixels da folha individual não foi confirmada nos metadados acessíveis. O arquivo do Commons é um PDF de 527 páginas (56,11 MB); a captura de página em resolução integral não ficou acessível na ferramenta de inspeção nesta rodada.
+- **Descrição anatômica da legenda:** a prancha identifica o grande dentelé como músculo amplo e registra o ventre descendo até a nona costela, as digitizações superiores, a fixação aponeurótica à escápula e a inserção escapular das digitizações radiadas. A composição inclui também o transverso do abdome e os intercostais externos, que precisam ser lidos como estruturas distintas.
+- **Adequação:** é uma ilustração histórica 2D colorida em vista lateral/oblíqua, com digitizações do serrátil visíveis e costelas/escápula como referências. Corresponde de perto ao recorte solicitado pela AS-05. Não representa, porém, a superfície intacta com os peitorais sobrepostos, nem pretende expor uma única camada isolada de toda a parede torácica.
+- **Direitos:** a página do arquivo no Commons identifica o volume como domínio público/Public Domain Mark e registra também licença aberta Etalab. O art. 41 da Lei 9.610/1998 estabelece prazo patrimonial de 70 anos a partir de 1º de janeiro seguinte ao falecimento; para a prancha individual assinada por Jacob, falecido em 1871, esse prazo geral já se encerrou no Brasil. Como a edição contém outros colaboradores, manter a proveniência editorial e a autoria específica da prancha, sem transformar esta verificação documental em parecer jurídico. A University of Toronto informa que pedidos de reprodução da sua própria reprodução digital devem ser dirigidos à biblioteca; essa condição institucional não deve ser confundida automaticamente com a situação do scan do Commons.
+- **Prévia consultada:** a reprodução exibida na página [Ultra Sono — Serratus Anterior Block](https://ultra-sono.com/blocks-serratus-anterior) identifica a ilustração como Pl. 66 de N. H. Jacob. A página aponta para CC BY-NC 4.0; essa licença deve ser observada para reutilizar a reprodução hospedada pelo site. Para eventual asset do projeto, preferir o scan histórico identificado no Commons e registrar o arquivo exato usado. A inscrição do litógrafo aparece transcrita como “Besnard” na página do Ultra Sono, enquanto o catálogo da University of Toronto registra “Benard”; o nome do impressor/litógrafo não está resolvido e não deve ser normalizado por suposição.
+
+**Candidatos complementares**
+- [Anatomography — Serratus anterior muscles lateral](https://commons.wikimedia.org/wiki/File:Serratus_anterior_muscles_lateral.png): Anatomography/BodyParts3D, 900 × 900 px, PNG, licença CC BY-SA 2.1 Japan. Mostra o músculo inteiro em vermelho, suas digitizações e a relação com costelas/escápula. É útil para conferir orientação espacial, mas a aparência é de renderização 3D e a escápula é semitransparente; não é a opção editorial preferida.
+- [Anatomist90 — Serratus anterior muscle](https://commons.wikimedia.org/wiki/File:Serratus_anterior_muscle.jpg): fotografia de dissecção, 960 × 720 px, JPEG, autoria Anatomist90 (2011), licença CC BY-SA 3.0. Útil para conferência anatômica real, mas inclui anotações e estruturas vizinhas e não mantém a linguagem de ilustração 2D do mapa.
+- [Anatomist90 — Serratus anterior muscle 2](https://commons.wikimedia.org/wiki/File:Serratus_anterior_muscle_2.jpg): 960 × 720 px, JPEG, mesma autoria/licença. É semelhante à primeira fotografia e não acrescenta uma vista independente.
+- [Serratus anterior.png](https://commons.wikimedia.org/wiki/File:Serratus_anterior.png): diagrama esquemático frontal de 510 × 510 px; registro com GFDL 1.2 ou posterior e CC BY-SA 3.0. A pequena resolução e a representação parcial das digitizações tornam-no inadequado como asset principal.
+
+**Avaliação em relação à matriz**
+1. **Ventre e digitizações:** Jacob Pl. 66 permite reconhecer a forma ampla em leque e as extensões costais. É a solução mais forte encontrada nesta rodada.
+2. **Costelas/intercostais:** aparecem explicitamente como referências e camada adjacente na legenda da prancha.
+3. **Escápula/inserção medial:** a escápula e a fixação aponeurótica/escapular são indicadas; não se trata de uma vista isolada da face costal da escápula.
+4. **Relação com os peitorais:** como a prancha mostra a terceira camada com os peitorais removidos, TeachMeAnatomy é a referência complementar mais clara para compreender a relação com o peitoral menor.
+5. **Confusão com músculos inferiores/laterais:** o transverso do abdome e outras estruturas também aparecem na mesma prancha; usar legenda e vista regional para não confundir o M-02 com músculos adjacentes.
+
+**Recomendação provisória:** manter **Bourgery & Jacob, tomo II, Pl. 66** como candidato principal de AS-05/M-02 para avaliação humana ampliada. TeachMeAnatomy permanece a referência editorial prioritária, sem incorporação das suas imagens; Anatomography e Anatomist90 são complementos independentes de conferência. A própria prancha de Jacob aparenta ser suficiente para identificar o serrátil anterior sem máscara ou destaque vetorial. Não há, nesta rodada, lacuna demonstrada que justifique produção original.
+
+**Pontos pendentes antes de aprovação definitiva:** inspecionar diretamente o scan integral da Pl. 66 em ampliação, confirmar o arquivo de imagem exato a ser utilizado e conferir a separação visual entre as digitizações do serrátil, intercostais, transverso abdominal e músculos vizinhos. Nenhuma imagem foi incorporada, recortada, vetorizada ou aprovada para produção.
 
 ## 2. Arquitetura mínima de assets regionais
 
@@ -119,7 +164,7 @@ Fontes principais: [S01], [S02], [S03] e [S04].
 | ID provisório | Classificação | Recorte e vista principal/complementar | Camada e componentes | Exposição, referências, sobreposição e contexto | Asset, sub-regiões e estado |
 |---|---|---|---|---|---|
 | M-01 | **Peitoral maior** | Tórax anterior ampliado; vista anterior. Oblíqua para a transição com o deltoide e a parede axilar. | Superficial. Porções clavicular e esternocostal; não impor uma terceira entrada abdominal. | Clavícula, esterno, cartilagens costais e úmero como referências. O peitoral menor fica profundo e só aparece em vista adicional; não o pintar sobre o peitoral maior intacto. Distinguir a margem lateral do deltoide. | AS-01. Porções clavicular/esternocostal visíveis como sub-regiões; seleção independente não é requisito desta etapa. Contexto: peitoral menor. Plano definido; asset e licença pendentes. |
-| M-02 | **Serrátil anterior** | Parede torácica lateral, vista lateral/anterolateral. Incluir a relação com a borda medial da escápula em uma vista oblíqua complementar. | Superficial na parede lateral, com porções profundas à escápula. Componentes: digitizações costais contínuas do mesmo músculo. | Costelas, borda medial e ângulo inferior da escápula. A porção coberta pela escápula não deve parecer superficial. Separar das fibras do oblíquo externo, do peitoral maior e do latíssimo. | AS-05. Uma classificação individual, não uma categoria de “serráteis”. Contexto: intercostais e peitoral menor sem destaque. Vista lateral obrigatória; asset/licença pendentes. |
+| M-02 | **Serrátil anterior** | Parede torácica lateral, vista lateral/anterolateral. Incluir a relação com a borda medial da escápula em uma vista oblíqua complementar. | Superficial na parede lateral, com porções profundas à escápula. Componentes: digitizações costais contínuas do mesmo músculo. | Costelas, borda medial e ângulo inferior da escápula. A porção coberta pela escápula não deve parecer superficial. Separar das fibras do oblíquo externo, do peitoral maior e do latíssimo. | AS-05. Uma classificação individual, não uma categoria de “serráteis”. Contexto: intercostais e peitoral menor sem destaque. Candidato principal em levantamento: Bourgery & Jacob, tomo II, Pl. 66; TeachMeAnatomy permanece referência editorial sem incorporação. Asset ainda não aprovado. |
 | M-07 | **Latíssimo do dorso** | Dorso posterior ampliado, com vista posterior e posterior-oblíqua para a margem axilar. | Superficial. Ventre amplo do dorso até a inserção umeral. | Crista ilíaca, fáscia toracolombar, costelas inferiores, ângulo inferior da escápula e úmero como referências. O redondo maior é separado e pode ficar parcialmente encoberto pelo latíssimo; afastar a camada para expô-lo. | AS-02. Destaque independente; não incluir redondo maior na mesma máscara. Contexto: trapézio, deltoide posterior e redondo maior. Asset/licença pendentes. |
 | M-08 | **Trapézio** | Nuca, cintura escapular e dorso superior; vista posterior, com ampliação cervical e escapular. | Superficial. Porções superior, média e inferior do mesmo músculo. | Occipital, ligamento nucal, processos espinhosos, clavícula, acrômio e espinha da escápula. O trapézio cobre os romboides; para estes, usar AS-03 após afastamento explícito. | AS-02. **Três sub-regiões selecionáveis independentemente**: superior, média e inferior. Selecionar uma não destaca as outras. Contexto: romboides e levantador da escápula. Asset/licença pendentes. |
 | M-09 | **Romboides** | Região interescapular posterior; vista posterior profunda. | Profunda ao trapézio. Romboide maior e romboide menor, individualizáveis no desenho, mas mantidos em uma classificação coletiva. | Afastar/remover o trapézio. Borda medial da escápula, espinha da escápula e processos espinhosos torácicos como referências. Diferenciar maior e menor pela posição, sem criar duas seleções de catálogo. | AS-03, configuração interescapular. Uma seleção de grupo destaca os dois componentes. Contexto: levantador da escápula e multífidos não entram no destaque. Asset/licença pendentes. |
